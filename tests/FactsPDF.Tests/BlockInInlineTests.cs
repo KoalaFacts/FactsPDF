@@ -21,6 +21,8 @@ public sealed class BlockInInlineTests
     private const string Reset = "<style>body{margin:0}p{margin:0}</style>";
     private const string Edges = "border:1.5pt solid #00f;padding:0 3pt";
     private const double Line = 10.5, Ascent = 8.25;
+    private static readonly string Picture = "<img alt='' style='display:block;width:40pt;height:30pt;margin:0 auto' src='data:image/png;base64,"
+        + Convert.ToBase64String(PngFixture.Image([0, 255, 0, 0, 255, 0, 0, 255, 255])) + "'>";
 
     private static List<LayoutPage> Layout(string html)
         => TextLayout.Layout(HtmlDocumentReader.ReadTree(Reset + html, Page, default), Page, default);
@@ -192,6 +194,43 @@ public sealed class BlockInInlineTests
     [Test]
     public void ABlockInsideAHiddenInlineIsRemovedWithIt()
         => Assert.That(Pdf("<div><span style='display:none'>A<div>B</div></span>A</div>"), Is.EqualTo(Pdf("<div>A</div>")));
+
+    // The centred picture of rich text editors: the paragraph's text goes on above and below it.
+    [Test]
+    public void ABlockImageSplitsTheParagraphAroundIt()
+    {
+        var page = Layout($"<p style='margin:10pt 0'>A {Picture} B</p><p>A</p>")[0];
+        var picture = page.Images.Single(image => image.Image is not null);
+        Assert.That((picture.X, picture.Top), Is.EqualTo((130d, 30 + Line)));
+        Assert.That(Runs(page).Select(r => r.Baseline),
+            Is.EqualTo(new[] { Baseline(30), Baseline(30 + Line + 30), Baseline(30 + Line + 30 + Line + 10) }).Within(1e-9));
+    }
+
+    // Nothing but the picture: the spaces around it make no line.
+    [Test]
+    public void AParagraphOfOneBlockImageIsAsTallAsTheImage()
+    {
+        var page = Layout($"<p style='margin:10pt 0'>\n <a href='https://example.com/'>{Picture}</a> </p><p>A</p>")[0];
+        Assert.That(page.Images.Single(image => image.Image is not null).Top, Is.EqualTo(30));
+        Assert.That(Runs(page).Single().Baseline, Is.EqualTo(Baseline(30 + 30 + 10)).Within(1e-9));
+    }
+
+    // Only the first line of a block is indented, not the text after a block in it. Each text between flex items is a block.
+    [TestCase("<div style='text-indent:15pt'>A<div style='text-indent:0'>B</div>A</div>", new[] { 35d, 20, 20 })]
+    [TestCase("<p style='text-indent:15pt'>A{0}A</p>", new[] { 35d, 20 })]
+    [TestCase("<table><tr><td style='padding:0;text-indent:15pt'>A<div style='text-indent:0'>B</div>A</td></tr></table>", new[] { 16.5d, 1.5, 1.5 })]
+    [TestCase("<div style='display:flex;flex-direction:column;text-indent:15pt'>A<div>B</div>A</div>", new[] { 35d, 35, 35 })]
+    public void TextAfterABlockIsNotIndented(string html, double[] starts)
+    {
+        var page = Layout(html.Replace("{0}", Picture))[0];
+        var left = html.StartsWith("<table", StringComparison.Ordinal) ? Runs(page).Min(r => r.X) - 1.5 : 0;
+        Assert.That(Runs(page).Select(r => r.X - left), Is.EqualTo(starts).Within(1e-9));
+    }
+
+    [TestCase("<p style='position:relative'>A{0}</p>")]
+    [TestCase("<style>p::first-line{color:red}</style><p>A{0}</p>")]
+    [TestCase("<h2>{0}</h2>")]
+    public void ABlockImageInOtherParagraphsStillFails(string html) => Reject(html.Replace("{0}", Picture), "FPDF1101");
 
     [TestCase("<h2>A<div>B</div>A</h2>", "FPDF1101")]
     [TestCase("<pre style='font-size:10pt'>A<div>B</div>A</pre>", "FPDF1101")]

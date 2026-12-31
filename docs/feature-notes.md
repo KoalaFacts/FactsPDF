@@ -1749,6 +1749,10 @@ See [the contract](images.md#gif-files) (`GifResourceTests.cs`).
 
 A logo header (`<header><svg …></svg></header>`) was about 4px shorter than in Chrome: FactsPDF laid every `img` and `svg` out as a block, while Chrome puts a default (`display:inline`) image on a line box whose strut leaves the text's descender space below it. An `img` or `svg` is now an atomic inline in its paragraph's line boxes: its bottom sits on the baseline, the line keeps the strut, `vertical-align` (`baseline`, `middle`, `top`, `bottom`, `text-top`, `text-bottom`, lengths and percentages) moves it, it wraps as one unit with a wrap opportunity on each side, it can sit between words in a paragraph, `span`, link (whose annotation covers its box) or list item, and a line holding a tall image moves to the next page as a unit. Padding, borders and a background paint with it; margins fail `FPDF1201`. `display:block` (and `display:inline-block`, which is the same as inline for an image) is accepted on `img` and `svg`, and `display:block` keeps the old block layout byte for byte. Pages whose images were default-inline now have the gap below them, like Chrome ([inline images in line boxes](images.md#inline-images-in-line-boxes), `InlineReplacedElementTests.cs`).
 
+### Centred pictures in paragraphs
+
+Rich text editors centre a picture with `<p><img style="display:block;margin:0 auto"></p>`. The paragraph now holds the image as a block, with its text above and below on lines of its own, as in Chrome ([blocks inside inline elements](css-stylesheets.md#blocks-inside-inline-elements), `BlockInInlineTests.cs`). In the same change `text-indent` stopped moving text that follows a block inside the same element.
+
 ### Margins of inline images, and rounded images
 
 A margin on an inline `img` or `svg` failed the document, and so did `border-radius` on any image. A line now places
