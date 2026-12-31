@@ -509,10 +509,15 @@ dotnet run --project src/FactsPDF.Cli -c Release -- examples/branded-business-re
 |---|---:|
 | MaxBytes | 8,388,608 |
 | MaxDimension | 8,192 |
-| MaxPixels | 16,777,216 |
-| MaxDecodedBytes (expanded color samples plus PNG alpha, when present) | 50,331,648 |
-| MaxMcuBlocks (JPEG, including padded edge blocks) | 1,048,576 |
+| MaxPixels (PNG) | 16,777,216 |
+| MaxDecodedBytes (PNG: expanded color samples plus alpha, when present) | 50,331,648 |
+| MaxJpegPixels (8192 × 6144) | 50,331,648 |
+| MaxJpegDecodedBytes (width × height × components) | 150,994,944 |
+| MaxMcuBlocks (JPEG, including padded edge blocks) | 2,400,000 |
 
+A JPEG may be larger than a PNG because its data is validated and embedded without
+expanding the samples. Lower the JPEG limits for untrusted input: a file made to be
+slow takes a few seconds to validate at the defaults.
 `PdfImageLimits` can override these positive bounds for an individual load. JPEG
 also limits length-delimited segments to 256, total APP/COM payload to 65,536 bytes
 and Exif IFD0 entries to 256. PNG checks expanded color/alpha size before allocation,

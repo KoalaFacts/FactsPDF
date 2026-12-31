@@ -13,13 +13,26 @@ public sealed class JpegResourceBoundaryTests
         {
             "bytes" => new() { MaxBytes = bytes.Length + delta },
             "dimension" => new() { MaxDimension = 320 + delta },
-            "pixels" => new() { MaxPixels = 51_200 + delta },
-            "decoded" => new() { MaxDecodedBytes = 153_600 + delta },
+            "pixels" => new() { MaxJpegPixels = 51_200 + delta },
+            "decoded" => new() { MaxJpegDecodedBytes = 153_600 + delta },
             _ => new() { MaxMcuBlocks = 1_200 + delta }
         };
         Assert.That(PdfImage.FromBytes(bytes, Limits(0)).PixelWidth, Is.EqualTo(320));
         Assert.That(Assert.Throws<FactsPdfException>(() => PdfImage.FromBytes(bytes, Limits(-1)))!.Code, Is.EqualTo("FPDF1603"));
     }
+
+    // A two-bit code per block is the least a scan can hold, so these files stay small.
+    [Test]
+    public void AFiftyMegapixelPhotoLoadsByDefaultAndALargerOneDoesNot()
+    {
+        static byte[] Photo(int height) => JpegFixture.Gray(new byte[1024 * ((height + 7) / 8) / 4], width: 8192, height: height);
+        Assert.That(PdfImage.FromBytes(Photo(6144)).PixelHeight, Is.EqualTo(6144));
+        Assert.That(Assert.Throws<FactsPdfException>(() => PdfImage.FromBytes(Photo(6145)))!.Code, Is.EqualTo("FPDF1603"));
+    }
+
+    [Test]
+    public void ThePngBoundsDoNotApplyToAJpeg() =>
+        Assert.That(PdfImage.FromBytes(JpegResourceTests.Bytes("rgb-420"), new() { MaxPixels = 1, MaxDecodedBytes = 1 }).PixelWidth, Is.EqualTo(320));
 
     [Test]
     public void PartialEdgeMcusCountAllPaddedBlocks()
@@ -53,7 +66,8 @@ public sealed class JpegResourceBoundaryTests
     public void InvalidLimitsAreApiErrors()
     {
         var limits = new[] { new PdfImageLimits { MaxBytes = 0 }, new() { MaxDimension = -1 },
-            new() { MaxPixels = 0 }, new() { MaxDecodedBytes = -1 }, new() { MaxMcuBlocks = 0 } };
+            new() { MaxPixels = 0 }, new() { MaxDecodedBytes = -1 }, new() { MaxMcuBlocks = 0 },
+            new() { MaxJpegPixels = 0 }, new() { MaxJpegDecodedBytes = 0 } };
         foreach (var limit in limits)
             Assert.Throws<ArgumentOutOfRangeException>(() => PdfImage.FromBytes(JpegResourceTests.Bytes("gray"), limit));
         Assert.Throws<ArgumentNullException>(() => PdfImage.FromStream((Stream)null!));
@@ -106,8 +120,8 @@ public sealed class JpegResourceBoundaryTests
         // loop's ThrowIfCancellationRequested cannot be masked by Byte().
         const int blocks = 2_096_640; // 4096 x 32760 / 64
         var bytes = JpegFixture.Gray(new byte[blocks / 4], width: 4096, height: 32760);
-        var limits = new PdfImageLimits { MaxDimension = 32768, MaxPixels = 134217728,
-            MaxDecodedBytes = 134217728, MaxMcuBlocks = blocks };
+        var limits = new PdfImageLimits { MaxDimension = 32768, MaxJpegPixels = 134217728,
+            MaxJpegDecodedBytes = 134217728, MaxMcuBlocks = blocks };
         var finalCheckpoint = 1 + (blocks - 1) / 256 * 256;
         Assert.That(finalCheckpoint, Is.EqualTo(blocks - 255));
         Assert.That((blocks / 4) % 8192, Is.Not.EqualTo(0));

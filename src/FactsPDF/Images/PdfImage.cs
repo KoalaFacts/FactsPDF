@@ -90,7 +90,7 @@ public sealed class PdfImage
     {
         limits ??= new();
         if (limits.MaxBytes < 1 || limits.MaxDimension < 1 || limits.MaxPixels < 1
-            || limits.MaxDecodedBytes < 1 || limits.MaxMcuBlocks < 1)
+            || limits.MaxDecodedBytes < 1 || limits.MaxJpegPixels < 1 || limits.MaxJpegDecodedBytes < 1 || limits.MaxMcuBlocks < 1)
             throw new ArgumentOutOfRangeException(nameof(limits), "Every image limit must be positive.");
         return limits;
     }

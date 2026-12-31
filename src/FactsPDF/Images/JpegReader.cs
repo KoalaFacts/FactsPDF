@@ -234,9 +234,9 @@ internal ref struct JpegReader
         var across = (width + 8L * horizontal - 1) / (8 * horizontal);
         var mcus = checked(across
             * ((height + 8L * vertical - 1) / (8 * vertical)));
-        if (width > limits.MaxDimension || height > limits.MaxDimension || pixels > limits.MaxPixels
-            || samples > limits.MaxDecodedBytes || checked(mcus * sumBlocks) > limits.MaxMcuBlocks)
-            throw JpegErrors.Limit("Image exceeds dimension, pixel, decoded-byte or MCU-block limits.");
+        if (width > limits.MaxDimension || height > limits.MaxDimension || pixels > limits.MaxJpegPixels
+            || samples > limits.MaxJpegDecodedBytes || checked(mcus * sumBlocks) > limits.MaxMcuBlocks)
+            throw JpegErrors.Limit("JPEG exceeds MaxDimension, MaxJpegPixels, MaxJpegDecodedBytes or MaxMcuBlocks.");
         frame = new(width, height, (int)across, checked((int)mcus), components);
         if (progressive) progression = new(frame);
     }
