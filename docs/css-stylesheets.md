@@ -1884,6 +1884,11 @@ clearfix and floated `.col-*` boxes) and how hand-written templates put two bloc
   horizontal margins are zero, and its margins never collapse with any other margin.
 - Chrome lays out in units of 1/64 px and rounds widths down, so twelve columns of `8.33333333%`
   or six of `16.66666667%` fit one row; the same tolerance is applied here.
+- Floats side by side that do not fit the rest of the page together are placed one by one, as in Chrome: one
+  that fits stays, one that does not (its lines cannot be split there) moves to the next page, and none starts
+  above an earlier one. On each page the floats that are there go to their side afresh, so a float moved
+  alone, or the rest of a float split between pages, starts at the edge, not beside a float that ended on the
+  page before. A float with a `height` is not split.
 - What follows the run must stand below it. Either the next box clears the floats (`clear` on
   their side or `both`): an empty box, the blank box of a clearfix, a table, or a box whose top no
   margin reaches (no top margin of its own, and padding, a border or no content). An empty box

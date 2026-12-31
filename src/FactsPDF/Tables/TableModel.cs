@@ -29,6 +29,9 @@ internal sealed record TableNode(TextStyle Style, BoxStyle BoxStyle, int SourceO
     internal (double Width, TableRowSizes Sizes)? RowSpanSizes { get; set; }
     /// <summary>The boxes the table is laid out as instead, once it could not stay whole on a page (TableAsBlocks).</summary>
     internal BlockNode? AsBlocks { get; set; }
+
+    /// <summary>The table's used content width and column widths from its last layout, for <see cref="TableAsBlocks"/>.</summary>
+    internal (double Width, double[] Tracks)? Used { get; set; }
 }
 
 internal sealed record TableColumn(CssLength? Width, int SourceOffset);
