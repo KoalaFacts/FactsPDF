@@ -771,9 +771,16 @@ internal static class HtmlDocumentReader
             // box is noted and checked when what is around it closes. A box that shows where it ends (paint, a
             // top margin, vertical padding or borders) ends above the floats: the answer is true, and the row
             // of floats is then laid out below the boxes it ends (BlockNode.FloatsBelow).
-            bool Leak(Frame holder, int offset)
+            bool Leak(Frame holder, int offset, bool alone)
             {
                 var box = holder.BoxStyle;
+                // The margins of a box that holds nothing else collapse through it, and Chrome places the floats
+                // below what they collapse to.
+                if (alone && (box.MarginTop.Value != 0 || box.MarginBottom.Value != 0) && box.MinHeight is null
+                    && box.PaddingTop.Value == 0 && box.PaddingBottom.Value == 0
+                    && box.BorderTop.EffectiveWidth == 0 && box.BorderBottom.EffectiveWidth == 0)
+                    throw new FactsPdfException("FPDF1201",
+                        "Floats that are the only content of a box with a top or bottom margin, which then collapses through the box, are not supported: clear them inside the box.", offset);
                 if (holder.Box is not { } node || box.HasItems || box.Flex.IsMultiColumn || box.Height is not null
                     || box.MaxHeight is not null || box.ClipsY || holder.Name == "fieldset"
                     || box.RelativePosition || box.AbsolutePosition || ListTag(holder.Name) || holder.Name == "li")
@@ -784,6 +791,17 @@ internal static class HtmlDocumentReader
                 return box.HasPaint || box.MinHeight is not null || box.MarginTop.Value != 0 || box.MarginBottom.Value != 0
                     || box.PaddingTop.Value != 0 || box.PaddingBottom.Value != 0
                     || box.BorderTop.EffectiveWidth > 0 || box.BorderBottom.EffectiveWidth > 0;
+            }
+            // Whether the box holds nothing in the flow but floats, so that margins collapse through it.
+            static bool Through(BlockNode node)
+            {
+                var box = node.BoxStyle;
+                if (box.Floats == FloatRole.Row) return true;
+                if (box.MinHeight is not null || box.PaddingTop.Value != 0 || box.PaddingBottom.Value != 0
+                    || box.BorderTop.EffectiveWidth > 0 || box.BorderBottom.EffectiveWidth > 0) return false;
+                for (var i = 0; i < node.Count; i++)
+                    if (node[i] is not BlockNode child || !Through(child)) return false;
+                return true;
             }
             // The row of floats that ends the box, through the boxes it ends.
             static void FloatsBelow(BlockNode node)
@@ -812,7 +830,7 @@ internal static class HtmlDocumentReader
                         children[i] = leaky = joined;
                     }
                     if (i != children.Count - 1) throw new FactsPdfException("FPDF1201", notContained, offset);
-                    if (!Contains(parent) && Leak(parent!.Value, offset)) FloatsBelow(leaky);
+                    if (!Contains(parent) && Leak(parent!.Value, offset, i == start && Through(leaky))) FloatsBelow(leaky);
                 }
             for (var i = start; i < children.Count; i++)
             {
@@ -835,7 +853,7 @@ internal static class HtmlDocumentReader
                 var below = false;
                 if (end == children.Count)
                 {
-                    if (!Contains(parent)) below = Leak(parent!.Value, first.SourceOffset);
+                    if (!Contains(parent)) below = Leak(parent!.Value, first.SourceOffset, i == start);
                 }
                 else
                 {

@@ -51,6 +51,10 @@ public sealed class FloatTests
     [TestCase("<div style='overflow:hidden'><div style='max-height:5px'>{0}</div></div>")]
     [TestCase("<table><tr><td><div>{0}</div><div>follows</div></td></tr></table>")]
     [TestCase("<div>{0}</div><p>beside</p>")]
+    // The margin collapses through the box, and Chrome places the floats below it (WPT margin-collapse-143).
+    [TestCase("<div style='overflow:hidden'><div style='margin-bottom:10pt'>{0}</div></div>")]
+    [TestCase("<div style='overflow:hidden'><p>T</p><div style='margin-bottom:10pt'><div style='margin-bottom:10pt'>{0}</div></div></div>")]
+    [TestCase("<div style='overflow:hidden'><div style='margin-top:10pt'><div>{0}</div></div></div>")]
     public void FloatsThatReachBelowABoxWithAHeightOrContentAfterItAreRefused(string template)
         => Assert.That(Assert.Throws<FactsPdfException>(() => Runs(string.Format(System.Globalization.CultureInfo.InvariantCulture, template, Pair)))!.Code,
             Is.EqualTo("FPDF1201"));
