@@ -16,6 +16,7 @@ from pypdf.generic import ContentStream, FloatObject
 from verify_font_styles import run, tool, sha, ROLES
 from verify_page_margins import expected_baseline, font_metrics, inspect as inspect_margins
 from verify_operations_report import compact
+from whole_pixels import edges, snapped
 
 H = 841.89
 PAGE_AREA = (36, 36, 595.28-72, H-72)
@@ -74,16 +75,6 @@ LINE_LOST = lost(11)
 def below(top, lines):
     """An authored first-page position below the title and that many 11pt lines."""
     return top - TITLE_LOST - lines * LINE_LOST
-
-
-def snapped(top):
-    """Chrome paints the text of a line from the line's top rounded to a whole pixel."""
-    return math.floor(top * PX + .5 + 1e-4) / PX
-
-
-def edges(start, length):
-    """Chrome paints a box from whole pixels: each edge rounds on its own. Returns the painted start and length."""
-    return snapped(start), snapped(start+length)-snapped(start)
 
 
 def is_han(char):

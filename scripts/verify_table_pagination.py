@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 from pypdf import PdfReader, PdfWriter
 from pypdf.generic import ContentStream, FloatObject
+from whole_pixels import snapped_box
 from verify_tables import rectangles, words
 from verify_font_styles import run, tool, sha, compact, ROLES
 
@@ -54,12 +55,14 @@ def inspect(pdf, case, raster=True):
         for i in range(next_id, next_id + count): expected += [f'R{i:03}', '记录' if case['bilingual'] else 'Record']
         assert compact(''.join(tokens)) == compact(''.join(expected)), 'page text/order/header'
         # Inspect the actual filled cell rectangles, independently of text extraction.
-        cells = [r['rect'] for r in rectangles(page, reader) if r['rect'][2] in (80,400) and abs(r['rect'][3]-27.5)<.00001]
+        cells = [r['rect'] for r in rectangles(page, reader) if r['rect'][2] in (80.25,399.75) and abs(r['rect'][3]-27.5)<.751]
         top = 36 + (case['lead'] * 20 if index == 0 else 0)
         expected_cells = []
         for row in range(count + int(case['header'])):
-            expected_cells += [[36, round(841.89-top-27.5*row-27.5,5),80,27.5], [116,round(841.89-top-27.5*row-27.5,5),400,27.5]]
-        assert [[round(v,5) for v in r] for r in cells] == expected_cells, 'whole row cell geometry'
+            for x, width in ((36,80),(116,400)):
+                left, upper, across, down = snapped_box(x, top+27.5*row, width, 27.5)
+                expected_cells.append([left, 841.89-upper-down, across, down])
+        assert len(cells) == len(expected_cells) and all(abs(a-b)<.001 for r, e in zip(cells, expected_cells) for a, b in zip(r, e)), ('whole row cell geometry', cells[:4], expected_cells[:4])
         for word in page_words[index]:
             assert 35.98 <= word['xMin'] < word['xMax'] <= 516.02, 'text horizontal bounds'
             assert 35.98 <= word['yMin'] < word['yMax'] <= 805.91, 'text vertical bounds'

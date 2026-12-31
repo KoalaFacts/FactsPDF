@@ -253,6 +253,10 @@
       },
       "expect": {
         "page_count": 1,
+        "image_content_points": [
+          240,
+          120
+        ],
         "image_xobject_count": 1
       },
       "applies_to": [

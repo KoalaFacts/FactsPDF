@@ -15,6 +15,7 @@ import PIL
 import pypdf
 from pypdf import PdfReader, PdfWriter
 from pypdf.generic import ContentStream, FloatObject
+from whole_pixels import snapped, snapped_box
 
 if __package__:
     from .png_fixtures import png, create as create_png
@@ -80,15 +81,15 @@ def create(directory):
         # These edge witnesses discriminate row height from mere text placement.
         marks = list(witnesses or [])
         if height is not None:
-            marks += [witness(130, 36 + height - .5, BORDER),
-                      witness(130, 36 + height + .5, [255, 255, 255])]
+            marks += [witness(130, snapped(36 + height) - .375, BORDER),
+                      witness(130, snapped(36 + height) + .375, [255, 255, 255])]
         cases.append({'name': name, 'html': html, 'pages': pages, 'text': texts,
                       'images': images or [], 'witnesses': marks, **extra})
 
     add('span', table('SPAN', second='<tr><td>A</td><td>B</td><td>C</td></tr>'),
         [text('SPAN', 40.75, 49.75), text('Z', 140.75, 49.75), text('A', 40.75, 71.25),
          text('B', 80.75, 71.25), text('C', 140.75, 71.25)], height=43,
-        witnesses=[witness(76.5, 39, CELL), witness(76.5, 60, BORDER)])
+        witnesses=[witness(76.125, 39, CELL), witness(76.125, 60, BORDER)])
     add('paragraph-margins', table('<p style="margin-top:2pt;margin-bottom:6pt">FIRST</p>'
         '<p style="margin-top:4pt;margin-bottom:3pt">LAST</p>'),
         [text('FIRST', 40.75, 51.75), text('LAST', 40.75, 69.75), text('Z', 140.75, 49.75)], height=44.5)
@@ -124,8 +125,8 @@ def create(directory):
         [t for page in range(3) for t in [text('BRAND', 40.75 + (190.5 - 30) / 2, 49.75, page),
                                           text('CAPTION', 40.75 + (190.5 - 42) / 2, 105.25 + STRUT_BELOW, page)]],
         images=[image(40.75 + (190.5 - 69.5) / 2 + 2.75, 59.5, 64, 32, page=page) for page in range(3)], pages=3,
-        witnesses=[witness(76.5, 39, CELL, page) for page in range(3)]
-                  + [witness(136.5, 39, CELL, page) for page in range(3)],
+        witnesses=[witness(76.125, 39, CELL, page) for page in range(3)]
+                  + [witness(136.125, 39, CELL, page) for page in range(3)],
         # 29.5pt body rows: 36 + 80 header + 23*29.5 = 794.5 <= 805.89, row 24 ends 824 > 805.89.
         rowsPerPage=[23, 23, 1])
     move = copy.deepcopy(cases[2])
@@ -198,8 +199,9 @@ def inspect(path, case, source_image, *, qpdf=None, raster=True):
         expected_images = [v for v in case['images'] if v['page'] == index]
         assert len(placements) == len(expected_images), 'missing/duplicated image draw'
         for actual, expected in zip(placements, expected_images):
-            assert all(abs(a - expected[k]) < .001 for a, k in zip(actual, ('x', 'top', 'width', 'height'))), (
-                f'image geometry {actual} differs from authored {expected}')
+            box = snapped_box(*(expected[k] for k in ('x', 'top', 'width', 'height')))
+            assert all(abs(a - b) < .001 for a, b in zip(actual, box)), (
+                f'image geometry {actual} differs from {box}, authored {expected}')
         expected_text = [v for v in case['text'] if v['page'] == index]
         for expected in expected_text:
             found = [(x, y) for value, x, y in texts if value == expected['value']]
@@ -226,14 +228,15 @@ def inspect(path, case, source_image, *, qpdf=None, raster=True):
                     checked += 1
 
                 for expected in expected_images:
+                    x, top, width, height = snapped_box(*(expected[k] for k in ('x', 'top', 'width', 'height')))
                     for sy in range(16):
                         for sx in range(32):
                             at = (sy * 32 + sx) * 4
                             alpha = rgba[at + 3]
                             color = [(c * alpha + bg * (255 - alpha) + 127) // 255
                                      for c, bg in zip(rgba[at:at + 3], expected['background'])]
-                            pixel(expected['x'] + (sx + .5) * expected['width'] / 32,
-                                  expected['top'] + (sy + .5) * expected['height'] / 16,
+                            pixel(x + (sx + .5) * width / 32,
+                                  top + (sy + .5) * height / 16,
                                   color, 'source pixel center')
                     pixel(expected['x'] - expected['padding'] / 2,
                           expected['top'] + expected['height'] / 2,
@@ -342,7 +345,7 @@ def main():
                 report['cases'].append({'entry': entry, **evidence})
         # Add the literal no-internal-border witness to a rich case for mutation testing.
         mutation_case = copy.deepcopy(manifest['cases'][2])
-        mutation_case['witnesses'].append(witness(76.5, 39, CELL))
+        mutation_case['witnesses'].append(witness(76.125, 39, CELL))
         report['mutations'] = reject_mutations(output / 'rich-left-managed.pdf', mutation_case, manifest['image'], output)
         for item in manifest['errors']:
             source = output / (item['name'] + '.html')
