@@ -80,7 +80,7 @@ public sealed class LinkTargetAndDataImageTests
             Is.EqualTo("FPDF1603"));
     }
 
-    [TestCase("data:image/gif;base64,R0lGODlhAQABAAAAACw=", "FPDF1103")]
+    [TestCase("data:image/webp;base64,UklGRgAAAABXRUJQ", "FPDF1103")]
     [TestCase("data:image/png,rawbytes", "FPDF1103")]
     [TestCase("data:image/png;charset=utf-8;base64,AAAA", "FPDF1103")]
     [TestCase("data:image/png;base64,%41AAA", "FPDF1103")]

@@ -1,8 +1,8 @@
 namespace FactsPDF;
 
 /// <summary>
-/// Images written inline as <c>data:</c> URLs in <c>img src</c>: <c>data:image/png;base64,...</c> and
-/// <c>data:image/jpeg;base64,...</c>, or <c>data:image/svg+xml</c> in base64 or percent-encoded UTF-8. Each distinct URL is decoded once per conversion through the same
+/// Images written inline as <c>data:</c> URLs in <c>img src</c>: <c>data:image/png;base64,...</c>,
+/// <c>data:image/jpeg;base64,...</c> and <c>data:image/gif;base64,...</c>, or <c>data:image/svg+xml</c> in base64 or percent-encoded UTF-8. Each distinct URL is decoded once per conversion through the same
 /// bounded loader as supplied images, and counts against the same <see cref="PdfOptions.MaxImageResources"/>
 /// and <see cref="PdfOptions.MaxTotalImageBytes"/> limits together with them.
 /// </summary>
@@ -38,7 +38,8 @@ internal sealed class DataUriImages
         if (svg && !SvgHeader(header, out base64)) throw UnsupportedHeader(offset);
         if (svg && !base64) return Add(src, SvgBytes(src, comma + 1, offset), svg, offset);
         if (!(svg || header.Equals("image/png;base64", StringComparison.OrdinalIgnoreCase)
-            || header.Equals("image/jpeg;base64", StringComparison.OrdinalIgnoreCase)))
+            || header.Equals("image/jpeg;base64", StringComparison.OrdinalIgnoreCase)
+            || header.Equals("image/gif;base64", StringComparison.OrdinalIgnoreCase)))
             throw UnsupportedHeader(offset);
         var body = src.AsSpan(comma + 1);
         // A data URL body is percent-decoded before base64 decoding; escapes are not supported.
@@ -97,5 +98,5 @@ internal sealed class DataUriImages
     }
 
     private static FactsPdfException UnsupportedHeader(int offset) => new("FPDF1103",
-        "img data URLs must be data:image/png;base64,..., data:image/jpeg;base64,... or data:image/svg+xml,...; other media types and parameters are not supported.", offset);
+        "img data URLs must be data:image/png;base64,..., data:image/jpeg;base64,..., data:image/gif;base64,... or data:image/svg+xml,...; other media types and parameters are not supported.", offset);
 }

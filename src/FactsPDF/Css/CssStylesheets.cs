@@ -3955,7 +3955,7 @@ internal sealed class CssStylesheets
         else if (!options.Images.TryGetValue(source, out image))
             throw new FactsPdfException("FPDF1604", $"Image resource '{source}' was not supplied.", offset);
         return image.Svg is null ? image
-            : throw new FactsPdfException("FPDF1202", "An SVG background image is not supported; use a PNG or JPEG image, or an img element.", offset);
+            : throw new FactsPdfException("FPDF1202", "An SVG background image is not supported; use a PNG, JPEG or GIF image, or an img element.", offset);
     }
 
     // The controls whose boxes take author sizes, borders, backgrounds and effects (StyledControls); a checkbox or
