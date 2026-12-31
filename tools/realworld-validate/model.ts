@@ -142,6 +142,17 @@ export function withReferenceStyle(html: string, style: string): string {
   return html.slice(0, at) + style + html.slice(at);
 }
 
+/**
+ * Gives Chrome the CLI's default paper: A4 with 36pt margins. Chrome rounds a paper size from the print options to
+ * whole points, which moves the edge where it cuts the page's content; a page rule keeps the exact size. The rule
+ * comes first, so page rules of the document still win.
+ */
+export function withDefaultPaper(html: string): string {
+  const doctype = html.search(/<!doctype\b/i);
+  const at = doctype >= 0 ? html.indexOf('>', doctype) + 1 : 0;
+  return `${html.slice(0, at)}<style>@page { size: 210mm 297mm; margin: 36pt; }</style>${html.slice(at)}`;
+}
+
 /** Removes HTML comments in one forward scan; an unterminated comment runs to the end, as in a browser. */
 function withoutComments(html: string): string {
   const kept: string[] = [];
