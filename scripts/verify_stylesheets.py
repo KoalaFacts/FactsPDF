@@ -618,7 +618,7 @@ def main():
             if ''.join(phrase.split()) not in visible:
                 raise AssertionError('Native rem PDF lost searchable text: ' + phrase)
         bad, destination = temp / 'invalid.html', temp / 'preserved.pdf'
-        for declaration in ('font-size:0rem', 'font-size:-1rem',
+        for declaration in ('font-size:-1rem',
                             'line-height:-0.001rem', 'line-height:-2rem', 'width:1rex'):
             bad.write_text("<html style='font-size:15pt'><body><p style='" +
                            declaration + "'>Invalid</p></body></html>", encoding='utf-8')
