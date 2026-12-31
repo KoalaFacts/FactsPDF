@@ -31,13 +31,13 @@ function isSlanted(page: any, raw: RawTextItem, transform: number[]): boolean {
   return Math.abs(a * c + b * d) > 0.1 * Math.hypot(a, b) * Math.hypot(c, d);
 }
 
-function makeLines(items: PositionedItem[]): PdfPageInspection['lineGeometry'] {
+export function makeLines(items: PositionedItem[]): PdfPageInspection['lineGeometry'] {
   // Reconstruct visual lines from PDF coordinates rather than trusting text-object order or hasEOL.
   // Paint order can interleave emphasis marks, text-stroke passes and transformed inline badges; the
   // rendered page, however, still has a top-to-bottom and left-to-right reading order.
   if (items.length === 0) return [];
   const sorted = [...items].sort((a, b) => b.y - a.y || a.x - b.x);
-  const lines: { y: number; items: PositionedItem[] }[] = [];
+  const lines: { y: number; weight: number; items: PositionedItem[] }[] = [];
   for (const item of sorted) {
     // Two items share a visual line only when both of their font boxes are close: a small footer
     // page number near a larger body baseline must not be merged just because the body font is large.
@@ -46,10 +46,14 @@ function makeLines(items: PositionedItem[]): PdfPageInspection['lineGeometry'] {
       return Math.abs(line.y - item.y) <= Math.max(1.5, Math.min(5, smallest * 0.45));
     });
     if (existing) {
+      // A line's baseline is the mean of its items' by the width of their text, so it does not depend on how
+      // many items a PDF writer cuts the same text into (Chrome writes one for each shaped Arabic word or less).
+      const weight = Math.max(item.width, 0.01);
       existing.items.push(item);
-      existing.y = (existing.y * (existing.items.length - 1) + item.y) / existing.items.length;
+      existing.y = (existing.y * existing.weight + item.y * weight) / (existing.weight + weight);
+      existing.weight += weight;
     } else {
-      lines.push({ y: item.y, items: [item] });
+      lines.push({ y: item.y, weight: Math.max(item.width, 0.01), items: [item] });
     }
   }
   lines.sort((a, b) => b.y - a.y);
