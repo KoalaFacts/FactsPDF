@@ -9,6 +9,7 @@ import xml.etree.ElementTree as ET
 from PIL import Image
 from pypdf import PdfReader, PdfWriter
 from pypdf.generic import ContentStream, DecodedStreamObject, NameObject, NumberObject
+from whole_pixels import snapped_box
 
 
 def sha(data):
@@ -57,9 +58,14 @@ def inspect(path, item, fixtures, raster=True):
     for _, matrix, page_height in draws:
         assert matrix[1:3] == [0, 0] and matrix[0] > 0 and matrix[3] > 0, 'orientation/transform differs'
         dimensions = expected.get('image_content_points', [200, 100])
-        assert abs(matrix[0] - dimensions[0]) < .001 and abs(matrix[3] - dimensions[1]) < .001, 'wrong content dimensions'
+        # The authored size, each edge moved to a whole pixel: at most half a pixel per edge.
+        assert abs(matrix[0] - dimensions[0]) < .751 and abs(matrix[3] - dimensions[1]) < .751, 'wrong content dimensions'
+        painted = (matrix[4], page_height - matrix[5] - matrix[3], matrix[0], matrix[3])
+        assert all(abs(a - b) < .001 for a, b in zip(painted, snapped_box(*painted))), 'image edge off the whole pixels'
         if 'image_matrix' in expected:
-            assert all(abs(a - b) < .001 for a, b in zip(matrix, expected['image_matrix'])), 'wrong draw matrix'
+            width, _, _, height, x, bottom = expected['image_matrix']
+            left, top, width, height = snapped_box(x, page_height - bottom - height, width, height)
+            assert all(abs(a - b) < .001 for a, b in zip(matrix, [width, 0, 0, height, left, page_height - top - height])), 'wrong draw matrix'
         assert matrix[4] >= 36 and matrix[4] + matrix[0] <= 559.29
         assert matrix[5] >= 36 and matrix[5] + matrix[3] <= page_height - 36 + .001
     text = run(['pdftotext', '-raw', path, '-']).decode()

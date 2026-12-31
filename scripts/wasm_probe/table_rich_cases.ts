@@ -33,7 +33,7 @@ export async function inspectTableRichCells({ page, output, executable, dll }) {
       '--image', `sample=${imagePath}`], { timeout: 90000 });
     const cliBytes = await readFile(cliPath);
     assert.deepEqual(bytes, cliBytes, 'Rich-table WASM and CLI output differ');
-    const python = 'import json,sys; from pathlib import Path; from scripts.verify_table_rich_cells import inspect; ' +
+    const python = 'import json,sys; from pathlib import Path; sys.path.insert(0,"scripts"); from verify_table_rich_cells import inspect; ' +
       'print(json.dumps(inspect(Path(sys.argv[1]),json.loads(sys.argv[2]),json.loads(sys.argv[3]),qpdf="qpdf")))';
     const inspected = JSON.parse((await direct('/usr/bin/python3',
       ['-c', python, browserPath, JSON.stringify(item), JSON.stringify(manifest.image)], { timeout: 90000 })).stdout);

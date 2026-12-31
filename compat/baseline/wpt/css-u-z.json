@@ -1084,17 +1084,17 @@
     "wpt/css/css-ui/box-sizing-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
+      "message": "position:absolute with a negative z-index, which paints below the page's content is not supported."
     },
     "wpt/css/css-ui/box-sizing-003.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
     },
     "wpt/css/css-ui/box-sizing-005.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
     },
     "wpt/css/css-ui/box-sizing-007.html": {
       "outcome": "refused",
@@ -1194,7 +1194,7 @@
     "wpt/css/css-ui/box-sizing-026.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
+      "message": "position:absolute with a negative z-index, which paints below the page's content is not supported."
     },
     "wpt/css/css-ui/compute-kind-widget-fallback-props-revert-001.html": {
       "outcome": "refused",
@@ -1219,16 +1219,16 @@
     },
     "wpt/css/css-ui/outline-003.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "float is supported on report panels (div, section, ...), paragraphs and headings, not on inline elements, images, form controls, tables and their parts, lists, list items, body, html or pseudo-elements."
     },
     "wpt/css/css-ui/outline-004.html": {
       "outcome": "differs"
     },
     "wpt/css/css-ui/outline-005.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "code": "FPDF1201",
+      "message": "Rectangular report outlines cannot be combined with rounded corners."
     },
     "wpt/css/css-ui/outline-007.html": {
       "outcome": "same"
@@ -1248,8 +1248,8 @@
     },
     "wpt/css/css-ui/outline-011.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "code": "FPDF1201",
+      "message": "A display:table-row or display:table-cell box outside a display:table box (which a browser wraps in anonymous table boxes) is not supported."
     },
     "wpt/css/css-ui/outline-012.html": {
       "outcome": "same"
@@ -1272,8 +1272,8 @@
     },
     "wpt/css/css-ui/outline-019.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "code": "FPDF1201",
+      "message": "A display:table-row or display:table-cell box outside a display:table box (which a browser wraps in anonymous table boxes) is not supported."
     },
     "wpt/css/css-ui/outline-020.html": {
       "outcome": "differs"
@@ -1309,8 +1309,8 @@
     },
     "wpt/css/css-ui/outline-028.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "Content beside a float is not supported: what follows a run of floats must clear them (clear, or a clearfix on their parent)."
     },
     "wpt/css/css-ui/outline-auto-width-001.html": {
       "outcome": "refused",
@@ -1343,7 +1343,7 @@
       "message": "Rectangular report outlines cannot be combined with rounded corners."
     },
     "wpt/css/css-ui/outline-offset-inset-003.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-ui/outline-offset-inset-004.html": {
       "outcome": "refused",
@@ -1351,9 +1351,7 @@
       "message": "zoom supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-ui/outline-offset-inset-005.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
+      "outcome": "differs"
     },
     "wpt/css/css-ui/outline-offset-inset-006.html": {
       "outcome": "same"
@@ -1367,7 +1365,7 @@
       "outcome": "same"
     },
     "wpt/css/css-ui/outline-style-011.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-ui/outline-style-012.html": {
       "outcome": "differs"
@@ -1612,22 +1610,22 @@
     "wpt/css/css-values/calc-background-image-gradient-1.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "radial-gradient() is not supported as a background image; use linear-gradient()."
+      "message": "radial-gradient() is not supported as a background image; use url() or linear-gradient()."
     },
     "wpt/css/css-values/calc-background-linear-gradient-1.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "message": "A colour stop takes a length or percentage position."
     },
     "wpt/css/css-values/calc-background-position-1.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none and one linear-gradient()."
+      "message": "url() in a background requires an explicit resource name or a data:image URL; paths and URLs are unsupported."
     },
     "wpt/css/css-values/calc-background-size-1.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none and one linear-gradient()."
+      "message": "url() in a background requires an explicit resource name or a data:image URL; paths and URLs are unsupported."
     },
     "wpt/css/css-values/calc-background-size-round-percentage.html": {
       "outcome": "same"
@@ -1642,13 +1640,13 @@
     },
     "wpt/css/css-values/calc-height-block-1.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "A percentage height inside a flex item, grid item or table cell refers to a containing block height that is not supported; use a length."
     },
     "wpt/css/css-values/calc-height-table-1.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'border' is not supported."
+      "code": "FPDF1201",
+      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) tables, table cells and rows."
     },
     "wpt/css/css-values/calc-in-calc.html": {
       "outcome": "refused",
@@ -1659,9 +1657,7 @@
       "outcome": "same"
     },
     "wpt/css/css-values/calc-in-max.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
+      "outcome": "same"
     },
     "wpt/css/css-values/calc-in-media-queries-001.html": {
       "outcome": "refused",
@@ -1683,21 +1679,21 @@
     },
     "wpt/css/css-values/calc-max-height-block-1.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "A percentage height inside a flex item, grid item or table cell refers to a containing block height that is not supported; use a length."
     },
     "wpt/css/css-values/calc-max-width-block-1.html": {
       "outcome": "same"
     },
     "wpt/css/css-values/calc-max-width-block-intrinsic-1.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "clear on a float that follows other floats is not supported."
     },
     "wpt/css/css-values/calc-min-height-block-1.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "A percentage height inside a flex item, grid item or table cell refers to a containing block height that is not supported; use a length."
     },
     "wpt/css/css-values/calc-min-height.html": {
       "outcome": "same"
@@ -1707,33 +1703,33 @@
     },
     "wpt/css/css-values/calc-min-width-block-intrinsic-1.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "clear on a float that follows other floats is not supported."
     },
     "wpt/css/css-values/calc-offsets-absolute-bottom-1.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "message": "Box length is outside the bounded nonnegative range."
     },
     "wpt/css/css-values/calc-offsets-absolute-left-1.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
     },
     "wpt/css/css-values/calc-offsets-absolute-right-1.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
     },
     "wpt/css/css-values/calc-offsets-absolute-top-1.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
     },
     "wpt/css/css-values/calc-offsets-relative-bottom-1.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "position:relative with an offset or a negative z-index inside a flex or grid item is not supported."
     },
     "wpt/css/css-values/calc-offsets-relative-left-1.html": {
       "outcome": "differs"
@@ -1743,8 +1739,8 @@
     },
     "wpt/css/css-values/calc-offsets-relative-top-1.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "position:relative with an offset or a negative z-index inside a flex or grid item is not supported."
     },
     "wpt/css/css-values/calc-padding-block-1.html": {
       "outcome": "differs"
@@ -1757,7 +1753,7 @@
     "wpt/css/css-values/calc-positive-fraction-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
     },
     "wpt/css/css-values/calc-rem-lang.html": {
       "outcome": "same"
@@ -1765,7 +1761,7 @@
     "wpt/css/css-values/calc-rounding-001.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
+      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) tables, table cells and rows."
     },
     "wpt/css/css-values/calc-rounding-002.html": {
       "outcome": "refused",
@@ -1890,8 +1886,8 @@
     },
     "wpt/css/css-values/calc-text-indent-intrinsic-1.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "clear on a float that follows other floats is not supported."
     },
     "wpt/css/css-values/calc-transform-origin-1.html": {
       "outcome": "differs"
@@ -1904,18 +1900,14 @@
     },
     "wpt/css/css-values/calc-width-block-intrinsic-1.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "clear on a float that follows other floats is not supported."
     },
     "wpt/css/css-values/calc-width-table-auto-1.html": {
-      "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'border' is not supported."
+      "outcome": "same"
     },
     "wpt/css/css-values/calc-width-table-fixed-1.html": {
-      "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'border' is not supported."
+      "outcome": "differs"
     },
     "wpt/css/css-values/cap-unit-001.html": {
       "outcome": "refused",
@@ -1925,7 +1917,7 @@
     "wpt/css/css-values/ch-unit-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "message": "position:absolute is supported on blocks, paragraphs, lists and tables, not on span; wrap it in a div."
     },
     "wpt/css/css-values/ch-unit-002.html": {
       "outcome": "refused",
@@ -1943,29 +1935,27 @@
       "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-values/ch-unit-008.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "wpt/css/css-values/ch-unit-009.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-values/ch-unit-010.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-values/ch-unit-011.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "message": "text-orientation supports only mixed: the report renderer does not implement other values."
     },
     "wpt/css/css-values/ch-unit-012.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "message": "text-orientation supports only mixed: the report renderer does not implement other values."
     },
     "wpt/css/css-values/ch-unit-016.html": {
       "outcome": "refused",
@@ -2036,27 +2026,27 @@
     "wpt/css/css-values/ic-unit-008.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "message": "Box lengths require pt, px, mm, cm, in, pc, q, %, scoped rem/em/ex/ch/lh/rlh, or unitless zero."
     },
     "wpt/css/css-values/ic-unit-009.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-values/ic-unit-010.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-values/ic-unit-011.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "message": "text-orientation supports only mixed: the report renderer does not implement other values."
     },
     "wpt/css/css-values/ic-unit-012.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "message": "text-orientation supports only mixed: the report renderer does not implement other values."
     },
     "wpt/css/css-values/ic-unit-013.html": {
       "outcome": "refused",
@@ -2097,24 +2087,20 @@
       "message": "A linear-gradient background fills the box; background-size supports auto, cover, contain and 100% with it."
     },
     "wpt/css/css-values/max-20-arguments.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
+      "outcome": "same"
     },
     "wpt/css/css-values/max-length-percent-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
+      "message": "position:absolute with a negative z-index, which paints below the page's content is not supported."
     },
     "wpt/css/css-values/max-unitless-zero-invalid.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
+      "outcome": "same"
     },
     "wpt/css/css-values/min-length-percent-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
+      "message": "position:absolute with a negative z-index, which paints below the page's content is not supported."
     },
     "wpt/css/css-values/negative-calc-to-non-negative-integer.html": {
       "outcome": "refused",
@@ -2142,7 +2128,7 @@
     "wpt/css/css-values/rlh-unit-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
+      "message": "The unit 'rlh' cannot be computed in a math expression (supported: pt, px, pc, in, cm, mm, q, em, rem, vw, vh, vmin, vmax and their small/large/dynamic variants)."
     },
     "wpt/css/css-values/tree-counting/sibling-count-rule-cache.html": {
       "outcome": "refused",
@@ -2158,12 +2144,12 @@
     "wpt/css/css-values/urls/integrity/url-image-integrity-same-origin-negative.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "url() is not supported as a background image; use linear-gradient()."
+      "message": "background takes one colour, none, one url() or one linear-gradient(), a position and size, repeat keywords and scroll."
     },
     "wpt/css/css-values/urls/integrity/url-image-integrity-same-origin.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "url() is not supported as a background image; use linear-gradient()."
+      "message": "background takes one colour, none, one url() or one linear-gradient(), a position and size, repeat keywords and scroll."
     },
     "wpt/css/css-values/vh-calc-support-pct.html": {
       "outcome": "refused",
@@ -2197,7 +2183,7 @@
     "wpt/css/css-values/viewport-units-scrollbars-auto-vhw-001.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS box property 'width' is only supported on block elements."
+      "message": "A width on html other than the width of the page area is not supported."
     },
     "wpt/css/css-values/viewport-units-writing-mode-font-size.html": {
       "outcome": "refused",
@@ -2518,13 +2504,13 @@
     },
     "wpt/css/css-variables/variable-reference-36.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "'background: url(nothing) green' after var() substitution: background takes one colour, none or one linear-gradient(), a position and size, repeat keywords and scroll."
+      "code": "FPDF1604",
+      "message": "Image resource 'nothing' was not supplied."
     },
     "wpt/css/css-variables/variable-reference-37.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "'background: url(nothing) red' after var() substitution: background takes one colour, none or one linear-gradient(), a position and size, repeat keywords and scroll."
+      "code": "FPDF1604",
+      "message": "Image resource 'nothing' was not supplied."
     },
     "wpt/css/css-variables/variable-reference-38.html": {
       "outcome": "same"
@@ -2755,8 +2741,8 @@
     },
     "wpt/css/css-variables/vars-font-shorthand-001.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "'font: 0 Ahem' after var() substitution: font-size:0 is not supported (text laid out with no size and no painted glyphs is not modelled)."
+      "code": "FPDF1201",
+      "message": "overflow other than visible on an inline-block, inline-flex or inline-grid box is not supported: Chrome clips its content inside the line, which is not implemented."
     },
     "wpt/css/css-variables/wide-keyword-fallback-001.html": {
       "outcome": "same"
@@ -2806,8 +2792,8 @@
     },
     "wpt/css/css-viewport/zoom/block-step-size.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-step-size' is not supported."
+      "code": "FPDF1202",
+      "message": "zoom supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-viewport/zoom/border-image-outset.html": {
       "outcome": "refused",
@@ -2826,13 +2812,13 @@
     },
     "wpt/css/css-viewport/zoom/border-spacing-without-border.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "code": "FPDF1201",
+      "message": "display:table-cell boxes that share a row are aligned on their baselines by default, which is not supported: set vertical-align to top, middle or bottom on each."
     },
     "wpt/css/css-viewport/zoom/border-spacing.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "code": "FPDF1201",
+      "message": "display:table-cell boxes that share a row are aligned on their baselines by default, which is not supported: set vertical-align to top, middle or bottom on each."
     },
     "wpt/css/css-viewport/zoom/border-width-keywords.html": {
       "outcome": "refused",
@@ -3262,7 +3248,7 @@
     "wpt/css/css-viewport/zoom/zoom-precision.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "font-size:0 is not supported (text laid out with no size and no painted glyphs is not modelled)."
+      "message": "zoom supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-viewport/zoom/zoom-pseudo-image.html": {
       "outcome": "refused",
@@ -3270,179 +3256,149 @@
       "message": "content supports only none, normal, strings, counter(), counters(), attr() and open-quote, close-quote, no-open-quote and no-close-quote; url() and other values are not supported."
     },
     "wpt/css/css-will-change/will-change-abspos-cb-001.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
+      "outcome": "differs"
     },
     "wpt/css/css-will-change/will-change-abspos-cb-002.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
+      "outcome": "differs"
     },
     "wpt/css/css-will-change/will-change-abspos-cb-003.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
+      "outcome": "differs"
     },
     "wpt/css/css-will-change/will-change-fixedpos-cb-001.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "position:fixed repeats the box on every printed page, which is not supported; position supports static and relative."
+      "outcome": "differs"
     },
     "wpt/css/css-will-change/will-change-fixedpos-cb-002.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:fixed repeats the box on every printed page, which is not supported; position supports static and relative."
+      "message": "position:fixed inside an inline element is not supported."
     },
     "wpt/css/css-will-change/will-change-fixedpos-cb-004.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "position:fixed repeats the box on every printed page, which is not supported; position supports static and relative."
+      "outcome": "differs"
     },
     "wpt/css/css-will-change/will-change-fixedpos-cb-005.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:fixed repeats the box on every printed page, which is not supported; position supports static and relative."
+      "message": "position:fixed inside an inline element is not supported."
     },
     "wpt/css/css-will-change/will-change-fixpos-cb-contain-1.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "position:fixed repeats the box on every printed page, which is not supported; position supports static and relative."
+      "outcome": "differs"
     },
     "wpt/css/css-will-change/will-change-fixpos-cb-filter-1.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "position:fixed repeats the box on every printed page, which is not supported; position supports static and relative."
+      "outcome": "differs"
     },
     "wpt/css/css-will-change/will-change-fixpos-cb-height-1.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "position:fixed repeats the box on every printed page, which is not supported; position supports static and relative."
+      "outcome": "same"
     },
     "wpt/css/css-will-change/will-change-fixpos-cb-offset-path-1.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "position:fixed repeats the box on every printed page, which is not supported; position supports static and relative."
+      "outcome": "differs"
     },
     "wpt/css/css-will-change/will-change-fixpos-cb-perspective-1.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "position:fixed repeats the box on every printed page, which is not supported; position supports static and relative."
+      "outcome": "differs"
     },
     "wpt/css/css-will-change/will-change-fixpos-cb-position-1.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "position:fixed repeats the box on every printed page, which is not supported; position supports static and relative."
+      "outcome": "differs"
     },
     "wpt/css/css-will-change/will-change-fixpos-cb-transform-1.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "position:fixed repeats the box on every printed page, which is not supported; position supports static and relative."
+      "outcome": "differs"
     },
     "wpt/css/css-will-change/will-change-fixpos-cb-transform-style-1.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "position:fixed repeats the box on every printed page, which is not supported; position supports static and relative."
+      "outcome": "differs"
     },
     "wpt/css/css-will-change/will-change-fixpos-cb-translate-1.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "position:fixed repeats the box on every printed page, which is not supported; position supports static and relative."
+      "outcome": "differs"
     },
     "wpt/css/css-will-change/will-change-fixpos-cb-webkit-perspective-1.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "position:fixed repeats the box on every printed page, which is not supported; position supports static and relative."
+      "outcome": "differs"
     },
     "wpt/css/css-will-change/will-change-stacking-context-backdrop-filter-1.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
     },
     "wpt/css/css-will-change/will-change-stacking-context-clip-path-1.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
+      "message": "position:absolute with a negative z-index, which paints below the page's content is not supported."
     },
     "wpt/css/css-will-change/will-change-stacking-context-filter-1.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
+      "message": "position:absolute with a negative z-index, which paints below the page's content is not supported."
     },
     "wpt/css/css-will-change/will-change-stacking-context-height-1.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
+      "message": "position:absolute with a negative z-index, which paints below the page's content is not supported."
     },
     "wpt/css/css-will-change/will-change-stacking-context-isolation-1.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
+      "message": "position:absolute with a negative z-index, which paints below the page's content is not supported."
     },
     "wpt/css/css-will-change/will-change-stacking-context-mask-1.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
+      "message": "position:absolute with a negative z-index, which paints below the page's content is not supported."
     },
     "wpt/css/css-will-change/will-change-stacking-context-mask-image-1.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
+      "message": "position:absolute with a negative z-index, which paints below the page's content is not supported."
     },
     "wpt/css/css-will-change/will-change-stacking-context-mix-blend-mode-1.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
+      "message": "position:absolute with a negative z-index, which paints below the page's content is not supported."
     },
     "wpt/css/css-will-change/will-change-stacking-context-offset-path-1.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
+      "message": "position:absolute with a negative z-index, which paints below the page's content is not supported."
     },
     "wpt/css/css-will-change/will-change-stacking-context-opacity-1.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
+      "message": "position:absolute with a negative z-index, which paints below the page's content is not supported."
     },
     "wpt/css/css-will-change/will-change-stacking-context-opacity-2.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
+      "message": "position:absolute inside an inline element is not supported."
     },
     "wpt/css/css-will-change/will-change-stacking-context-perspective-1.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
+      "message": "position:absolute with a negative z-index, which paints below the page's content is not supported."
     },
     "wpt/css/css-will-change/will-change-stacking-context-position-1.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
+      "message": "position:absolute with a negative z-index, which paints below the page's content is not supported."
     },
     "wpt/css/css-will-change/will-change-stacking-context-transform-1.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
+      "message": "position:absolute with a negative z-index, which paints below the page's content is not supported."
     },
     "wpt/css/css-will-change/will-change-stacking-context-transform-style-1.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
+      "message": "position:absolute with a negative z-index, which paints below the page's content is not supported."
     },
     "wpt/css/css-will-change/will-change-stacking-context-translate-1.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
+      "message": "position:absolute with a negative z-index, which paints below the page's content is not supported."
     },
     "wpt/css/css-will-change/will-change-stacking-context-view-transition-name-1.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
+      "message": "position:absolute with a negative z-index, which paints below the page's content is not supported."
     },
     "wpt/css/css-will-change/will-change-stacking-context-z-index-1.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
+      "message": "position:absolute with a negative z-index, which paints below the page's content is not supported."
     },
     "wpt/css/css-will-change/will-change-stacking-context-z-index-2.html": {
       "outcome": "refused",
@@ -3467,7 +3423,7 @@
     "wpt/css/css-will-change/will-change-transform-inline.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:fixed repeats the box on every printed page, which is not supported; position supports static and relative."
+      "message": "position:fixed inside an inline element is not supported."
     },
     "wpt/css/css-will-change/will-change-transform-zero-size-child-overflow-visible.html": {
       "outcome": "same",
@@ -3480,13 +3436,13 @@
     },
     "wpt/css/css-writing-modes/abs-pos-border-offset-001.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "A positioned box with a horizontal offset in right-to-left content is not supported."
     },
     "wpt/css/css-writing-modes/abs-pos-border-offset-002.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/abs-pos-border-offset-003.html": {
       "outcome": "refused",
@@ -3500,8 +3456,8 @@
     },
     "wpt/css/css-writing-modes/abs-pos-non-replaced-icb-vlr-005.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "direction supports only ltr: the report renderer does not implement other values."
+      "code": "FPDF1103",
+      "message": "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported."
     },
     "wpt/css/css-writing-modes/abs-pos-non-replaced-icb-vlr-011.xht": {
       "outcome": "refused",
@@ -3510,8 +3466,8 @@
     },
     "wpt/css/css-writing-modes/abs-pos-non-replaced-icb-vlr-013.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "direction supports only ltr: the report renderer does not implement other values."
+      "code": "FPDF1103",
+      "message": "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported."
     },
     "wpt/css/css-writing-modes/abs-pos-non-replaced-icb-vrl-002.xht": {
       "outcome": "refused",
@@ -3520,8 +3476,8 @@
     },
     "wpt/css/css-writing-modes/abs-pos-non-replaced-icb-vrl-004.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "direction supports only ltr: the report renderer does not implement other values."
+      "code": "FPDF1103",
+      "message": "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported."
     },
     "wpt/css/css-writing-modes/abs-pos-non-replaced-icb-vrl-010.xht": {
       "outcome": "refused",
@@ -3530,8 +3486,8 @@
     },
     "wpt/css/css-writing-modes/abs-pos-non-replaced-icb-vrl-012.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "direction supports only ltr: the report renderer does not implement other values."
+      "code": "FPDF1103",
+      "message": "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported."
     },
     "wpt/css/css-writing-modes/abs-pos-non-replaced-vlr-003.xht": {
       "outcome": "refused",
@@ -4781,17 +4737,17 @@
     "wpt/css/css-writing-modes/background-position-vrl-018.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "url() is not supported as a background image; use linear-gradient()."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/background-position-vrl-020.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "url() is not supported as a background image; use linear-gradient()."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/background-position-vrl-022.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "url() is not supported as a background image; use linear-gradient()."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/baseline-inline-non-replaced-002.xht": {
       "outcome": "refused",
@@ -4833,27 +4789,27 @@
     "wpt/css/css-writing-modes/bidi-embed-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "direction supports only ltr: the report renderer does not implement other values."
+      "message": "unicode-bidi supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/bidi-embed-002.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "direction supports only ltr: the report renderer does not implement other values."
+      "message": "unicode-bidi supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/bidi-embed-003.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'dir' is not supported."
+      "code": "FPDF1202",
+      "message": "unicode-bidi supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/bidi-embed-004.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'dir' is not supported."
+      "code": "FPDF1202",
+      "message": "unicode-bidi supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/bidi-embed-005.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'dir' is not supported."
+      "code": "FPDF1202",
+      "message": "unicode-bidi supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/bidi-embed-006.html": {
       "outcome": "refused",
@@ -4863,52 +4819,52 @@
     "wpt/css/css-writing-modes/bidi-embed-007.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "direction supports only ltr: the report renderer does not implement other values."
+      "message": "unicode-bidi supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/bidi-embed-008.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'dir' is not supported."
+      "code": "FPDF1202",
+      "message": "unicode-bidi supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/bidi-embed-009.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'dir' is not supported."
+      "code": "FPDF1202",
+      "message": "unicode-bidi supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/bidi-embed-010.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "direction supports only ltr: the report renderer does not implement other values."
+      "message": "unicode-bidi supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/bidi-embed-011.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "direction supports only ltr: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "Direction on inline text in right-to-left content is not supported."
     },
     "wpt/css/css-writing-modes/bidi-isolate-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "direction supports only ltr: the report renderer does not implement other values."
+      "message": "unicode-bidi supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/bidi-isolate-002.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "direction supports only ltr: the report renderer does not implement other values."
+      "message": "unicode-bidi supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/bidi-isolate-003.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'dir' is not supported."
+      "code": "FPDF1202",
+      "message": "unicode-bidi supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/bidi-isolate-004.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'dir' is not supported."
+      "code": "FPDF1202",
+      "message": "unicode-bidi supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/bidi-isolate-005.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'dir' is not supported."
+      "code": "FPDF1202",
+      "message": "unicode-bidi supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/bidi-isolate-006.html": {
       "outcome": "refused",
@@ -4918,52 +4874,52 @@
     "wpt/css/css-writing-modes/bidi-isolate-007.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "direction supports only ltr: the report renderer does not implement other values."
+      "message": "unicode-bidi supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/bidi-isolate-008.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'dir' is not supported."
+      "code": "FPDF1202",
+      "message": "unicode-bidi supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/bidi-isolate-009.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'dir' is not supported."
+      "code": "FPDF1202",
+      "message": "unicode-bidi supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/bidi-isolate-010.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "direction supports only ltr: the report renderer does not implement other values."
+      "message": "unicode-bidi supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/bidi-isolate-011.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "direction supports only ltr: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "Direction on inline text in right-to-left content is not supported."
     },
     "wpt/css/css-writing-modes/bidi-isolate-override-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "direction supports only ltr: the report renderer does not implement other values."
+      "message": "unicode-bidi supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/bidi-isolate-override-002.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "direction supports only ltr: the report renderer does not implement other values."
+      "message": "unicode-bidi supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/bidi-isolate-override-003.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'dir' is not supported."
+      "code": "FPDF1202",
+      "message": "unicode-bidi supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/bidi-isolate-override-004.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'dir' is not supported."
+      "code": "FPDF1202",
+      "message": "unicode-bidi supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/bidi-isolate-override-005.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'dir' is not supported."
+      "code": "FPDF1202",
+      "message": "unicode-bidi supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/bidi-isolate-override-006.html": {
       "outcome": "refused",
@@ -4973,27 +4929,27 @@
     "wpt/css/css-writing-modes/bidi-isolate-override-007.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "direction supports only ltr: the report renderer does not implement other values."
+      "message": "unicode-bidi supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/bidi-isolate-override-008.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'dir' is not supported."
+      "code": "FPDF1202",
+      "message": "unicode-bidi supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/bidi-isolate-override-009.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'dir' is not supported."
+      "code": "FPDF1202",
+      "message": "unicode-bidi supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/bidi-isolate-override-010.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "direction supports only ltr: the report renderer does not implement other values."
+      "message": "unicode-bidi supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/bidi-isolate-override-011.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "direction supports only ltr: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "Direction on inline text in right-to-left content is not supported."
     },
     "wpt/css/css-writing-modes/bidi-isolate-override-012.html": {
       "outcome": "refused",
@@ -5003,37 +4959,37 @@
     "wpt/css/css-writing-modes/bidi-nested-inline-padding-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "direction supports only ltr: the report renderer does not implement other values."
+      "message": "unicode-bidi supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/bidi-nested-inline-padding-002.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "direction supports only ltr: the report renderer does not implement other values."
+      "message": "unicode-bidi supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/bidi-normal-001.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "direction supports only ltr: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "Direction on inline text in right-to-left content is not supported."
     },
     "wpt/css/css-writing-modes/bidi-normal-002.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "direction supports only ltr: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "Direction on inline text in right-to-left content is not supported."
     },
     "wpt/css/css-writing-modes/bidi-normal-003.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'dir' is not supported."
+      "code": "FPDF1201",
+      "message": "Direction on inline text in right-to-left content is not supported."
     },
     "wpt/css/css-writing-modes/bidi-normal-004.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'dir' is not supported."
+      "code": "FPDF1201",
+      "message": "Direction on inline text in right-to-left content is not supported."
     },
     "wpt/css/css-writing-modes/bidi-normal-005.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'dir' is not supported."
+      "code": "FPDF1508",
+      "message": "@font-face source '/fonts/sileot-webfont.woff' for font-family 'ezra_silregular' was not supplied; bind the exact URL text as a font resource (WithFontResource, CLI --font-resource url=path). Fonts are never downloaded."
     },
     "wpt/css/css-writing-modes/bidi-normal-006.html": {
       "outcome": "refused",
@@ -5042,53 +4998,53 @@
     },
     "wpt/css/css-writing-modes/bidi-normal-007.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "direction supports only ltr: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "Direction on inline text in right-to-left content is not supported."
     },
     "wpt/css/css-writing-modes/bidi-normal-008.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'dir' is not supported."
+      "code": "FPDF1201",
+      "message": "Direction on inline text in right-to-left content is not supported."
     },
     "wpt/css/css-writing-modes/bidi-normal-009.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'dir' is not supported."
+      "code": "FPDF1201",
+      "message": "Direction on inline text in right-to-left content is not supported."
     },
     "wpt/css/css-writing-modes/bidi-normal-010.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "direction supports only ltr: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "Direction on inline text in right-to-left content is not supported."
     },
     "wpt/css/css-writing-modes/bidi-normal-011.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "direction supports only ltr: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "Direction on inline text in right-to-left content is not supported."
     },
     "wpt/css/css-writing-modes/bidi-override-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "direction supports only ltr: the report renderer does not implement other values."
+      "message": "unicode-bidi supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/bidi-override-002.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "direction supports only ltr: the report renderer does not implement other values."
+      "message": "unicode-bidi supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/bidi-override-003.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'dir' is not supported."
+      "code": "FPDF1202",
+      "message": "unicode-bidi supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/bidi-override-004.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'dir' is not supported."
+      "code": "FPDF1202",
+      "message": "unicode-bidi supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/bidi-override-005.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'dir' is not supported."
+      "code": "FPDF1202",
+      "message": "unicode-bidi supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/bidi-override-006.html": {
       "outcome": "refused",
@@ -5098,27 +5054,27 @@
     "wpt/css/css-writing-modes/bidi-override-007.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "direction supports only ltr: the report renderer does not implement other values."
+      "message": "unicode-bidi supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/bidi-override-008.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'dir' is not supported."
+      "code": "FPDF1202",
+      "message": "unicode-bidi supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/bidi-override-009.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'dir' is not supported."
+      "code": "FPDF1202",
+      "message": "unicode-bidi supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/bidi-override-010.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "direction supports only ltr: the report renderer does not implement other values."
+      "message": "unicode-bidi supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/bidi-override-011.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "direction supports only ltr: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "Direction on inline text in right-to-left content is not supported."
     },
     "wpt/css/css-writing-modes/bidi-override-012.html": {
       "outcome": "refused",
@@ -5132,13 +5088,13 @@
     },
     "wpt/css/css-writing-modes/bidi-plaintext-002.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'dir' is not supported."
+      "code": "FPDF1202",
+      "message": "unicode-bidi supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/bidi-plaintext-003.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'dir' is not supported."
+      "code": "FPDF1202",
+      "message": "unicode-bidi supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/bidi-plaintext-004.html": {
       "outcome": "refused",
@@ -5147,8 +5103,8 @@
     },
     "wpt/css/css-writing-modes/bidi-plaintext-005.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'dir' is not supported."
+      "code": "FPDF1202",
+      "message": "unicode-bidi supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/bidi-plaintext-006.html": {
       "outcome": "refused",
@@ -5162,13 +5118,13 @@
     },
     "wpt/css/css-writing-modes/bidi-plaintext-008.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'dir' is not supported."
+      "code": "FPDF1202",
+      "message": "unicode-bidi supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/bidi-plaintext-009.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'dir' is not supported."
+      "code": "FPDF1202",
+      "message": "unicode-bidi supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/bidi-plaintext-010.html": {
       "outcome": "refused",
@@ -5177,8 +5133,8 @@
     },
     "wpt/css/css-writing-modes/bidi-plaintext-011.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'dir' is not supported."
+      "code": "FPDF1202",
+      "message": "unicode-bidi supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/bidi-plaintext-br-001.html": {
       "outcome": "refused",
@@ -5192,33 +5148,33 @@
     },
     "wpt/css/css-writing-modes/bidi-table-001.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "direction supports only ltr: the report renderer does not implement other values."
+      "code": "FPDF1508",
+      "message": "@font-face source '/fonts/sileot-webfont.woff' for font-family 'ezra_silregular' was not supplied; bind the exact URL text as a font resource (WithFontResource, CLI --font-resource url=path). Fonts are never downloaded."
     },
     "wpt/css/css-writing-modes/bidi-unset-001.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "direction supports only ltr: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "Direction on inline text in right-to-left content is not supported."
     },
     "wpt/css/css-writing-modes/bidi-unset-002.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "direction supports only ltr: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "Direction on inline text in right-to-left content is not supported."
     },
     "wpt/css/css-writing-modes/bidi-unset-003.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'dir' is not supported."
+      "code": "FPDF1201",
+      "message": "Direction on inline text in right-to-left content is not supported."
     },
     "wpt/css/css-writing-modes/bidi-unset-004.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'dir' is not supported."
+      "code": "FPDF1201",
+      "message": "Direction on inline text in right-to-left content is not supported."
     },
     "wpt/css/css-writing-modes/bidi-unset-005.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'dir' is not supported."
+      "code": "FPDF1508",
+      "message": "@font-face source '/fonts/sileot-webfont.woff' for font-family 'ezra_silregular' was not supplied; bind the exact URL text as a font resource (WithFontResource, CLI --font-resource url=path). Fonts are never downloaded."
     },
     "wpt/css/css-writing-modes/bidi-unset-006.html": {
       "outcome": "refused",
@@ -5227,38 +5183,38 @@
     },
     "wpt/css/css-writing-modes/bidi-unset-007.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "direction supports only ltr: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "Direction on inline text in right-to-left content is not supported."
     },
     "wpt/css/css-writing-modes/bidi-unset-008.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'dir' is not supported."
+      "code": "FPDF1201",
+      "message": "Direction on inline text in right-to-left content is not supported."
     },
     "wpt/css/css-writing-modes/bidi-unset-009.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'dir' is not supported."
+      "code": "FPDF1201",
+      "message": "Direction on inline text in right-to-left content is not supported."
     },
     "wpt/css/css-writing-modes/bidi-unset-010.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "direction supports only ltr: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "Direction on inline text in right-to-left content is not supported."
     },
     "wpt/css/css-writing-modes/block-embed-001.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "direction supports only ltr: the report renderer does not implement other values."
+      "code": "FPDF1508",
+      "message": "@font-face source '/fonts/sileot-webfont.woff' for font-family 'ezra_silregular' was not supplied; bind the exact URL text as a font resource (WithFontResource, CLI --font-resource url=path). Fonts are never downloaded."
     },
     "wpt/css/css-writing-modes/block-embed-002.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'dir' is not supported."
+      "code": "FPDF1508",
+      "message": "@font-face source '/fonts/sileot-webfont.woff' for font-family 'ezra_silregular' was not supplied; bind the exact URL text as a font resource (WithFontResource, CLI --font-resource url=path). Fonts are never downloaded."
     },
     "wpt/css/css-writing-modes/block-embed-003.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "direction supports only ltr: the report renderer does not implement other values."
+      "code": "FPDF1508",
+      "message": "@font-face source '/fonts/sileot-webfont.woff' for font-family 'ezra_silregular' was not supplied; bind the exact URL text as a font resource (WithFontResource, CLI --font-resource url=path). Fonts are never downloaded."
     },
     "wpt/css/css-writing-modes/block-flow-direction-004.xht": {
       "outcome": "same"
@@ -5274,12 +5230,12 @@
     "wpt/css/css-writing-modes/block-flow-direction-slr-047.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/block-flow-direction-slr-048.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/block-flow-direction-slr-050.xht": {
       "outcome": "refused",
@@ -5304,7 +5260,7 @@
     "wpt/css/css-writing-modes/block-flow-direction-slr-058.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/block-flow-direction-slr-060.xht": {
       "outcome": "refused",
@@ -5334,12 +5290,12 @@
     "wpt/css/css-writing-modes/block-flow-direction-srl-045.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/block-flow-direction-srl-046.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/block-flow-direction-srl-049.xht": {
       "outcome": "refused",
@@ -5364,7 +5320,7 @@
     "wpt/css/css-writing-modes/block-flow-direction-srl-057.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/block-flow-direction-srl-059.xht": {
       "outcome": "refused",
@@ -5394,12 +5350,12 @@
     "wpt/css/css-writing-modes/block-flow-direction-vlr-007.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/block-flow-direction-vlr-008.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/block-flow-direction-vlr-010.xht": {
       "outcome": "refused",
@@ -5424,7 +5380,7 @@
     "wpt/css/css-writing-modes/block-flow-direction-vlr-018.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/block-flow-direction-vlr-020.xht": {
       "outcome": "refused",
@@ -5449,12 +5405,12 @@
     "wpt/css/css-writing-modes/block-flow-direction-vrl-005.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/block-flow-direction-vrl-006.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/block-flow-direction-vrl-009.xht": {
       "outcome": "refused",
@@ -5479,7 +5435,7 @@
     "wpt/css/css-writing-modes/block-flow-direction-vrl-017.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/block-flow-direction-vrl-019.xht": {
       "outcome": "refused",
@@ -5509,12 +5465,12 @@
     "wpt/css/css-writing-modes/block-override-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "direction supports only ltr: the report renderer does not implement other values."
+      "message": "unicode-bidi supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/block-override-002.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'dir' is not supported."
+      "code": "FPDF1202",
+      "message": "unicode-bidi supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/block-override-003.html": {
       "outcome": "refused",
@@ -5524,17 +5480,17 @@
     "wpt/css/css-writing-modes/block-override-004.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "direction supports only ltr: the report renderer does not implement other values."
+      "message": "unicode-bidi supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/block-override-isolate-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "direction supports only ltr: the report renderer does not implement other values."
+      "message": "unicode-bidi supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/block-override-isolate-002.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'dir' is not supported."
+      "code": "FPDF1202",
+      "message": "unicode-bidi supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/block-override-isolate-003.html": {
       "outcome": "refused",
@@ -5544,7 +5500,7 @@
     "wpt/css/css-writing-modes/block-override-isolate-004.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "direction supports only ltr: the report renderer does not implement other values."
+      "message": "unicode-bidi supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/block-plaintext-001.html": {
       "outcome": "refused",
@@ -5553,8 +5509,8 @@
     },
     "wpt/css/css-writing-modes/block-plaintext-002.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'dir' is not supported."
+      "code": "FPDF1202",
+      "message": "unicode-bidi supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/block-plaintext-003.html": {
       "outcome": "refused",
@@ -5604,12 +5560,12 @@
     "wpt/css/css-writing-modes/border-conflict-element-vlr-011.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "direction supports only ltr: the report renderer does not implement other values."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/border-conflict-element-vlr-013.xht": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
+      "code": "FPDF1202",
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/border-conflict-element-vrl-002.xht": {
       "outcome": "refused",
@@ -5634,37 +5590,37 @@
     "wpt/css/css-writing-modes/border-conflict-element-vrl-010.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "direction supports only ltr: the report renderer does not implement other values."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/border-conflict-element-vrl-012.xht": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
+      "code": "FPDF1202",
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/border-slice-001.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "direction supports only ltr: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "An inline-block or inline-table in right-to-left content is not supported."
     },
     "wpt/css/css-writing-modes/border-spacing-vlr-003.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/border-spacing-vlr-005.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/border-spacing-vrl-002.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/border-spacing-vrl-004.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/border-vlr-007.xht": {
       "outcome": "refused",
@@ -5704,17 +5660,17 @@
     "wpt/css/css-writing-modes/caption-side-vlr-005.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "url() is not supported as a background image; use linear-gradient()."
+      "message": "url() in a background requires an explicit resource name or a data:image URL; paths and URLs are unsupported."
     },
     "wpt/css/css-writing-modes/caption-side-vrl-002.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "url() is not supported as a background image; use linear-gradient()."
+      "message": "url() in a background requires an explicit resource name or a data:image URL; paths and URLs are unsupported."
     },
     "wpt/css/css-writing-modes/caption-side-vrl-004.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "url() is not supported as a background image; use linear-gradient()."
+      "message": "url() in a background requires an explicit resource name or a data:image URL; paths and URLs are unsupported."
     },
     "wpt/css/css-writing-modes/central-baseline-alignment-002.xht": {
       "outcome": "refused",
@@ -5769,17 +5725,17 @@
     "wpt/css/css-writing-modes/clearance-calculations-vrl-002.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "url() is not supported as a background image; use linear-gradient()."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/clearance-calculations-vrl-004.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "url() is not supported as a background image; use linear-gradient()."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/clearance-calculations-vrl-006.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "url() is not supported as a background image; use linear-gradient()."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/clearance-calculations-vrl-008.xht": {
       "outcome": "refused",
@@ -5869,42 +5825,42 @@
     "wpt/css/css-writing-modes/contiguous-floated-table-vlr-003.xht": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
+      "message": "float is supported on report panels (div, section, ...), paragraphs and headings, not on inline elements, images, form controls, tables and their parts, lists, list items, body, html or pseudo-elements."
     },
     "wpt/css/css-writing-modes/contiguous-floated-table-vlr-005.xht": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
+      "message": "float is supported on report panels (div, section, ...), paragraphs and headings, not on inline elements, images, form controls, tables and their parts, lists, list items, body, html or pseudo-elements."
     },
     "wpt/css/css-writing-modes/contiguous-floated-table-vlr-007.xht": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
+      "message": "float is supported on report panels (div, section, ...), paragraphs and headings, not on inline elements, images, form controls, tables and their parts, lists, list items, body, html or pseudo-elements."
     },
     "wpt/css/css-writing-modes/contiguous-floated-table-vlr-009.xht": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
+      "message": "float is supported on report panels (div, section, ...), paragraphs and headings, not on inline elements, images, form controls, tables and their parts, lists, list items, body, html or pseudo-elements."
     },
     "wpt/css/css-writing-modes/contiguous-floated-table-vrl-002.xht": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
+      "message": "float is supported on report panels (div, section, ...), paragraphs and headings, not on inline elements, images, form controls, tables and their parts, lists, list items, body, html or pseudo-elements."
     },
     "wpt/css/css-writing-modes/contiguous-floated-table-vrl-004.xht": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
+      "message": "float is supported on report panels (div, section, ...), paragraphs and headings, not on inline elements, images, form controls, tables and their parts, lists, list items, body, html or pseudo-elements."
     },
     "wpt/css/css-writing-modes/contiguous-floated-table-vrl-006.xht": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
+      "message": "float is supported on report panels (div, section, ...), paragraphs and headings, not on inline elements, images, form controls, tables and their parts, lists, list items, body, html or pseudo-elements."
     },
     "wpt/css/css-writing-modes/contiguous-floated-table-vrl-008.xht": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
+      "message": "float is supported on report panels (div, section, ...), paragraphs and headings, not on inline elements, images, form controls, tables and their parts, lists, list items, body, html or pseudo-elements."
     },
     "wpt/css/css-writing-modes/different-block-flow-dir-001.xht": {
       "outcome": "refused",
@@ -5929,22 +5885,22 @@
     "wpt/css/css-writing-modes/direction-vlr-003.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "url() is not supported as a background image; use linear-gradient()."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/direction-vlr-005.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "url() is not supported as a background image; use linear-gradient()."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/direction-vrl-002.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "url() is not supported as a background image; use linear-gradient()."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/direction-vrl-004.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "url() is not supported as a background image; use linear-gradient()."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/first-page-vlr-003.xht": {
       "outcome": "refused",
@@ -5959,47 +5915,47 @@
     "wpt/css/css-writing-modes/flexbox_align-items-stretch-writing-modes.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
+      "message": "position:absolute with a negative z-index, which paints below the page's content is not supported."
     },
     "wpt/css/css-writing-modes/float-clear-vlr-003.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "url() is not supported as a background image; use linear-gradient()."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/float-clear-vlr-005.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "url() is not supported as a background image; use linear-gradient()."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/float-clear-vlr-007.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "url() is not supported as a background image; use linear-gradient()."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/float-clear-vlr-009.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "url() is not supported as a background image; use linear-gradient()."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/float-clear-vrl-002.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "url() is not supported as a background image; use linear-gradient()."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/float-clear-vrl-004.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "url() is not supported as a background image; use linear-gradient()."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/float-clear-vrl-006.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "url() is not supported as a background image; use linear-gradient()."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/float-clear-vrl-008.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "url() is not supported as a background image; use linear-gradient()."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/float-contiguous-vlr-003.xht": {
       "outcome": "refused",
@@ -6024,12 +5980,12 @@
     "wpt/css/css-writing-modes/float-contiguous-vlr-011.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
+      "message": "position:absolute with a negative z-index, which paints below the page's content is not supported."
     },
     "wpt/css/css-writing-modes/float-contiguous-vlr-013.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/float-contiguous-vrl-002.xht": {
       "outcome": "refused",
@@ -6054,12 +6010,12 @@
     "wpt/css/css-writing-modes/float-contiguous-vrl-010.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
+      "message": "position:absolute with a negative z-index, which paints below the page's content is not supported."
     },
     "wpt/css/css-writing-modes/float-contiguous-vrl-012.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/float-in-htb-in-vrl.html": {
       "outcome": "refused",
@@ -6109,77 +6065,77 @@
     "wpt/css/css-writing-modes/float-shrink-to-fit-vlr-003.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/float-shrink-to-fit-vlr-005.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/float-shrink-to-fit-vlr-007.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/float-shrink-to-fit-vlr-009.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/float-shrink-to-fit-vrl-002.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/float-shrink-to-fit-vrl-004.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/float-shrink-to-fit-vrl-006.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/float-shrink-to-fit-vrl-008.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/float-shrink-to-fit-vrl-vlr-016.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/float-vlr-003.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "url() is not supported as a background image; use linear-gradient()."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/float-vlr-005.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "url() is not supported as a background image; use linear-gradient()."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/float-vlr-007.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "url() is not supported as a background image; use linear-gradient()."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/float-vlr-009.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "url() is not supported as a background image; use linear-gradient()."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/float-vlr-011.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "url() is not supported as a background image; use linear-gradient()."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/float-vlr-013.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "url() is not supported as a background image; use linear-gradient()."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/float-vlr-014.html": {
       "outcome": "refused",
@@ -6189,32 +6145,32 @@
     "wpt/css/css-writing-modes/float-vrl-002.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "url() is not supported as a background image; use linear-gradient()."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/float-vrl-004.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "url() is not supported as a background image; use linear-gradient()."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/float-vrl-006.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "url() is not supported as a background image; use linear-gradient()."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/float-vrl-008.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "url() is not supported as a background image; use linear-gradient()."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/float-vrl-010.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "url() is not supported as a background image; use linear-gradient()."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/float-vrl-012.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "url() is not supported as a background image; use linear-gradient()."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/forms/button-appearance-native-horizontal.optional.html": {
       "outcome": "refused",
@@ -6312,8 +6268,8 @@
     },
     "wpt/css/css-writing-modes/forms/meter-appearance-native-horizontal-rtl.optional.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "direction supports only ltr: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "'meter' in right-to-left content is not supported."
     },
     "wpt/css/css-writing-modes/forms/meter-appearance-native-horizontal.optional.html": {
       "outcome": "same",
@@ -6346,8 +6302,8 @@
     },
     "wpt/css/css-writing-modes/forms/progress-appearance-native-horizontal-rtl.optional.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "direction supports only ltr: the report renderer does not implement other values."
+      "code": "FPDF1103",
+      "message": "Attribute 'min' is not supported."
     },
     "wpt/css/css-writing-modes/forms/progress-appearance-native-horizontal.optional.html": {
       "outcome": "refused",
@@ -6377,8 +6333,8 @@
     },
     "wpt/css/css-writing-modes/forms/progress-appearance-none-horizontal-rtl.optional.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "direction supports only ltr: the report renderer does not implement other values."
+      "code": "FPDF1103",
+      "message": "Attribute 'min' is not supported."
     },
     "wpt/css/css-writing-modes/forms/progress-appearance-none-horizontal.optional.html": {
       "outcome": "refused",
@@ -6417,8 +6373,8 @@
     },
     "wpt/css/css-writing-modes/forms/range-input-appearance-native-horizontal-rtl.optional.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "direction supports only ltr: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "'input' in right-to-left content is not supported."
     },
     "wpt/css/css-writing-modes/forms/range-input-appearance-native-horizontal.optional.html": {
       "outcome": "refused",
@@ -6448,8 +6404,8 @@
     },
     "wpt/css/css-writing-modes/forms/range-input-appearance-none-horizontal-rtl.optional.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "direction supports only ltr: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "'input' in right-to-left content is not supported."
     },
     "wpt/css/css-writing-modes/forms/range-input-appearance-none-horizontal.optional.html": {
       "outcome": "refused",
@@ -6745,12 +6701,12 @@
     "wpt/css/css-writing-modes/line-box-direction-slr-047.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/line-box-direction-slr-048.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/line-box-direction-slr-050.xht": {
       "outcome": "refused",
@@ -6770,7 +6726,7 @@
     "wpt/css/css-writing-modes/line-box-direction-slr-056.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/line-box-direction-slr-058.xht": {
       "outcome": "refused",
@@ -6790,12 +6746,12 @@
     "wpt/css/css-writing-modes/line-box-direction-srl-045.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/line-box-direction-srl-046.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/line-box-direction-srl-049.xht": {
       "outcome": "refused",
@@ -6815,7 +6771,7 @@
     "wpt/css/css-writing-modes/line-box-direction-srl-055.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/line-box-direction-srl-057.xht": {
       "outcome": "refused",
@@ -6835,12 +6791,12 @@
     "wpt/css/css-writing-modes/line-box-direction-vlr-007.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/line-box-direction-vlr-008.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/line-box-direction-vlr-010.xht": {
       "outcome": "refused",
@@ -6860,7 +6816,7 @@
     "wpt/css/css-writing-modes/line-box-direction-vlr-016.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/line-box-direction-vlr-018.xht": {
       "outcome": "refused",
@@ -6880,12 +6836,12 @@
     "wpt/css/css-writing-modes/line-box-direction-vrl-005.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/line-box-direction-vrl-006.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/line-box-direction-vrl-009.xht": {
       "outcome": "refused",
@@ -6905,7 +6861,7 @@
     "wpt/css/css-writing-modes/line-box-direction-vrl-015.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/line-box-direction-vrl-017.xht": {
       "outcome": "refused",
@@ -6990,47 +6946,47 @@
     "wpt/css/css-writing-modes/logical-physical-mapping-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "direction supports only ltr: the report renderer does not implement other values."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/logical-props-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
+      "message": "position:absolute with a negative z-index, which paints below the page's content is not supported."
     },
     "wpt/css/css-writing-modes/logical-props-002.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
+      "message": "position:absolute with a negative z-index, which paints below the page's content is not supported."
     },
     "wpt/css/css-writing-modes/logical-props-003.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
+      "message": "position:absolute with a negative z-index, which paints below the page's content is not supported."
     },
     "wpt/css/css-writing-modes/logical-props-004.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
+      "message": "position:absolute with a negative z-index, which paints below the page's content is not supported."
     },
     "wpt/css/css-writing-modes/margin-collapse-vlr-003.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "url() is not supported as a background image; use linear-gradient()."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/margin-collapse-vlr-009.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "url() is not supported as a background image; use linear-gradient()."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/margin-collapse-vlr-011.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "url() is not supported as a background image; use linear-gradient()."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/margin-collapse-vlr-015.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "url() is not supported as a background image; use linear-gradient()."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/margin-collapse-vlr-017.xht": {
       "outcome": "refused",
@@ -7045,42 +7001,42 @@
     "wpt/css/css-writing-modes/margin-collapse-vlr-025.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "url() is not supported as a background image; use linear-gradient()."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/margin-collapse-vlr-031.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "url() is not supported as a background image; use linear-gradient()."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/margin-collapse-vlr-035.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "url() is not supported as a background image; use linear-gradient()."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/margin-collapse-vlr-037.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "url() is not supported as a background image; use linear-gradient()."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/margin-collapse-vrl-002.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "url() is not supported as a background image; use linear-gradient()."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/margin-collapse-vrl-008.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "url() is not supported as a background image; use linear-gradient()."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/margin-collapse-vrl-010.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "url() is not supported as a background image; use linear-gradient()."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/margin-collapse-vrl-014.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "url() is not supported as a background image; use linear-gradient()."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/margin-collapse-vrl-016.xht": {
       "outcome": "refused",
@@ -7095,22 +7051,22 @@
     "wpt/css/css-writing-modes/margin-collapse-vrl-024.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "url() is not supported as a background image; use linear-gradient()."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/margin-collapse-vrl-030.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "url() is not supported as a background image; use linear-gradient()."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/margin-collapse-vrl-034.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "url() is not supported as a background image; use linear-gradient()."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/margin-collapse-vrl-036.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "url() is not supported as a background image; use linear-gradient()."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/margin-vlr-003.xht": {
       "outcome": "refused",
@@ -7185,7 +7141,7 @@
     "wpt/css/css-writing-modes/orthogonal-cell-001.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
+      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) tables, table cells and rows."
     },
     "wpt/css/css-writing-modes/orthogonal-cell-rowspan-001.html": {
       "outcome": "refused",
@@ -7204,8 +7160,8 @@
     },
     "wpt/css/css-writing-modes/orthogonal-cell-rowspan-004.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
+      "code": "FPDF1202",
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/orthogonal-container-query-in-shrink-to-fit-flex.html": {
       "outcome": "refused",
@@ -7265,7 +7221,7 @@
     "wpt/css/css-writing-modes/overconstrained-rel-pos-ltr-left-right-vlr-005.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "url() is not supported as a background image; use linear-gradient()."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/overconstrained-rel-pos-ltr-left-right-vrl-004.xht": {
       "outcome": "refused",
@@ -7275,7 +7231,7 @@
     "wpt/css/css-writing-modes/overconstrained-rel-pos-ltr-top-bottom-vlr-003.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "url() is not supported as a background image; use linear-gradient()."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/overconstrained-rel-pos-ltr-top-bottom-vrl-002.xht": {
       "outcome": "refused",
@@ -7285,22 +7241,22 @@
     "wpt/css/css-writing-modes/overconstrained-rel-pos-rtl-left-right-vlr-009.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "direction supports only ltr: the report renderer does not implement other values."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/overconstrained-rel-pos-rtl-left-right-vrl-008.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "direction supports only ltr: the report renderer does not implement other values."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/overconstrained-rel-pos-rtl-top-bottom-vlr-007.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "direction supports only ltr: the report renderer does not implement other values."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/overconstrained-rel-pos-rtl-top-bottom-vrl-006.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "direction supports only ltr: the report renderer does not implement other values."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/padding-vlr-005.xht": {
       "outcome": "refused",
@@ -7395,7 +7351,7 @@
     "wpt/css/css-writing-modes/percentage-padding-in-shrink-to-fit.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values.",
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values.",
       "inert": true
     },
     "wpt/css/css-writing-modes/relpos-inline-overflowing-block-vrl.html": {
@@ -7420,63 +7376,63 @@
     },
     "wpt/css/css-writing-modes/row-progression-slr-023.xht": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
+      "code": "FPDF1202",
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/row-progression-slr-029.xht": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
+      "code": "FPDF1202",
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/row-progression-srl-022.xht": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
+      "code": "FPDF1202",
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/row-progression-srl-028.xht": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
+      "code": "FPDF1202",
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/row-progression-vlr-003.xht": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
+      "code": "FPDF1202",
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/row-progression-vlr-005.xht": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
+      "code": "FPDF1202",
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/row-progression-vlr-007.xht": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
+      "code": "FPDF1202",
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/row-progression-vlr-009.xht": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
+      "code": "FPDF1202",
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/row-progression-vrl-002.xht": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
+      "code": "FPDF1202",
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/row-progression-vrl-004.xht": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
+      "code": "FPDF1202",
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/row-progression-vrl-006.xht": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
+      "code": "FPDF1202",
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/row-progression-vrl-008.xht": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
+      "code": "FPDF1202",
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/sideways-inline-001.html": {
       "outcome": "refused",
@@ -7486,17 +7442,17 @@
     "wpt/css/css-writing-modes/sideways-inline-002.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/sideways-inline-003.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/sideways-inline-004.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/sideways-lr-main-axis.html": {
       "outcome": "refused",
@@ -8126,7 +8082,7 @@
     "wpt/css/css-writing-modes/table-cell-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
+      "message": "position:absolute with a negative z-index, which paints below the page's content is not supported."
     },
     "wpt/css/css-writing-modes/table-cell-002.html": {
       "outcome": "refused",
@@ -8165,58 +8121,58 @@
     },
     "wpt/css/css-writing-modes/table-cell-valign-001.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'border' is not supported."
+      "code": "FPDF1202",
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/table-cell-valign-002.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'border' is not supported."
+      "code": "FPDF1202",
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/table-cell-valign-003.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'border' is not supported."
+      "code": "FPDF1202",
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/table-cell-valign-004.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'border' is not supported."
+      "code": "FPDF1202",
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/table-column-order-002.xht": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
+      "code": "FPDF1202",
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/table-column-order-003.xht": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
+      "code": "FPDF1202",
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/table-column-order-004.xht": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
+      "code": "FPDF1202",
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/table-column-order-005.xht": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
+      "code": "FPDF1202",
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/table-column-order-slr-007.xht": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
+      "code": "FPDF1202",
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/table-column-order-srl-006.xht": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
+      "code": "FPDF1202",
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/table-progression-htb-001.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "float is supported on report panels (div, section, ...), paragraphs and headings, not on inline elements, images, form controls, tables and their parts, lists, list items, body, html or pseudo-elements."
     },
     "wpt/css/css-writing-modes/table-progression-htb-002.html": {
       "outcome": "refused",
@@ -8230,8 +8186,8 @@
     },
     "wpt/css/css-writing-modes/table-progression-slr-002.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "float is supported on report panels (div, section, ...), paragraphs and headings, not on inline elements, images, form controls, tables and their parts, lists, list items, body, html or pseudo-elements."
     },
     "wpt/css/css-writing-modes/table-progression-srl-001.html": {
       "outcome": "refused",
@@ -8240,8 +8196,8 @@
     },
     "wpt/css/css-writing-modes/table-progression-srl-002.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "float is supported on report panels (div, section, ...), paragraphs and headings, not on inline elements, images, form controls, tables and their parts, lists, list items, body, html or pseudo-elements."
     },
     "wpt/css/css-writing-modes/table-progression-vlr-001.html": {
       "outcome": "refused",
@@ -8270,8 +8226,8 @@
     },
     "wpt/css/css-writing-modes/table-progression-vrl-002.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "float is supported on report panels (div, section, ...), paragraphs and headings, not on inline elements, images, form controls, tables and their parts, lists, list items, body, html or pseudo-elements."
     },
     "wpt/css/css-writing-modes/table-progression-vrl-003.html": {
       "outcome": "refused",
@@ -8280,8 +8236,8 @@
     },
     "wpt/css/css-writing-modes/table-progression-vrl-004.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "float is supported on report panels (div, section, ...), paragraphs and headings, not on inline elements, images, form controls, tables and their parts, lists, list items, body, html or pseudo-elements."
     },
     "wpt/css/css-writing-modes/tcy-white-space-processing-001.html": {
       "outcome": "refused",
@@ -8301,92 +8257,92 @@
     "wpt/css/css-writing-modes/text-align-vlr-003.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "url() is not supported as a background image; use linear-gradient()."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/text-align-vlr-005.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "url() is not supported as a background image; use linear-gradient()."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/text-align-vlr-007.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "url() is not supported as a background image; use linear-gradient()."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/text-align-vlr-009.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "url() is not supported as a background image; use linear-gradient()."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/text-align-vlr-011.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "url() is not supported as a background image; use linear-gradient()."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/text-align-vlr-013.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "url() is not supported as a background image; use linear-gradient()."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/text-align-vlr-015.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "url() is not supported as a background image; use linear-gradient()."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/text-align-vlr-017.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "url() is not supported as a background image; use linear-gradient()."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/text-align-vlr-019.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "url() is not supported as a background image; use linear-gradient()."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/text-align-vrl-002.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "url() is not supported as a background image; use linear-gradient()."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/text-align-vrl-004.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "url() is not supported as a background image; use linear-gradient()."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/text-align-vrl-006.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "url() is not supported as a background image; use linear-gradient()."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/text-align-vrl-008.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "url() is not supported as a background image; use linear-gradient()."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/text-align-vrl-010.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "url() is not supported as a background image; use linear-gradient()."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/text-align-vrl-012.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "url() is not supported as a background image; use linear-gradient()."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/text-align-vrl-014.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "url() is not supported as a background image; use linear-gradient()."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/text-align-vrl-016.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "url() is not supported as a background image; use linear-gradient()."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/text-align-vrl-018.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "url() is not supported as a background image; use linear-gradient()."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/text-baseline-slr-009.xht": {
       "outcome": "refused",
@@ -8721,7 +8677,7 @@
     "wpt/css/css-writing-modes/text-orientation-012.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "message": "text-orientation supports only mixed: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/text-orientation-016.xht": {
       "outcome": "refused",
@@ -8756,7 +8712,7 @@
     "wpt/css/css-writing-modes/text-orientation-mixed-vrl-002.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/text-orientation-mixed-vrl-100.html": {
       "outcome": "refused",
@@ -8766,7 +8722,7 @@
     "wpt/css/css-writing-modes/text-orientation-sideways-001.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/text-orientation-sideways-slr-019.xht": {
       "outcome": "refused",
@@ -8806,7 +8762,7 @@
     "wpt/css/css-writing-modes/text-orientation-upright-vrl-002.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/text-orientation-upright-vrl-100.html": {
       "outcome": "refused",
@@ -8821,22 +8777,22 @@
     "wpt/css/css-writing-modes/text-shadow-sideways-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/text-underline-position-alphabetic-001.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
+      "message": "position:absolute is supported on blocks, paragraphs, lists and tables, not on span; wrap it in a div."
     },
     "wpt/css/css-writing-modes/text-underline-position-auto-001.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
+      "message": "position:absolute is supported on blocks, paragraphs, lists and tables, not on span; wrap it in a div."
     },
     "wpt/css/css-writing-modes/text-underline-position-left-001.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
+      "message": "position:absolute is supported on blocks, paragraphs, lists and tables, not on span; wrap it in a div."
     },
     "wpt/css/css-writing-modes/text-underline-position-left-002.xht": {
       "outcome": "refused",
@@ -8846,7 +8802,7 @@
     "wpt/css/css-writing-modes/text-underline-position-right-001.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
+      "message": "position:absolute is supported on blocks, paragraphs, lists and tables, not on span; wrap it in a div."
     },
     "wpt/css/css-writing-modes/text-underline-position-right-002.xht": {
       "outcome": "refused",
@@ -8856,7 +8812,7 @@
     "wpt/css/css-writing-modes/text-underline-position-under-001.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
+      "message": "position:absolute is supported on blocks, paragraphs, lists and tables, not on span; wrap it in a div."
     },
     "wpt/css/css-writing-modes/three-levels-of-orthogonal-flows.html": {
       "outcome": "refused",
@@ -9261,7 +9217,7 @@
     "wpt/css/css-writing-modes/writing-mode-horizontal-001r.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "direction supports only ltr: the report renderer does not implement other values."
+      "message": "text-combine-upright supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/writing-mode-initial.html": {
       "outcome": "refused",

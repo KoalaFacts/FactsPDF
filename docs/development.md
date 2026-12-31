@@ -557,6 +557,12 @@ node tools/compat-render/run.ts --suite grammar --host artifacts/compat-host/Fac
 node tools/compat-render/baseline.ts artifacts/compat-grammar --baseline compat/baseline
 ```
 
+An engine change moves these baselines, and the gate stays red until the same pull request commits the new ones.
+Once both baseline workflows of the pushed commit have finished, copy their results in with
+`node tools/compat-render/sync-baseline.ts` (needs an authenticated `gh`). It lists the cases that got worse, which
+need a fix or a reasoned entry in `compat/regressions.json`. Merge only after the pull request's Linux and Windows CI
+passes; macOS may be checked afterwards.
+
 #### WPT compatibility suite and baseline gate
 
 The `compat-render-wpt.yml` workflow fetches the pinned WPT checkout into `.wpt-checkout/`, imports

@@ -11,6 +11,7 @@ import xml.etree.ElementTree as ET
 from PIL import Image
 from pypdf import PdfReader, PdfWriter
 from pypdf.generic import ContentStream
+from whole_pixels import snapped_box
 
 
 def run(command):
@@ -57,7 +58,9 @@ def inspect(path, case, jpeg, raster=True):
                 assert image._data == jpeg.read_bytes(), "original image bytes"
                 draws.append((index, matrix.copy()))
     assert fonts == case["roles"], ("font role assignments", fonts)
-    assert draws == [(case["image_page"], [400, 0, 0, 200, case["image_x"], 605.89])], ("image placement", draws)
+    x, top, width, height = snapped_box(case["image_x"], 36, 400, 200)
+    assert len(draws) == 1 and draws[0][0] == case["image_page"], ("image placement", draws)
+    assert all(abs(a - b) < .001 for a, b in zip(draws[0][1], [width, 0, 0, height, x, 841.89 - top - height])), ("image placement", draws)
     text = "\n".join(texts)
     assert all(text.count(token) == 1 for token in case["tokens"]), "missing/duplicated token"
     positions = [text.index(token) for token in case["tokens"]]
@@ -78,7 +81,7 @@ def inspect(path, case, jpeg, raster=True):
             assert 36 - .01 <= x0 < x1 <= 559.28 + .01, "horizontal text bounds"
             assert 36 - .01 <= y0 < y1 <= 805.89 + .01, "vertical text bounds"
             if index == case["image_page"]:
-                assert y0 >= 236 - .01, "text overlaps image"
+                assert y0 >= top + height - .01, "text overlaps image"
     run([os.environ.get("FACTSPDF_QPDF", "qpdf"), "--check", path])
     if raster:
         prefix = path.with_suffix("")
@@ -86,8 +89,8 @@ def inspect(path, case, jpeg, raster=True):
         png = Path(f"{prefix}-{case['image_page']}.png")
         with Image.open(png).convert("RGB") as page, Image.open(jpeg).convert("RGB") as original:
             for sx, sy in [(15, 10), (304, 10), (15, 148), (304, 148), (160, 20)]:
-                pixel = page.getpixel((round((case["image_x"] + (sx + .5) / 320 * 400) * 96 / 72),
-                                       round((36 + (sy + .5) / 160 * 200) * 96 / 72)))
+                pixel = page.getpixel((round((x + (sx + .5) / 320 * width) * 96 / 72),
+                                       round((top + (sy + .5) / 160 * height) * 96 / 72)))
                 assert max(abs(a - b) for a, b in zip(pixel, original.getpixel((sx, sy)))) <= 12, "rendered image orientation/color"
     return {"pages": len(reader.pages), "bytes": path.stat().st_size, "sha256": sha(path.read_bytes()),
             "imageDraws": draws, "fontRoles": fonts, "qpdf": "pass", "textAndBounds": "pass"}

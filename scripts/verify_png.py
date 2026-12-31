@@ -9,6 +9,7 @@ import subprocess
 from PIL import Image
 from pypdf import PdfReader
 from pypdf.generic import ContentStream
+from whole_pixels import snapped_box
 
 if __package__:
     from .png_fixtures import create
@@ -52,10 +53,9 @@ def inspect(path, case, *, qpdf=None, raster=True):
     matrices = [list(map(float, args)) for args, operator in operations if operator == b'cm']
     assert len(matrices) == 1, 'unexpected image transforms'
     width, zero1, zero2, height, x, bottom = matrices[0]
-    assert zero1 == zero2 == 0 and abs(width - 264) < .001
-    assert abs(height - 136) < .001 and abs(x - 36) < .001
+    assert zero1 == zero2 == 0
     top = float(page.mediabox.height) - bottom - height
-    assert abs(top - 36) < .001, 'image top/orientation differs'
+    assert all(abs(a - b) < .001 for a, b in zip((x, top, width, height), snapped_box(36, 36, 264, 136))), 'image box/orientation differs'
     assert f'PNG-{case["name"]}' in page.extract_text(), 'following text missing'
     result = {'name': case['name'], 'pdfSha256': hashlib.sha256(path.read_bytes()).hexdigest(),
               'colorBytes': len(expected), 'softMask': case['alpha'], 'pixels': case['width'] * case['height']}

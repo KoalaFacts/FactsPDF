@@ -10,6 +10,7 @@ import {
   checkRegressions,
   collectShardOutcomes,
   filterRegressionsForSuite,
+  newApprovals,
   outcomeRank,
   readRequiredShardedBaseline,
   readShardedBaseline,
@@ -91,6 +92,24 @@ test('regression gate rejects unapproved worsening, allows approved non-fatal wo
     'css.a/1': { from: 'same', to: 'crash', reason: 'cannot waive crash' },
   });
   assert.ok(crashProblems.some((p) => p.includes('crash is never allowed')));
+});
+
+test('an approval the base already has is spent: it approves nothing and is not unused', () => {
+  const spent = { 'css.a/1': { from: 'same', to: 'refused', reason: 'merged earlier' } } as const;
+  const base = new Map<string, Verdict>([['css.a/1', v('refused', 'FPDF1202')]]);
+  assert.deepEqual(checkRegressions(base, base, newApprovals(spent, spent)), []);
+  const recovered = new Map<string, Verdict>([['css.a/1', v('same')]]);
+  assert.equal(checkRegressions(base, recovered, newApprovals(spent, spent)).length, 1, 'a second regression needs its own approval');
+  const renewed = { 'css.a/1': { from: 'same', to: 'refused', reason: 'refused again, on purpose' } } as const;
+  assert.deepEqual(checkRegressions(base, recovered, newApprovals(renewed, spent)), []);
+});
+
+test('baseline mismatches list the cases that got worse first', () => {
+  const base = new Map<string, Verdict>([['a', v('refused', 'FPDF1202')], ['z', v('same')]]);
+  const run = new Map<string, Verdict>([['a', v('same')], ['z', v('differs')]]);
+  const [first, second] = checkBaselineMatch(run, base);
+  assert.match(first, /^z:/);
+  assert.match(second, /^a:/);
 });
 
 test('collectShardOutcomes rejects duplicates, missing cases, crashes, and >0.1% no judge', () => {

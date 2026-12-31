@@ -295,9 +295,7 @@
       "inert": true
     },
     "attr.dir/global": {
-      "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'dir' is not supported."
+      "outcome": "same"
     },
     "attr.dirname/input": {
       "outcome": "refused",

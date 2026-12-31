@@ -310,4 +310,22 @@ public sealed class BorderBandTests
         Assert.That(bands, Has.Length.EqualTo(8));
         Assert.DoesNotThrow(() => Content(Reset + "<table style='border-collapse:collapse'><tr><td style='border:3px double #000'>A</td></tr></table>"));
     }
+
+    // Chrome gives a joint of collapsed borders to the widest one: the lines of a narrower double border stop at it,
+    // and the wide border crosses the whole joint (WPT css/CSS2/tables/border-conflict-width-023.xht).
+    [Test]
+    public void AWideDoubleBorderKeepsItsJointsInACollapsedTable()
+    {
+        const string Cell = "<td style='border:4px double #000'>A</td>", Wide = "<td style='border:12px double #000'>A</td>";
+        var options = new PdfOptions { PageWidth = 300, PageHeight = 240, Margin = 20, Tagged = false };
+        var boxes = TableLayoutTests.Layout(Reset + "<table style='border-collapse:collapse'><tr>" + Cell + Cell + Cell + "</tr><tr>"
+            + Cell + Wide + Cell + "</tr><tr>" + Cell + Cell + Cell + "</tr></table>", options).Single().PaintBoxes;
+        var wide = boxes.Where(box => box.Style.BorderLeft.Width == 9).OrderBy(box => box.X).ToArray();
+        var lines = boxes.Where(box => box.Style.BorderTop.Width == 9).OrderBy(box => box.Top).ToArray();
+        Assert.That((wide.Length, lines.Length), Is.EqualTo((2, 2)));
+        Assert.That(wide.Select(box => (box.Top, box.Top + box.Height)), Is.All.EqualTo((lines[0].Top, lines[1].Top + 9)).Within(1e-6));
+        var narrow = boxes.Where(box => box.Style.BorderTop.Width == 3 && box.Top > lines[0].Top && box.Top < lines[1].Top + 9).ToArray();
+        Assert.That(narrow, Has.Length.EqualTo(4));
+        Assert.That(narrow.All(box => box.X + box.Width <= wide[0].X + 1e-6 || box.X >= wide[1].X + 9 - 1e-6), Is.True);
+    }
 }

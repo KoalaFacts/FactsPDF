@@ -29,6 +29,16 @@ working in this repository.
   3. Update the exact contract in the relevant `docs/` page, such as
      `docs/css-stylesheets.md`.
 
+## Merging
+
+- Merge a pull request only after its Linux and Windows CI passes. macOS jobs
+  may be checked after the merge when their queue is long.
+- A red check may stay only when `main` fails the same way or no runner picked
+  the job up; name it in the pull request, and rerun or fix it.
+- An engine change moves the grammar and WPT baselines. Commit the new ones in
+  the same pull request with `node tools/compat-render/sync-baseline.ts`
+  (`verify-factspdf` skill, Gate step 6).
+
 ## Code conventions
 
 - Builds treat warnings as errors with the .NET recommended analyzers and
