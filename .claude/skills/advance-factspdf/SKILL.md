@@ -46,9 +46,9 @@ scheduled task's prompt.
 ## Gate
 Before merging, run the steps that cover what the change touches, with the test
 classes for that area instead of the whole suite, and parity for any change under
-`src/`. Hosted CI runs the rest in the background; check it later and fix what
-broke. Run every step yourself for a risky change (`verification-first` section 4)
-and before a release.
+`src/`. Hosted CI runs the rest; wait for its Linux and Windows jobs before
+merging. Run every step yourself for a risky change (`verification-first`
+section 4) and before a release.
 
 1. Build every csproj (`git ls-files '*.csproj'`) except `examples/first-use` in
    Release with warnings as errors (CI also builds probes and acceptance
@@ -90,7 +90,8 @@ only from the existing same-harness benchmark workflow (`box-layout-resources.ym
 - Branch prefixes `perf/`, `feat/`, `fix/`, `test/`, `docs/`, `ci/`; squash
   merge pinned to the head SHA.
 - First line of every PR body: "Opened by the FactsPDF scheduled task."
-- One PR at a time. Merge it when its targeted checks pass, without waiting for CI.
+- One PR at a time. Merge it when its targeted checks and its Linux and Windows CI pass;
+  macOS may be checked after the merge (`verify-factspdf`, Gate).
 - Releases, deploys and publish workflows (`publish-nuget.yml` and the others)
   need the owner's go-ahead each time, because a published version cannot be taken
   back. Ask only after the merged commit passes the full gate with an independent

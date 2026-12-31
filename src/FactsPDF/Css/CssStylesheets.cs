@@ -1985,7 +1985,8 @@ internal sealed class CssStylesheets
             // place (an inline svg ignores them as well).
             // A float is laid out where the reader can gather it into a row of floats: a report panel,
             // paragraph or heading. Anywhere else the box would silently stay in the flow.
-            if (declaration.Property == CssProperty.Float && declaration.Value is "left" or "right" or "inline-start" or "inline-end" or "inherit"
+            if (declaration.Property == CssProperty.Float
+                && (declaration.Value is "left" or "right" or "inline-start" or "inline-end" || declaration.Value == "inherit" && parentBox.Float != BoxFloat.None)
                 // On an img the align attribute asks for a float that author CSS may take back (float:none),
                 // so there the reader refuses the float that wins (HtmlDocumentReader, at the img).
                 && !(subject == "img" && pseudo == CssPseudoElement.None)
@@ -3371,10 +3372,10 @@ internal sealed class CssStylesheets
         switch (declaration.Property)
         {
             case CssProperty.Position:
-                // The reader never sees this box's position, so an absolute box would silently stay in flow.
-                if (value == "absolute")
+                // The reader never sees this box's position, so an absolute or fixed box would silently stay in flow.
+                if (value is "absolute" or "fixed")
                     throw new FactsPdfException("FPDF1202",
-                        "position:absolute takes the box out of the flow and places it in its containing block, which is not supported on this box.",
+                        $"position:{value} takes the box out of the flow and places it in its containing block, which is not supported on this box.",
                         declaration.Offset);
                 // A report panel inside a table (where PositionHost is false) may carry relative with
                 // no offsets, where it lays out like static; CheckUnplacedOffsets refuses one that would move.

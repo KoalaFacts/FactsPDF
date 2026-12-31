@@ -58,18 +58,14 @@
       "inert": true
     },
     "wpt/html/rendering/non-replaced-elements/flow-content-0/div-align.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "direction supports only ltr: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "wpt/html/rendering/non-replaced-elements/flow-content-0/figure.html": {
       "outcome": "same",
       "inert": true
     },
     "wpt/html/rendering/non-replaced-elements/form-controls/align-content.tentative.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "outcome": "differs"
     },
     "wpt/html/rendering/non-replaced-elements/form-controls/input-line-height.html": {
       "outcome": "refused",
@@ -261,13 +257,13 @@
     "wpt/html/rendering/non-replaced-elements/tables/colgroup_valign_bottom.xhtml": {
       "outcome": "refused",
       "code": "FPDF1103",
-      "message": "Attribute 'border' is not supported.",
+      "message": "Attribute 'valign' is not supported.",
       "inert": true
     },
     "wpt/html/rendering/non-replaced-elements/tables/colgroup_valign_top.xhtml": {
       "outcome": "refused",
       "code": "FPDF1103",
-      "message": "Attribute 'border' is not supported.",
+      "message": "Attribute 'valign' is not supported.",
       "inert": true
     },
     "wpt/html/rendering/non-replaced-elements/tables/table-align-float.xhtml": {
@@ -282,26 +278,22 @@
       "inert": true
     },
     "wpt/html/rendering/non-replaced-elements/tables/table-border-1.html": {
-      "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'border' is not supported.",
+      "outcome": "same",
       "inert": true
     },
     "wpt/html/rendering/non-replaced-elements/tables/table-border-2.html": {
-      "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'border' is not supported.",
+      "outcome": "differs",
       "inert": true
     },
     "wpt/html/rendering/non-replaced-elements/tables/table-border-3q.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS box property 'border-width' is only supported on block elements."
+      "message": "float is supported on report panels (div, section, ...), paragraphs and headings, not on inline elements, images, form controls, tables and their parts, lists, list items, body, html or pseudo-elements."
     },
     "wpt/html/rendering/non-replaced-elements/tables/table-border-3s.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS box property 'border-width' is only supported on block elements."
+      "message": "float is supported on report panels (div, section, ...), paragraphs and headings, not on inline elements, images, form controls, tables and their parts, lists, list items, body, html or pseudo-elements."
     },
     "wpt/html/rendering/non-replaced-elements/tables/table-border-presentational-hints-ascii-case-insensitive.html": {
       "outcome": "refused",
@@ -325,25 +317,17 @@
       "outcome": "differs"
     },
     "wpt/html/rendering/non-replaced-elements/tables/table-direction.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "direction supports only ltr: the report renderer does not implement other values."
+      "outcome": "differs"
     },
     "wpt/html/rendering/non-replaced-elements/tables/table-layout.html": {
-      "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'border' is not supported.",
+      "outcome": "same",
       "inert": true
     },
     "wpt/html/rendering/non-replaced-elements/tables/table-row-direction.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "direction supports only ltr: the report renderer does not implement other values."
+      "outcome": "differs"
     },
     "wpt/html/rendering/non-replaced-elements/tables/table-row-group-direction.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "direction supports only ltr: the report renderer does not implement other values."
+      "outcome": "differs"
     },
     "wpt/html/rendering/non-replaced-elements/tables/table-row-group-height.html": {
       "outcome": "refused",
@@ -357,13 +341,13 @@
     },
     "wpt/html/rendering/non-replaced-elements/tables/table-row-pagination-001-print.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'border' is not supported."
+      "code": "FPDF1202",
+      "message": "Percentage heights on tables, table cells and rows are not supported; use a length."
     },
     "wpt/html/rendering/non-replaced-elements/tables/table-row-pagination-002-print.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) tables, table cells and rows."
     },
     "wpt/html/rendering/non-replaced-elements/tables/table-rules-none-rendering.html": {
       "outcome": "refused",
@@ -386,9 +370,7 @@
       "message": "Attribute 'rules' is not supported."
     },
     "wpt/html/rendering/non-replaced-elements/tables/table-width-150percent.html": {
-      "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'border' is not supported."
+      "outcome": "same"
     },
     "wpt/html/rendering/non-replaced-elements/tables/table-width-s.html": {
       "outcome": "differs"
@@ -413,13 +395,13 @@
     },
     "wpt/html/rendering/non-replaced-elements/the-br-element/br-clear-presentational-hints.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "Content beside a float is not supported: what follows a run of floats must clear them (clear, or a clearfix on their parent)."
     },
     "wpt/html/rendering/non-replaced-elements/the-fieldset-and-legend-elements/absolute-fixed-in-legend.html": {
       "outcome": "refused",
-      "code": "FPDF1102",
-      "message": "legend is not supported yet: Chrome places a fieldset's first legend across the top border (the border moves down to the legend's middle and is cut behind the legend's border box), which needs fieldset layout FactsPDF does not have yet."
+      "code": "FPDF1101",
+      "message": "Unclosed element 'div'."
     },
     "wpt/html/rendering/non-replaced-elements/the-fieldset-and-legend-elements/fieldset-baseline.html": {
       "outcome": "refused",
@@ -428,23 +410,23 @@
     },
     "wpt/html/rendering/non-replaced-elements/the-fieldset-and-legend-elements/fieldset-border-gap-negative-margin.html": {
       "outcome": "refused",
-      "code": "FPDF1102",
-      "message": "legend is not supported yet: Chrome places a fieldset's first legend across the top border (the border moves down to the legend's middle and is cut behind the legend's border box), which needs fieldset layout FactsPDF does not have yet."
+      "code": "FPDF1201",
+      "message": "A negative margin-left is supported only on a block box in block flow, not on text, a table, an inline box or a flex or grid item."
     },
     "wpt/html/rendering/non-replaced-elements/the-fieldset-and-legend-elements/fieldset-border-gap-position-relative.html": {
       "outcome": "refused",
-      "code": "FPDF1102",
-      "message": "legend is not supported yet: Chrome places a fieldset's first legend across the top border (the border moves down to the legend's middle and is cut behind the legend's border box), which needs fieldset layout FactsPDF does not have yet."
+      "code": "FPDF1201",
+      "message": "A fieldset with a legend supports margins, lengths of padding, borders and a background; not a width, a float, position, overflow, columns, percentage padding, or a flex or grid display."
     },
     "wpt/html/rendering/non-replaced-elements/the-fieldset-and-legend-elements/fieldset-border-radius-with-alpha.html": {
       "outcome": "refused",
-      "code": "FPDF1102",
-      "message": "legend is not supported yet: Chrome places a fieldset's first legend across the top border (the border moves down to the legend's middle and is cut behind the legend's border box), which needs fieldset layout FactsPDF does not have yet."
+      "code": "FPDF1201",
+      "message": "A fieldset with a legend supports margins, lengths of padding, borders and a background; not a width, a float, position, overflow, columns, percentage padding, or a flex or grid display."
     },
     "wpt/html/rendering/non-replaced-elements/the-fieldset-and-legend-elements/fieldset-containing-block.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "position:fixed repeats the box on every printed page, which is not supported; position supports static and relative."
+      "code": "FPDF1201",
+      "message": "A fieldset with a legend supports margins, lengths of padding, borders and a background; not a width, a float, position, overflow, columns, percentage padding, or a flex or grid display."
     },
     "wpt/html/rendering/non-replaced-elements/the-fieldset-and-legend-elements/fieldset-content-box-column-rule.html": {
       "outcome": "differs"
@@ -479,8 +461,8 @@
     },
     "wpt/html/rendering/non-replaced-elements/the-fieldset-and-legend-elements/fieldset-content-rtl.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'dir' is not supported."
+      "code": "FPDF1202",
+      "message": "Use #rgb, #rgba, #rrggbb, #rrggbbaa or a standard CSS named color."
     },
     "wpt/html/rendering/non-replaced-elements/the-fieldset-and-legend-elements/fieldset-list-item.html": {
       "outcome": "refused",
@@ -494,18 +476,18 @@
     },
     "wpt/html/rendering/non-replaced-elements/the-fieldset-and-legend-elements/fieldset-overflow-hidden.html": {
       "outcome": "refused",
-      "code": "FPDF1102",
-      "message": "legend is not supported yet: Chrome places a fieldset's first legend across the top border (the border moves down to the legend's middle and is cut behind the legend's border box), which needs fieldset layout FactsPDF does not have yet."
+      "code": "FPDF1201",
+      "message": "A fieldset with a legend supports margins, lengths of padding, borders and a background; not a width, a float, position, overflow, columns, percentage padding, or a flex or grid display."
     },
     "wpt/html/rendering/non-replaced-elements/the-fieldset-and-legend-elements/fieldset-painting-order.html": {
       "outcome": "refused",
-      "code": "FPDF1102",
-      "message": "legend is not supported yet: Chrome places a fieldset's first legend across the top border (the border moves down to the legend's middle and is cut behind the legend's border box), which needs fieldset layout FactsPDF does not have yet."
+      "code": "FPDF1201",
+      "message": "A negative margin-left is supported only on a block box in block flow, not on text, a table, an inline box or a flex or grid item."
     },
     "wpt/html/rendering/non-replaced-elements/the-fieldset-and-legend-elements/fieldset-transform-translatez.html": {
       "outcome": "refused",
-      "code": "FPDF1102",
-      "message": "legend is not supported yet: Chrome places a fieldset's first legend across the top border (the border moves down to the legend's middle and is cut behind the legend's border box), which needs fieldset layout FactsPDF does not have yet."
+      "code": "FPDF1201",
+      "message": "A fieldset with a legend supports margins, lengths of padding, borders and a background; not a width, a float, position, overflow, columns, percentage padding, or a flex or grid display."
     },
     "wpt/html/rendering/non-replaced-elements/the-fieldset-and-legend-elements/fieldset-vertical.html": {
       "outcome": "refused",
@@ -514,16 +496,16 @@
     },
     "wpt/html/rendering/non-replaced-elements/the-fieldset-and-legend-elements/fieldset-with-overhanging-legend-on-a-line.html": {
       "outcome": "refused",
-      "code": "FPDF1102",
-      "message": "legend is not supported yet: Chrome places a fieldset's first legend across the top border (the border moves down to the legend's middle and is cut behind the legend's border box), which needs fieldset layout FactsPDF does not have yet."
+      "code": "FPDF1201",
+      "message": "A fieldset with a legend supports margins, lengths of padding, borders and a background; not a width, a float, position, overflow, columns, percentage padding, or a flex or grid display."
     },
     "wpt/html/rendering/non-replaced-elements/the-fieldset-and-legend-elements/grid-template-propagation.html": {
       "outcome": "same"
     },
     "wpt/html/rendering/non-replaced-elements/the-fieldset-and-legend-elements/legend-auto-margins.html": {
       "outcome": "refused",
-      "code": "FPDF1102",
-      "message": "legend is not supported yet: Chrome places a fieldset's first legend across the top border (the border moves down to the legend's middle and is cut behind the legend's border box), which needs fieldset layout FactsPDF does not have yet."
+      "code": "FPDF1201",
+      "message": "A fieldset with a legend supports margins, lengths of padding, borders and a background; not a width, a float, position, overflow, columns, percentage padding, or a flex or grid display."
     },
     "wpt/html/rendering/non-replaced-elements/the-fieldset-and-legend-elements/legend-block-margins-2.html": {
       "outcome": "refused",
@@ -533,12 +515,10 @@
     "wpt/html/rendering/non-replaced-elements/the-fieldset-and-legend-elements/legend-block-margins.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
+      "message": "position:absolute with a negative z-index, which paints below the page's content is not supported."
     },
     "wpt/html/rendering/non-replaced-elements/the-fieldset-and-legend-elements/legend-display-none-rendering.html": {
-      "outcome": "refused",
-      "code": "FPDF1102",
-      "message": "legend is not supported yet: Chrome places a fieldset's first legend across the top border (the border moves down to the legend's middle and is cut behind the legend's border box), which needs fieldset layout FactsPDF does not have yet."
+      "outcome": "same"
     },
     "wpt/html/rendering/non-replaced-elements/the-fieldset-and-legend-elements/legend-display-rendering.html": {
       "outcome": "refused",
@@ -547,8 +527,8 @@
     },
     "wpt/html/rendering/non-replaced-elements/the-fieldset-and-legend-elements/legend-float.html": {
       "outcome": "refused",
-      "code": "FPDF1102",
-      "message": "legend is not supported yet: Chrome places a fieldset's first legend across the top border (the border moves down to the legend's middle and is cut behind the legend's border box), which needs fieldset layout FactsPDF does not have yet."
+      "code": "FPDF1201",
+      "message": "Floats that end a box which does not contain them are not supported: clear them (a clearfix, or an empty box with clear) or let the box contain them (overflow other than visible, a float, an inline-block or a flex item)."
     },
     "wpt/html/rendering/non-replaced-elements/the-fieldset-and-legend-elements/legend-list-item-numbering.html": {
       "outcome": "refused",
@@ -557,13 +537,13 @@
     },
     "wpt/html/rendering/non-replaced-elements/the-fieldset-and-legend-elements/legend-list-item.html": {
       "outcome": "refused",
-      "code": "FPDF1102",
-      "message": "legend is not supported yet: Chrome places a fieldset's first legend across the top border (the border moves down to the legend's middle and is cut behind the legend's border box), which needs fieldset layout FactsPDF does not have yet."
+      "code": "FPDF1202",
+      "message": "Report display supports only block, flex, grid and none."
     },
     "wpt/html/rendering/non-replaced-elements/the-fieldset-and-legend-elements/legend-painting-order.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "Content beside a float is not supported: what follows a run of floats must clear them (clear, or a clearfix on their parent)."
     },
     "wpt/html/rendering/non-replaced-elements/the-fieldset-and-legend-elements/legend-position-relative-2.html": {
       "outcome": "refused",
@@ -573,12 +553,12 @@
     "wpt/html/rendering/non-replaced-elements/the-fieldset-and-legend-elements/legend-position-relative.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
+      "message": "position:absolute with a negative z-index, which paints below the page's content is not supported."
     },
     "wpt/html/rendering/non-replaced-elements/the-fieldset-and-legend-elements/legend-tall.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
+      "message": "position:absolute with a negative z-index, which paints below the page's content is not supported."
     },
     "wpt/html/rendering/non-replaced-elements/the-hr-element-0/color.html": {
       "outcome": "refused",
@@ -660,8 +640,8 @@
     },
     "wpt/html/rendering/replaced-elements/the-option-element/select-multiple-covered-by-abspos.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
+      "code": "FPDF1103",
+      "message": "A list box (a select with multiple or a size above 1) prints its rows beside a scrollbar whose arrows Chrome draws with a system font, which is not supported; only the closed drop-down select is."
     },
     "wpt/html/rendering/replaced-elements/the-select-element/customizable-select/min-height-in-flex.html": {
       "outcome": "refused",
@@ -698,8 +678,8 @@
     },
     "wpt/html/rendering/replaced-elements/the-select-element/select-1-block-size.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "position:fixed repeats the box on every printed page, which is not supported; position supports static and relative."
+      "code": "FPDF1103",
+      "message": "optgroup in a select is not supported yet: Chrome's closed select with option groups is not measured."
     },
     "wpt/html/rendering/replaced-elements/the-select-element/select-button-min-height-001.html": {
       "outcome": "same"
@@ -709,8 +689,8 @@
     },
     "wpt/html/rendering/replaced-elements/the-select-element/select-empty.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'border' is not supported."
+      "code": "FPDF1101",
+      "message": "Unsupported table structure, placement or cell content."
     },
     "wpt/html/rendering/replaced-elements/the-select-element/select-intrinsic-option-font-size.html": {
       "outcome": "refused",
@@ -730,23 +710,23 @@
     },
     "wpt/html/rendering/replaced-elements/the-textarea-element/textarea-padding-bend-overlaps-content-001.tentative.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "direction supports only ltr: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "'textarea' in right-to-left content is not supported."
     },
     "wpt/html/rendering/replaced-elements/the-textarea-element/textarea-padding-bstart-moves-content-001.tentative.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "direction supports only ltr: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "'textarea' in right-to-left content is not supported."
     },
     "wpt/html/rendering/replaced-elements/the-textarea-element/textarea-padding-iend-overlaps-content-001.tentative.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "direction supports only ltr: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "'textarea' in right-to-left content is not supported."
     },
     "wpt/html/rendering/replaced-elements/the-textarea-element/textarea-padding-istart-moves-content-001.tentative.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "direction supports only ltr: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "'textarea' in right-to-left content is not supported."
     },
     "wpt/html/rendering/sections/headingoffset-and-headingreset.html": {
       "outcome": "refused",
@@ -812,12 +792,12 @@
     "wpt/html/rendering/the-details-element/details-summary-display-inline-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "message": "Report display supports only block, flex, grid and none."
     },
     "wpt/html/rendering/the-details-element/details-summary-display-inline-002.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "message": "Report display supports only block, flex, grid and none."
     },
     "wpt/html/rendering/the-details-element/summary-display-flex.html": {
       "outcome": "refused",
@@ -858,8 +838,8 @@
     },
     "wpt/html/rendering/widgets/button-layout/anonymous-button-content-box.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "float is supported on report panels (div, section, ...), paragraphs and headings, not on inline elements, images, form controls, tables and their parts, lists, list items, body, html or pseudo-elements."
     },
     "wpt/html/rendering/widgets/button-layout/block-in-inline.html": {
       "outcome": "refused",
@@ -963,20 +943,20 @@
     },
     "wpt/html/rendering/widgets/input-checkbox-switch-states-rtl-checked.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'dir' is not supported.",
+      "code": "FPDF1201",
+      "message": "'input' in right-to-left content is not supported.",
       "inert": true
     },
     "wpt/html/rendering/widgets/input-checkbox-switch-states-rtl-disabled.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'dir' is not supported.",
+      "code": "FPDF1201",
+      "message": "'input' in right-to-left content is not supported.",
       "inert": true
     },
     "wpt/html/rendering/widgets/input-checkbox-switch-states-rtl.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'dir' is not supported.",
+      "code": "FPDF1201",
+      "message": "'input' in right-to-left content is not supported.",
       "inert": true
     },
     "wpt/html/rendering/widgets/input-checkbox-switch-states-vertical-checked.html": {
@@ -1065,8 +1045,8 @@
     },
     "wpt/html/rendering/widgets/input-text-overflow-ellipsis-rtl.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'dir' is not supported."
+      "code": "FPDF1201",
+      "message": "'input' in right-to-left content is not supported."
     },
     "wpt/html/rendering/widgets/input-text-overflow-ellipsis.html": {
       "outcome": "refused",
@@ -1177,8 +1157,8 @@
     },
     "wpt/html/semantics/forms/the-input-element/range-intrinsic-size.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-box-pack' is not supported."
+      "code": "FPDF1103",
+      "message": "input type 'range' is not supported yet; supported types are text, email, url, tel, password, checkbox, radio, submit, reset, button and hidden."
     },
     "wpt/html/semantics/forms/the-input-element/range-tick-marks-01.html": {
       "outcome": "refused",
@@ -1188,8 +1168,8 @@
     },
     "wpt/html/semantics/forms/the-input-element/range-tick-marks-02.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'dir' is not supported.",
+      "code": "FPDF1201",
+      "message": "'input' in right-to-left content is not supported.",
       "inert": true
     },
     "wpt/html/semantics/forms/the-input-element/range-tick-marks-03.html": {
@@ -1252,7 +1232,7 @@
     "wpt/html/semantics/forms/the-select-element/customizable-select-listbox/customizable-select-listbox-appearance-grid.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "display on img and svg supports block, inline, inline-block and none."
+      "message": "display on img and svg supports block, table, inline, inline-block and none."
     },
     "wpt/html/semantics/forms/the-select-element/customizable-select-listbox/customizable-select-listbox-appearance.html": {
       "outcome": "refused",
@@ -1288,7 +1268,7 @@
     "wpt/html/semantics/forms/the-select-element/customizable-select/select-appearance-base-display.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "display on img and svg supports block, inline, inline-block and none."
+      "message": "display on img and svg supports block, table, inline, inline-block and none."
     },
     "wpt/html/semantics/forms/the-select-element/customizable-select/select-appearance-disabled.html": {
       "outcome": "refused",
@@ -1308,7 +1288,7 @@
     "wpt/html/semantics/forms/the-select-element/customizable-select/select-base-appearance-ordering.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "display on img and svg supports block, inline, inline-block and none."
+      "message": "display on img and svg supports block, table, inline, inline-block and none."
     },
     "wpt/html/semantics/forms/the-select-element/customizable-select/select-base-appearance-writing-modes.html": {
       "outcome": "refused",
@@ -1435,9 +1415,7 @@
       "message": "text-overflow:ellipsis on a form control is not supported."
     },
     "wpt/html/semantics/forms/the-textarea-element/textarea-newline-bidi.html": {
-      "outcome": "refused",
-      "code": "FPDF1305",
-      "message": "U+05D0 needs text processing outside this simple horizontal Unicode subset (shaping/bidi/sequence support is not implemented).",
+      "outcome": "same",
       "inert": true
     },
     "wpt/html/semantics/grouping-content/the-li-element/grouping-li-reftest-001.html": {
@@ -1563,9 +1541,7 @@
       "inert": true
     },
     "wpt/html/semantics/grouping-content/the-pre-element/pre-newline-bidi.html": {
-      "outcome": "refused",
-      "code": "FPDF1305",
-      "message": "U+05D0 needs text processing outside this simple horizontal Unicode subset (shaping/bidi/sequence support is not implemented).",
+      "outcome": "same",
       "inert": true
     },
     "wpt/html/semantics/interestfor/interestfor-pseudo-element-abspos-appearance.tentative.html": {
@@ -1594,8 +1570,8 @@
     },
     "wpt/html/semantics/interestfor/interestfor-pseudo-element-float-appearance.tentative.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "float is supported on report panels (div, section, ...), paragraphs and headings, not on inline elements, images, form controls, tables and their parts, lists, list items, body, html or pseudo-elements."
     },
     "wpt/html/semantics/interestfor/interestfor-pseudo-element-multiline-link-appearance.tentative.html": {
       "outcome": "same"
@@ -2002,88 +1978,88 @@
     },
     "wpt/html/semantics/text-level-semantics/the-bdi-element/bdi-auto-dir-default.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'dir' is not supported."
+      "code": "FPDF1201",
+      "message": "Direction on inline text in right-to-left content is not supported."
     },
     "wpt/html/semantics/text-level-semantics/the-bdi-element/bdi-neutral-missing-pdf.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'dir' is not supported."
+      "code": "FPDF1201",
+      "message": "Direction on inline text in right-to-left content is not supported."
     },
     "wpt/html/semantics/text-level-semantics/the-bdi-element/bdi-neutral-nested.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'dir' is not supported."
+      "code": "FPDF1201",
+      "message": "Direction on inline text in right-to-left content is not supported."
     },
     "wpt/html/semantics/text-level-semantics/the-bdi-element/bdi-neutral-number.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'dir' is not supported."
+      "code": "FPDF1201",
+      "message": "Direction on inline text in right-to-left content is not supported."
     },
     "wpt/html/semantics/text-level-semantics/the-bdi-element/bdi-neutral-separate.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'dir' is not supported."
+      "code": "FPDF1201",
+      "message": "Direction on inline text in right-to-left content is not supported."
     },
     "wpt/html/semantics/text-level-semantics/the-bdi-element/bdi-neutral-to-another-bdi-1.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'dir' is not supported."
+      "code": "FPDF1201",
+      "message": "Direction on inline text in right-to-left content is not supported."
     },
     "wpt/html/semantics/text-level-semantics/the-bdi-element/bdi-neutral-to-another-bdi-2.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'dir' is not supported."
+      "code": "FPDF1201",
+      "message": "Direction on inline text in right-to-left content is not supported."
     },
     "wpt/html/semantics/text-level-semantics/the-bdi-element/bdi-neutral-to-letter-following-1.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'dir' is not supported."
+      "code": "FPDF1201",
+      "message": "Direction on inline text in right-to-left content is not supported."
     },
     "wpt/html/semantics/text-level-semantics/the-bdi-element/bdi-neutral-to-letter-following-2.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'dir' is not supported."
+      "code": "FPDF1201",
+      "message": "Direction on inline text in right-to-left content is not supported."
     },
     "wpt/html/semantics/text-level-semantics/the-bdi-element/bdi-neutral-to-letter-preceding-1.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'dir' is not supported."
+      "code": "FPDF1201",
+      "message": "Direction on inline text in right-to-left content is not supported."
     },
     "wpt/html/semantics/text-level-semantics/the-bdi-element/bdi-neutral-to-letter-preceding-2.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'dir' is not supported."
+      "code": "FPDF1201",
+      "message": "Direction on inline text in right-to-left content is not supported."
     },
     "wpt/html/semantics/text-level-semantics/the-bdi-element/bdi-neutral-to-number-following-1.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'dir' is not supported."
+      "code": "FPDF1201",
+      "message": "Direction on inline text in right-to-left content is not supported."
     },
     "wpt/html/semantics/text-level-semantics/the-bdi-element/bdi-neutral-to-number-following-2.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'dir' is not supported."
+      "code": "FPDF1201",
+      "message": "Direction on inline text in right-to-left content is not supported."
     },
     "wpt/html/semantics/text-level-semantics/the-bdi-element/bdi-neutral-to-surrounding-run.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'dir' is not supported."
+      "code": "FPDF1201",
+      "message": "Direction on inline text in right-to-left content is not supported."
     },
     "wpt/html/semantics/text-level-semantics/the-bdi-element/bdi-neutral-wrapped.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'dir' is not supported."
+      "code": "FPDF1201",
+      "message": "Direction on inline text in right-to-left content is not supported."
     },
     "wpt/html/semantics/text-level-semantics/the-bdi-element/bdi-paragraph-level-container.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'dir' is not supported."
+      "code": "FPDF1201",
+      "message": "Direction on inline text in right-to-left content is not supported."
     },
     "wpt/html/semantics/text-level-semantics/the-bdo-element/bdo-child.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'dir' is not supported.",
+      "code": "FPDF1201",
+      "message": "Direction on inline text in right-to-left content is not supported.",
       "inert": true
     },
     "wpt/html/semantics/text-level-semantics/the-bdo-element/bdo-ltr.html": {
@@ -2098,19 +2074,17 @@
     },
     "wpt/html/semantics/text-level-semantics/the-bdo-element/bidi-001.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'dir' is not supported.",
+      "code": "FPDF1201",
+      "message": "Direction on inline text in right-to-left content is not supported.",
       "inert": true
     },
     "wpt/html/semantics/text-level-semantics/the-br-element/br-bidi-in-inline-ancestors.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'dir' is not supported."
+      "code": "FPDF1201",
+      "message": "Direction on inline text in right-to-left content is not supported."
     },
     "wpt/html/semantics/text-level-semantics/the-br-element/br-bidi.html": {
-      "outcome": "refused",
-      "code": "FPDF1305",
-      "message": "U+05D0 needs text processing outside this simple horizontal Unicode subset (shaping/bidi/sequence support is not implemented).",
+      "outcome": "same",
       "inert": true
     },
     "wpt/html/semantics/text-level-semantics/the-ruby-element/ruby-usage.html": {

@@ -1001,9 +1001,18 @@ internal static class TableLayout
     }
 
     // The widest vertical segment meeting horizontal grid line `line` at vertical line `column`.
-    private static double VerticalJoin(TableBorderGrid grid, int line, int column)
-        => Math.Max(line > 0 ? grid.Vertical(line - 1, column).Width : 0,
-            line < grid.Rows ? grid.Vertical(line, column).Width : 0);
+    private static CollapsedEdge VerticalJoin(TableBorderGrid grid, int line, int column)
+    {
+        var above = line > 0 ? grid.Vertical(line - 1, column) : default;
+        var below = line < grid.Rows ? grid.Vertical(line, column) : default;
+        return above.Width > below.Width ? above : below;
+    }
+
+    // How far a horizontal segment reaches into the joint with the widest vertical border there. A narrower one
+    // stops at that border: the gap of a double border would show it, and a solid one covers the joint row by
+    // row, where what lies under it would show between two rows' segments as a hairline.
+    private static double Reach(CollapsedEdge edge, CollapsedEdge join)
+        => edge.Width < join.Width ? -join.Width / 2 : join.Width / 2;
 
     // The widest horizontal segment meeting vertical line `column` on horizontal line `line`.
     private static double HorizontalJoin(TableBorderGrid grid, int line, int column)
@@ -1028,12 +1037,8 @@ internal static class TableLayout
                 var edge = grid.Horizontal(line, c);
                 if (edge.Paints)
                 {
-                    // A wider vertical border covers the joint row by row, and between two rows' segments
-                    // what lies under it would show as a hairline: the segment stops at that border.
-                    var before = VerticalJoin(grid, line, c);
-                    var after = VerticalJoin(grid, line, c + 1);
-                    var start = before > edge.Width ? x + before / 2 : x - before / 2;
-                    var end = after > edge.Width ? next - after / 2 : next + after / 2;
+                    var start = x - Reach(edge, VerticalJoin(grid, line, c));
+                    var end = next + Reach(edge, VerticalJoin(grid, line, c + 1));
                     if (end <= start) { x = next; continue; }
                     segments.Add(new PaintedBox(start, y - edge.Width / 2, end - start, edge.Width,
                         new BoxStyle { BorderTop = Stroke(edge) }, edge.Color, 0, SourceOffset: sourceOffset));
@@ -1046,8 +1051,7 @@ internal static class TableLayout
 
     // A row's vertical segments, centred on their grid lines. A segment at least as wide as the
     // widest horizontal border at a joint covers the joint; a narrower one stops at that border.
-    // Only the last row's segments reach down into the table's bottom border; the next row's
-    // segments cover the rest of an inner joint.
+    // The next row's segment covers the lower half of an inner joint, unless it is narrower or missing.
     private static List<PaintedBox> VerticalSegments(TableBorderGrid grid, List<MeasuredTableRow> rows, int row,
         double[] tracks, double left, int sourceOffset)
     {
@@ -1062,7 +1066,7 @@ internal static class TableLayout
             var below = HorizontalJoin(grid, row + 1, line);
             var start = edge.Width >= above ? top - above / 2 : top + above / 2;
             var end = edge.Width < below ? bottom - below / 2
-                : row == rows.Count - 1 ? bottom + below / 2 : bottom;
+                : row == rows.Count - 1 || grid.Vertical(row + 1, line).Width < edge.Width ? bottom + below / 2 : bottom;
             if (end <= start) continue;
             var x = GridX(tracks, left, line);
             segments.Add(new PaintedBox(x - edge.Width / 2, start, edge.Width, end - start,

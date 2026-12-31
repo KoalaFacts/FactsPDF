@@ -17,6 +17,7 @@ from PIL import Image
 import pypdf
 from pypdf import PdfReader, PdfWriter
 from pypdf.generic import ContentStream, FloatObject, TextStringObject
+from whole_pixels import snapped_box
 
 if __package__:
     from .png_fixtures import png
@@ -55,6 +56,11 @@ def mark(x, top, color, page=0, reason='cell/table occupied edge'):
 def picture(x, top, page=1, size=24):
     return {'x': x, 'top': top, 'width': size, 'height': size, 'page': page,
             'background': CELL, 'padding': 2, 'border': 0.75}
+
+
+def painted(expected):
+    """The painted x, top, width and height of an authored box."""
+    return snapped_box(*(expected[k] for k in ('x', 'top', 'width', 'height')))
 
 
 def rect(page, x, top, width, height, color):
@@ -271,7 +277,7 @@ def create(directory):
                 'L6</td>','L6<p style="margin-top:0;margin-bottom:3pt"></p></td>')
             # Three points move from table padding into the final cell's terminal margin.
             extra['rectangles']=None; extra['commands']=None
-            extra['witnesses']=[mark(60,73.5,BORDER,1,'terminal empty paragraph bottom'),
+            extra['witnesses']=[mark(60,73.125,BORDER,1,'terminal empty paragraph bottom'),
                                 mark(60,74.5,TABLE,1),mark(60,90.5,WHITE,1)]
         else:
             extra['html']=extra['html'].replace('</tbody>','<tr><td style="border:none;background-color:transparent"></td></tr></tbody>')
@@ -366,7 +372,7 @@ def inspect(path, case, source_image, *, qpdf=None, raster=True):
         cell_values={v for _,v in source}
         actual=[(p,v) for p,v,_,_ in all_text if v in cell_values]
         assert actual==source,f'per-cell source order differs: {cell}'
-    expected_placements=[tuple(e[k] for k in ('page','x','top','width','height')) for e in case['images']]
+    expected_placements=[(e['page'],*painted(e)) for e in case['images']]
     assert len(placements)==len(expected_placements),'image draw multiplicity differs'
     for actual,expected in zip(placements,expected_placements):
         assert all(abs(a-b)<=.002 for a,b in zip(actual,expected)),f'image geometry {actual} != {expected}'
@@ -399,11 +405,12 @@ def inspect(path, case, source_image, *, qpdf=None, raster=True):
                         pixel(witness['x'],witness['top'],witness['color'],witness['reason'])
                 for image in case['images']:
                     if image['page']!=page: continue
+                    x,top,width,height=painted(image)
                     # Quadrant-interior centers avoid sampling interpolation at alpha transitions.
                     for sx,sy in [(8,8),(24,8),(8,24),(24,24)]:
                         at=(sy*32+sx)*4; alpha=rgba[at+3]
                         color=[(c*alpha+bg*(255-alpha)+127)//255 for c,bg in zip(rgba[at:at+3],image['background'])]
-                        pixel(image['x']+(sx+.5)*image['width']/32,image['top']+(sy+.5)*image['height']/32,color,'image alpha composition')
+                        pixel(x+(sx+.5)*width/32,top+(sy+.5)*height/32,color,'image alpha composition')
                     pixel(image['x']-1,image['top']+image['height']/2,CELL,'image padding')
                     pixel(image['x']-2.375,image['top']+image['height']/2,IMAGE_BORDER,'complete atomic image border')
                     pixel(image['x']+image['width']+2.375,image['top']+image['height']/2,IMAGE_BORDER,'complete atomic image border')
@@ -412,11 +419,11 @@ def inspect(path, case, source_image, *, qpdf=None, raster=True):
     if case.get('rectangles') is not None:
         remaining=list(rectangles)
         for expected in case['rectangles']:
-            geometry=[expected[k] for k in ('page','x','top','width','height')]
+            geometry=[expected['page'],*painted(expected)]
             match=next((i for i,actual in enumerate(remaining)
                         if all(abs(a-b)<=.002 for a,b in zip(actual[:5],geometry))
                         and all(abs(a-b/255)<=.00051 for a,b in zip(actual[5],expected['color']))),None)
-            assert match is not None,f'authored rectangle geometry missing: {expected}'
+            assert match is not None,f'authored rectangle geometry missing: {expected} painted {geometry} in {remaining}'
             remaining.pop(match)
         assert not remaining,f'unexpected rectangle geometry: {remaining}'
     if case.get('commands') is not None:
