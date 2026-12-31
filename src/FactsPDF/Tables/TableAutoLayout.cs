@@ -457,9 +457,13 @@ internal static class TableAutoLayout
             throw Geometry("Percentage cell padding is not supported in automatic table layout; give every column an explicit col width.", cell.SourceOffset);
         var edges = box.PaddingLeft.Value + box.BorderLeft.EffectiveWidth + box.PaddingRight.Value + box.BorderRight.EffectiveWidth;
         double min = 0, max = 0;
+        BlockChild? before = null;
+        var floats = 0d;
         foreach (var content in cell.Contents)
         {
             cancellation.ThrowIfCancellationRequested();
+            var previous = before;
+            before = (content as TableCellBlock)?.Node;
             if (content is TableCellImage { Image: var image })
             {
                 var (imageMin, imageMax) = ImageLayout.IntrinsicWidths(image);
@@ -475,7 +479,8 @@ internal static class TableAutoLayout
                 if (double.IsNaN(blockMax))
                     throw Geometry("Block content in a table cell cannot be sized from its content.", block.Node.SourceOffset);
                 min = Math.Max(min, blockMin);
-                max = Math.Max(max, blockMax);
+                max = Math.Max(max, blockMax + (previous is not null && FlexLayout.Intrinsic.BesideFloats(previous, block.Node) ? floats : 0));
+                floats = blockMax;
                 continue;
             }
             var paragraph = ((TableCellText)content).Paragraph;

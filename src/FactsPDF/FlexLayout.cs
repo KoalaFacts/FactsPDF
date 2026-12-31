@@ -1551,14 +1551,25 @@ internal static partial class FlexLayout
                 }
                 return (min, Math.Max(widest, max));
             }
-            foreach (var child in node.Children)
+            var floats = 0d;
+            for (var i = 0; i < node.Children.Count; i++)
             {
+                var child = node.Children[i];
                 var (childMin, childMax) = Of(child, options, resolved, cancellation, cache);
                 if (double.IsNaN(childMax)) return (double.NaN, double.NaN);
                 min = Math.Max(min, childMin);
-                max = Math.Max(max, childMax);
+                max = Math.Max(max, childMax + (i > 0 && BesideFloats(node.Children[i - 1], child) ? floats : 0));
+                floats = childMax;
             }
             return (min, max);
         }
+
+        /// <summary>
+        /// A table that follows a run of floats without clearing them. The box around the two is as wide as the
+        /// floats and the table side by side when it is sized from its content, though the table then stands below
+        /// the floats wherever it does not fit beside them.
+        /// </summary>
+        internal static bool BesideFloats(BlockChild before, BlockChild child) =>
+            before is BlockNode { BoxStyle.Floats: FloatRole.Row } && child is TableNode { LayoutBox.Clear: BoxClear.None };
     }
 }
