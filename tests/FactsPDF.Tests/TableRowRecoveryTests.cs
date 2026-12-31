@@ -56,14 +56,35 @@ public sealed class TableRowRecoveryTests
         Assert.That(page.PaintBoxes, Has.Count.EqualTo(2), "The row paints nothing.");
     }
 
-    [TestCase("<table style='border-collapse:collapse;border:4pt solid'><tr></tr><tr><td>A</td></tr></table>")]
-    [TestCase("<table style='border-collapse:collapse'><tr></tr><tr><td style='border:1pt solid'>A</td></tr></table>")]
     [TestCase("<table style='border-collapse:collapse'><tr style='border:1pt solid'></tr><tr><td>A</td></tr></table>")]
-    [TestCase("<table style='border-collapse:collapse'><tr style='height:20pt'></tr><tr><td>A</td></tr></table>")]
     [TestCase("<table style='border-spacing:2pt'><thead><tr></tr></thead><tr><td>A</td></tr></table>")]
     [TestCase("<table style='height:50pt'><tr></tr></table>")]
     public void ARowWithoutCellsThatWouldPrintDifferentlyIsRefused(string html)
         => Assert.That(Assert.Throws<FactsPdfException>(() => Page(html))!.Code, Is.EqualTo("FPDF1101"));
+
+    // Between two rows the grid lines on both sides of the row coincide; at an edge of the table its line takes only
+    // the table's border, so the half of the cell's border outside the grid is not counted.
+    [TestCase("<tr></tr>", "<tr></tr>", 0, 0, 13, TestName = "Around the rows")]
+    [TestCase("", "", 1.5, 1.5, 13, TestName = "None")]
+    public void ARowWithoutCellsAtTheEdgeOfCollapsedBordersLeavesOnlyTheTablesBorder(string before, string after, double above, double below, double rows)
+    {
+        var page = Page($"<style>td{{border:3pt solid}}table{{border-collapse:collapse}}</style><p style='margin:0'>A</p><table>{before}<tr><td>A</td></tr><tr></tr><tr><td>B</td></tr>{after}</table><p style='margin:0'>B</p>");
+        var texts = Texts(page);
+        Assert.That(texts[2].Down - texts[1].Down, Is.EqualTo(rows).Within(0.001));
+        Assert.That(texts[1].Down - texts[0].Down, Is.EqualTo(above + texts[3].Down - texts[2].Down - below).Within(0.001));
+        Assert.That(page.PaintBoxes, Is.Not.Empty);
+    }
+
+    [Test]
+    public void ARightToLeftLineWiderThanItsBlockStartsAtTheRight()
+    {
+        foreach (var align in new[] { "start", "center", "left" })
+        {
+            var page = Page($"<div dir='rtl' style='font-size:10pt;width:10pt;margin-left:50pt;text-align:{align};background:#cde'>AAAAA</div>");
+            // Five 6pt letters in 10pt: 20pt of them lie to the left of the box.
+            Assert.That(page.Runs.Min(run => run.X) - page.PaintBoxes[0].X, Is.EqualTo(-20).Within(LayoutUnit.Points), align);
+        }
+    }
 
     [TestCase("width:200pt")]
     [TestCase("width:200pt;table-layout:fixed")]

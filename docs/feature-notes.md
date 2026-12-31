@@ -2719,7 +2719,8 @@ does. Before, both failed. The code is in `src/FactsPDF/Text/TextDirection.cs`, 
 - **Refusals (`FPDF1201`, `FPDF1305`) in right-to-left content:** flex, grid and multi-column containers, lists,
   form controls, `details`, `fieldset`, inline SVG, inline-blocks, horizontal offsets of positioned boxes, inline-start
   and inline-end sides, `justify-self`, preserved white space, `text-overflow:ellipsis`, an inline box whose text the
-  ordering takes apart (it holds one part of a phrase in the other direction), a direction on inline text (`bdi`, `bdo`), and a line, image or table wider than its block. With a right-to-left
+  ordering takes apart (it holds one part of a phrase in the other direction), a direction on inline text (`bdi`, `bdo`), and an image or table wider than its block. A line wider than its block starts at the
+  right and overflows to the left, whatever its alignment. With a right-to-left
   `html` also content wider than the page and `@page` margin boxes; with the direction on `body` those work.
   `dir="auto"` still fails `FPDF1103`.
 
