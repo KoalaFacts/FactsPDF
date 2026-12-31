@@ -936,6 +936,8 @@ internal static class HtmlDocumentReader
             else if (table is not null && !(box.FixedPosition && host == 0)) refused = "inside a table";
             else if (AnyFrame(stack, f => f.BoxStyle.Flex.TablePart != TablePart.None) && !(box.FixedPosition && host == 0)) refused = "inside a display:table box";
             else if (host == 0 && sheets.IgnoredRelative && !box.FixedPosition) refused = "beside position:relative on html or in a table";
+            // The hint makes its box a containing block in Chrome, and it is not kept on the box here.
+            else if (sheets.WillChangeContains) refused = "after a will-change that names transform, filter, contain, position or a property like them, which makes its box a containing block,";
             else if (host > 0 && (stack[host].Box is null || !Placeable(host))) refused = "whose containing block is an inline element, or is or lies in an inline-block or columns,";
             else if (TranslucentHolder(host)) refused = "inside a translucent or transformed absolutely positioned box";
             else if (style.RightToLeft || (host > 0 ? stack[host].Style : stack[^1].Style).RightToLeft) refused = "in right-to-left content";
