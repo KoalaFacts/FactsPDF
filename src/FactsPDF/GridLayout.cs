@@ -963,6 +963,7 @@ internal static partial class FlexLayout
         Dictionary<(FontRole Role, int Scalar), (PdfFont? Font, double Width)> resolved, CancellationToken cancellation)
     {
         var item = CreateItem(child, area, cancellation);
+        RefuseRatioWidth(item);
         item.ContainerWidth = area;
         var box = item.Box;
         var offset = item.SourceOffset;

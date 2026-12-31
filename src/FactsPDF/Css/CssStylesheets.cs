@@ -2577,6 +2577,10 @@ internal sealed class CssStylesheets
                 && subject is "tr" or "td" or "th" or "thead" or "tbody" or "tfoot" or "col" or "colgroup" or "caption")
                 throw new FactsPdfException("FPDF1201",
                     $"visibility:{declaration.Value} is not supported on table parts; hide the whole table or its content instead.", declaration.Offset);
+            // An outline on a row or row group is drawn around its cells, which is not implemented.
+            if (declaration.Property == CssProperty.OutlineStyle && declaration.Value is not ("none" or "hidden" or "initial" or "unset" or "revert" or "revert-layer")
+                && subject is "tr" or "thead" or "tbody" or "tfoot")
+                throw new FactsPdfException("FPDF1201", "An outline is not supported on a table row.", declaration.Offset);
             var candidate = new Winner(declaration, isInline, specificity, layer); var old = winners[(int)declaration.Property];
             if (budget.UsesRevertLayer || (trackSpacing && declaration.Property == CssProperty.BorderSpacing)) offered.Add(candidate);
             var beats = !old.HasValue || candidate.Beats(old.Value);
