@@ -727,14 +727,15 @@ internal static class HtmlDocumentReader
         // boxes or differ in direction.
         static BlockNode? JoinFloats(BlockNode first, BlockNode second)
         {
-            if (FloatShell(first) is not { } row || FloatShell(second) is not { } later || first.Style.Direction != second.Style.Direction) return null;
+            if (FloatShell(first) is not { } row || FloatShell(second) is not { } later || first.Style.Direction != second.Style.Direction
+                || row.FloatsBelow || later.FloatsBelow) return null;
             foreach (var floated in later.Children)
                 if (floated is BlockNode { BoxStyle.Clear: not BoxClear.None }) return null;
             var joinedRow = new BlockNode("div", row.Style,
                 row.BoxStyle with { FloatRunStarts = [.. row.BoxStyle.FloatRunStarts ?? [], row.Children.Count] }, row.SourceOffset);
             foreach (var floated in row.Children) joinedRow.Add(floated);
             foreach (var floated in later.Children) joinedRow.Add(floated);
-            var joined = new BlockNode(first.Name, first.Style, first.BoxStyle, first.SourceOffset);
+            var joined = new BlockNode(first.Name, first.Style, first.BoxStyle, first.SourceOffset) { LeaksFloats = first.LeaksFloats || second.LeaksFloats };
             joined.Add(joinedRow);
             return joined;
         }
@@ -767,17 +768,35 @@ internal static class HtmlDocumentReader
             // The floats reach below a box that does not contain them, down to the end of the block formatting
             // context around it. While nothing follows the box up to there, and the box shows nothing of its
             // own height (no paint, padding, margin or height), that looks as if the box contained them; the
-            // box is noted and checked when what is around it closes.
-            void Leak(Frame holder, int offset)
+            // box is noted and checked when what is around it closes. A box that shows where it ends (paint, a
+            // top margin, vertical padding or borders) ends above the floats: the answer is true, and the row
+            // of floats is then laid out below the boxes it ends (BlockNode.FloatsBelow).
+            bool Leak(Frame holder, int offset)
             {
                 var box = holder.BoxStyle;
-                if (holder.Box is not { } node || box.HasPaint || box.HasItems || box.Flex.IsMultiColumn || box.Height is not null || box.MinHeight is not null
-                    || box.MarginTop.Value != 0 || box.MarginBottom.Value != 0
-                    || box.PaddingTop.Value != 0 || box.PaddingBottom.Value != 0
-                    || box.BorderTop.EffectiveWidth > 0 || box.BorderBottom.EffectiveWidth > 0
+                if (holder.Box is not { } node || box.HasItems || box.Flex.IsMultiColumn || box.Height is not null
+                    || box.MaxHeight is not null || box.ClipsY || holder.Name == "fieldset"
                     || box.RelativePosition || box.AbsolutePosition || ListTag(holder.Name) || holder.Name == "li")
                     throw new FactsPdfException("FPDF1201", notContained, offset);
+                // Before the node becomes a key: a record's hash covers its properties.
+                node.LeaksFloats = true;
                 (leaking ??= []).Add(node, offset);
+                return box.HasPaint || box.MinHeight is not null || box.MarginTop.Value != 0 || box.MarginBottom.Value != 0
+                    || box.PaddingTop.Value != 0 || box.PaddingBottom.Value != 0
+                    || box.BorderTop.EffectiveWidth > 0 || box.BorderBottom.EffectiveWidth > 0;
+            }
+            // The row of floats that ends the box, through the boxes it ends.
+            static void FloatsBelow(BlockNode node)
+            {
+                while (node.Count > 0 && node[^1] is BlockNode last)
+                {
+                    if (last.BoxStyle.Floats == FloatRole.Row)
+                    {
+                        last.FloatsBelow = true;
+                        return;
+                    }
+                    node = last;
+                }
             }
             if (leaking is { Count: > 0 })
                 for (var i = start; i < children.Count; i++)
@@ -793,7 +812,7 @@ internal static class HtmlDocumentReader
                         children[i] = leaky = joined;
                     }
                     if (i != children.Count - 1) throw new FactsPdfException("FPDF1201", notContained, offset);
-                    if (!Contains(parent)) Leak(parent!.Value, offset);
+                    if (!Contains(parent) && Leak(parent!.Value, offset)) FloatsBelow(leaky);
                 }
             for (var i = start; i < children.Count; i++)
             {
@@ -813,9 +832,10 @@ internal static class HtmlDocumentReader
                     if (later.Float == BoxFloat.Left) left = true;
                     else right = true;
                 }
+                var below = false;
                 if (end == children.Count)
                 {
-                    if (!Contains(parent)) Leak(parent!.Value, first.SourceOffset);
+                    if (!Contains(parent)) below = Leak(parent!.Value, first.SourceOffset);
                 }
                 else
                 {
@@ -851,7 +871,7 @@ internal static class HtmlDocumentReader
                         throw new FactsPdfException("FPDF1201",
                             "A box that clears floats is supported with no top margin of its own and none collapsing through its top (an empty box, or one with top padding or a top border).", first.SourceOffset);
                 }
-                var row = new BlockNode("div", parent?.Style ?? first.Style, FloatRowBox, first.SourceOffset);
+                var row = new BlockNode("div", parent?.Style ?? first.Style, FloatRowBox, first.SourceOffset) { FloatsBelow = below };
                 for (var k = i; k < end; k++) row.Add(children[k]);
                 children.RemoveRange(i, end - i);
                 children.Insert(i, row);

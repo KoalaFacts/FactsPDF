@@ -65,7 +65,13 @@ internal sealed record LayoutTable(TableNode Node, double X, double AvailableWid
     internal double Room { get; init; } = AvailableWidth;
 }
 internal sealed record LayoutFlexLine(BlockNode Container, double X, double ContentWidth,
-    double VerticalEdges) : BlockLayoutStep;
+    double VerticalEdges) : BlockLayoutStep
+{
+    /// <summary>A row of floats that reaches below the boxes it ends: it takes no room in them.</summary>
+    internal bool Below { get; init; }
+}
+/// <summary>The end of the boxes that floats reach below: what follows starts below those floats.</summary>
+internal sealed record FloatFloor : BlockLayoutStep;
 internal sealed record LayoutGrid(BlockNode Container, double X, double ContentWidth, double VerticalEdges) : BlockLayoutStep;
 /// <summary>An empty box no margin collapses through: the blank display:table box of a clearfix.</summary>
 internal sealed record LayoutBarrier(int SourceOffset) : BlockLayoutStep;
@@ -94,7 +100,7 @@ internal static class BlockLayout
         double ContentWidth, double Bottom, bool IsRoot,
         double MarkerRightX = 0, int KeepUntil = 0, double MarginBottom = 0, bool IsDocumentBody = false,
         double? ParagraphMarginBasis = null, bool Ellipsis = false, double? DefiniteHeight = null, bool RightToLeft = false, double? BlockShare = null,
-        ContainingBlock? Block = null);
+        ContainingBlock? Block = null, bool Leaky = false);
 
     // fragment: the root is a self-contained fragment (a flex item, a table cell's block content), whose
     // containing block height is not known here. resolved: the font cache intrinsic widths are measured with.
@@ -122,6 +128,9 @@ internal static class BlockLayout
             if (frame.Index == frame.Children.Count)
             {
                 if (!frame.IsRoot) yield return new EndBlock(frame.Bottom, frame.MarginBottom) { Block = frame.Block };
+                // The outermost of the boxes that floats reach below is closed.
+                if (frame.Leaky && !(frames.Count > 0 && frames.Peek() is { Leaky: true } around && around.Index == around.Children.Count))
+                    yield return new FloatFloor();
                 continue;
             }
             if (frame.Index >= frame.KeepUntil && frame.Children[frame.Index] is BlockNode candidate &&
@@ -176,7 +185,7 @@ internal static class BlockLayout
                     break;
                 }
                 case FlexLine line:
-                    yield return new LayoutFlexLine(line.Container, frame.X, frame.ContentWidth, line.VerticalEdges);
+                    yield return new LayoutFlexLine(line.Container, frame.X, frame.ContentWidth, line.VerticalEdges) { Below = line.Container.FloatsBelow };
                     break;
                 case GridRows rows:
                     yield return new LayoutGrid(rows.Container, frame.X, frame.ContentWidth, rows.VerticalEdges);
@@ -405,7 +414,8 @@ internal static class BlockLayout
                             ? containing : null,
                         Ellipsis: style.TextOverflowEllipsis && style.ClipsX,
                         // The used content height is the percentage basis of the children when it is definite.
-                        DefiniteHeight: fixedContent, RightToLeft: node.Style.RightToLeft, BlockShare: TextDirection.BlockShare(node.Style)));
+                        DefiniteHeight: fixedContent, RightToLeft: node.Style.RightToLeft, BlockShare: TextDirection.BlockShare(node.Style),
+                        Leaky: node.LeaksFloats));
                     break;
                 }
                 default:

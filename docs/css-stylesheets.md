@@ -1900,9 +1900,11 @@ clearfix and floated `.col-*` boxes) and how hand-written templates put two bloc
   its parent and the parent is as tall as its floats: a box with `overflow` other than `visible`
   or `clip`, a float, an inline-block, a flex or grid item, a table cell, or `body`.
 - Floats that end a box which does not contain them reach below it, down to the end of the box
-  around it that does. That looks the same as containing them while the box shows nothing of its
-  own height (no background, border, vertical padding or margin, height or minimum height) and
-  nothing follows it before that end, and is accepted then, through any number of such boxes.
+  around it that does. The box itself ends as if those floats were not there, with its padding,
+  border, background, minimum height and margins, and the box that contains the floats ends below
+  both. That is accepted, through any number of such boxes, while nothing follows them before
+  that end. A box with a `height` or `max-height`, a list, a `fieldset`, or floats that do not fit
+  the rest of the page there fail with `FPDF1201` or `FPDF1302`.
   Several such boxes in a row that hold nothing but floats, and are as wide as the box around them,
   have no height, so their floats are placed one after another as the floats of one box are (a
   later one can stand beside a taller earlier one); sized from its content, the row is as wide as
