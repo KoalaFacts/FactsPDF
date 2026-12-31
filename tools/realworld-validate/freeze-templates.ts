@@ -72,11 +72,20 @@ function withoutAll(text: string, pattern: RegExp): string {
   for (let before = ''; before !== text;) { before = text; text = text.replace(pattern, ''); }
   return text;
 }
-// Until none is left: taking one out can join the pieces of another. A start tag left over has no end.
+// Removes every match, again until none is left: taking one out can join the pieces of another.
+function withoutAll(text: string, pattern: RegExp, removed?: () => void): string {
+  for (let before = ''; before !== text;) {
+    before = text;
+    text = text.replace(pattern, () => { removed?.(); return ''; });
+  }
+  return text;
+}
+// Script elements, then the start tags left over, which have no end.
 function withoutScripts(html: string, removed: () => void): string {
   for (let before = ''; before !== html;) {
     before = html;
-    html = html.replace(/<script\b[\s\S]*?<\/script\b[^>]*>/gi, () => { removed(); return ''; }).replace(/<script\b[^>]*>/gi, '');
+    html = withoutAll(html, /<script\b[\s\S]*?<\/script\b[^>]*>/gi, removed);
+    html = withoutAll(html, /<script\b[^>]*>/gi);
   }
   return html;
 }
