@@ -192,7 +192,7 @@ public sealed class TableCellListTests
     [Test]
     public void ARowWithAListTallerThanAPageFailsExplicitly()
     {
-        var html = Css + "<table style='width:200pt'><tr><td><ul>" + string.Concat(Enumerable.Repeat("<li>item</li>", 30)) + "</ul></td></tr></table>";
+        var html = Css + "<table style='width:200pt;border:1pt solid'><tr><td><ul>" + string.Concat(Enumerable.Repeat("<li>item</li>", 30)) + "</ul></td></tr></table>";
         using var output = new MemoryStream();
         var error = Assert.Throws<FactsPdfException>(() => PdfConverter.Convert(html, output, Page));
         Assert.That(error!.Code, Is.EqualTo("FPDF1302"));

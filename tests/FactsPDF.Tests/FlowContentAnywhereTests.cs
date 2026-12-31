@@ -202,7 +202,7 @@ public sealed class FlowContentAnywhereTests
     public void ARowWithBlockContentTallerThanAPageStillFails()
     {
         var tall = string.Concat(Enumerable.Repeat("<div>X</div>", 30));
-        Reject("<table style='width:100pt'><tr><td>" + tall + "</td></tr></table>", "FPDF1302");
+        Reject("<table style='width:100pt;border:1pt solid'><tr><td>" + tall + "</td></tr></table>", "FPDF1302");
     }
 
     // ------------------------------------------------------------------ display:none and hidden

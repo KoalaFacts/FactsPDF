@@ -770,8 +770,9 @@ internal static class TableLayout
             var capacity = fresh.UsableHeight - footerReserve - headerHeight
                 - (isFirstBodyGroup ? firstTop + fresh.FirstLeading + spacingY : 0);
             var canSplit = !row.IsHeader && !repeatedFooter && rowHeight > capacity + .000001;
-            if (canSplit && grid is not null) throw UnsplitCollapsedRow(row.SourceOffset);
-            if (canSplit && rowHasBlock) throw UnsplitListRow(row.SourceOffset);
+            if (canSplit && grid is not null)
+                throw rowHasBlock ? TableAsBlocks.Liftable(UnsplitCollapsedRow(row.SourceOffset)) : UnsplitCollapsedRow(row.SourceOffset);
+            if (canSplit && rowHasBlock) throw TableAsBlocks.Liftable(UnsplitListRow(row.SourceOffset));
             if (canSplit && TableRowSpans.Covers(rowSpans, rowNumber)) throw UnsplitSpannedRow(row.SourceOffset);
             var uncertain = !row.IsHeader && !repeatedFooter && !canSplit && rowHeight + bottomEdge > capacity + .000001;
             if (uncertain && RowAvoidsBreak(row) && ambiguousAvoidOffset < 0) ambiguousAvoidOffset = row.SourceOffset;
