@@ -10049,22 +10049,22 @@
       "message": "display:table-cell boxes that share a row are aligned on their baselines by default, which is not supported: set vertical-align to top, middle or bottom on each."
     },
     "wpt/css/css-break/table/break-avoidance-001.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-break/table/break-avoidance-002.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-break/table/break-avoidance-003.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-break/table/break-avoidance-004.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-break/table/break-avoidance-005.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-break/table/break-avoidance-006.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-break/table/break-avoidance-007.html": {
       "outcome": "refused",
