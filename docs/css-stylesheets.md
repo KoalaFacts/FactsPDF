@@ -376,6 +376,25 @@ pixel. A shifted box makes the line box taller above or below, like Chrome's lin
 computation. `sub` and `sup` get `vertical-align` and a `smaller` font size, and `mark` a yellow
 background with black text, from the user-agent sheet, so author CSS overrides them.
 
+### Inline boxes made of blocks
+
+`display:inline` on a report panel (`div`, `section`, `article`, `header`, `footer`, `main`, `nav`,
+`aside`, `hgroup`, `search`, `blockquote`, `figure`, `figcaption`, `address`), a `dt` or a `dd` makes
+an inline box of it: it is laid out as a `span` with the same style, and keeps the user-agent style of
+its own name (an `address` stays italic, a `dd` keeps its left margin). On an inline element the
+value changes nothing, and on a `hidden` one it shows the element, as in Chrome. The display has to be
+declared by a style rule or attribute directly, not through `var()`, `all` or cascade layers. On a
+paragraph, heading, list, list item or table part, on a form control in a line that carries a text
+decoration (which then reaches into the control), and on the child of a flex or grid
+container (which Chrome makes a block again), it fails with `FPDF1202`; with a visible `outline`,
+which is not painted around the lines of an inline box, it fails with `FPDF1201`.
+
+An empty `display:block` `::before` or `::after` box (`content:""`) in an inline element splits the
+element as in Chrome: it ends the line before it when that line has content and takes no height. It is
+accepted outside tables without margins, padding, borders, background, height, float or position of
+its own, in an element without padding, margins, borders or background and without `text-indent`;
+with content or any of those it fails with `FPDF1201`.
+
 ### Inline-block, inline-flex and inline-grid
 
 `display:inline-block`, `inline-flex` and `inline-grid` on an inline element (`span`, `a`, `b`,
@@ -411,7 +430,7 @@ baseline to the bottom margin edge), relative positioning on or inside it, and o
 descendants inside it (`FPDF1201`); percentage heights and vertical margins (`FPDF1201`); percentage widths, padding or
 margins where the line is measured for its content size, as in automatic table layout (`FPDF1302`);
 a box taller than the page (`FPDF1302`); a list inside a box in a table cell, and a box in a table
-caption or a page margin box (`FPDF1201`); `inline-flex` and `inline-grid` inside tables
+caption or a page margin box (`FPDF1201`); `inline-flex` and `inline-grid` on table parts
 (`FPDF1201`); these values on paragraphs, headings, lists, list items and table parts, or reached
 through `var()` (`FPDF1202`). The display is read before the element's content, so a value that
 only `all` or cascade layers would give fails `FPDF1201`.
@@ -1900,9 +1919,13 @@ clearfix and floated `.col-*` boxes) and how hand-written templates put two bloc
   its parent and the parent is as tall as its floats: a box with `overflow` other than `visible`
   or `clip`, a float, an inline-block, a flex or grid item, a table cell, or `body`.
 - Floats that end a box which does not contain them reach below it, down to the end of the box
-  around it that does. That looks the same as containing them while the box shows nothing of its
-  own height (no background, border, vertical padding or margin, height or minimum height) and
-  nothing follows it before that end, and is accepted then, through any number of such boxes.
+  around it that does. The box itself ends as if those floats were not there, with its padding,
+  border, background, minimum height and margins, and the box that contains the floats ends below
+  both. That is accepted, through any number of such boxes, while nothing follows them before
+  that end. A box with a `height` or `max-height`, a list, a `fieldset`, a box with a top or bottom
+  margin that holds nothing but the floats (the margin collapses through it, and Chrome places the
+  floats below it), or floats that do not fit the rest of the page there fail with `FPDF1201` or
+  `FPDF1302`.
   Several such boxes in a row that hold nothing but floats, and are as wide as the box around them,
   have no height, so their floats are placed one after another as the floats of one box are (a
   later one can stand beside a taller earlier one); sized from its content, the row is as wide as
@@ -2515,7 +2538,7 @@ Renderer initial values are the writer's base font size (`WithFonts(f => f.Size(
 | counter-reset, counter-increment, counter-set; `content` with `counter()` and `counters()` | Lists of counter names (case-sensitive) with optional integers, `none` and CSS-wide keywords, on any element and pseudo-element: reset, then increment, then set, in document order; a counter is in scope for its element, descendants and following siblings, a reset replaces a counter a sibling created, a reset under a counter of the same name nests inside it and goes out of scope with its element (Chrome's scoping), an increment or `counter()` without a counter creates one, and `display:none` elements count nothing. `counter(name, style?)` and `counters(name, separator, style?)` in `::before`/`::after` and `::marker` content, with the predefined styles list markers print (`decimal`, `decimal-leading-zero`, `lower-alpha`/`lower-latin`, `upper-alpha`/`upper-latin`, `lower-roman`, `upper-roman`, `lower-greek`, the Armenian and Georgian styles, `cjk-decimal`, `cjk-earthly-branch`, `cjk-heavenly-stem`, the kana styles and `none`; other styles fail `FPDF1202`; out-of-range values print in the style's fallback). `attr(name)` prints the originating element's attribute (a missing one prints nothing; a type or fallback fails `FPDF1202`), and `open-quote`, `close-quote`, `no-open-quote` and `no-close-quote` insert the `quotes` marks at the depth `q` elements share. The implicit `list-item` counter numbers `li` (and `ol start`); a list item's `counter-increment`/`counter-set` of it renumbers the item and its marker, while `counter-reset` of it, changing it elsewhere, or reading it in an `ol reversed`, fails `FPDF1201`. Pinned by `CssCounterTests` |
 | all | `initial`, `inherit`, `unset`, `revert` and `revert-layer` for every property the cascade models, at the shorthand's position (so a later longhand wins and an earlier one loses; `!important` as usual); custom properties, `direction` and `unicode-bidi` are untouched. `revert` and `revert-layer` work on every element. The other keywords change `display` to `inline` or the parent's, so they are accepted where that is what the element already is (inline text, replaced elements, blocks that inherit block display) and fail `FPDF1201` on a block, list item or table part that would become inline text; properties that show nowhere on the element are dropped, an inherited box property that inline text cannot draw fails. `font-family` is not modelled, so a browser's reset to the default family does not happen. Pinned by `AllShorthandTests` |
 | page | `auto` (initial), CSS-wide keywords and a `<custom-ident>` page name: a block whose page name differs from the page currently being filled forces a page break before it (and before the following sibling when its name returns to auto); every page still has the one geometry and page furniture of the writer’s options and unnamed `@page` rules. Named `@page name {}` rules fail `FPDF1204`, because per-name page geometry is not implemented |
-| aspect-ratio | `auto` or a positive `<ratio>` (optionally `auto` followed by the ratio), on a block with an auto height: the content height is the used content width divided by the ratio (or the border-box width under `box-sizing:border-box`), acts as a minimum height so taller content still grows the box, and follows `inherit`/initial; inline boxes validate and drop it; percentages and non-positive ratios fail `FPDF1202` |
+| aspect-ratio | `auto` or a positive `<ratio>` (optionally `auto` followed by the ratio), on a block with an auto height: the content height is the used content width divided by the ratio (or the border-box width under `box-sizing:border-box`), acts as a minimum height so taller content still grows the box, and follows `inherit`/initial. On a block, float, absolutely positioned box or inline-block with a height that is a length and an auto width, the width is the height multiplied by the ratio instead, within `min-width` and `max-width`; on a flex or grid item that fails `FPDF1201`. Inline boxes validate and drop it; percentages and non-positive ratios fail `FPDF1202` |
 | justify-self on block-level boxes | `justify-self:center`, `end` or `flex-end` (including through `place-self`) shifts a normal-flow block’s margin box inside its containing block by the free space; flex and grid items use the same longhand through their own layout |
 | -webkit-text-fill-color | Any CSS colour or `currentcolor`, inherited with CSS-wide keywords and `var()`: glyphs and list markers paint in the fill colour while text decorations and borders keep `color`; alpha colours use the same ExtGState path as `color` |
 | env(), symbols(), light-dark(), color-mix() | `env(name, fallback)` resolves desktop safe-area variables to `0px` and substitutes the fallback for other variables; `symbols(cyclic or fixed "<symbol>")` is a one-symbol string list marker with Chrome’s space suffix; see the colour row for `light-dark()` and `color-mix(in srgb, ...)` |
@@ -2535,7 +2558,7 @@ Renderer initial values are the writer's base font size (`WithFonts(f => f.Size(
 | text-size-adjust; -webkit-, -ms- and -moz-text-size-adjust aliases | `auto`, `none` or a non-negative percentage (and CSS-wide keywords), on any element. It only controls mobile browsers' automatic font inflation, which never applies to a PDF page, so the declaration is validated and dropped and the PDF bytes equal the undeclared page. Other values fail `FPDF1202`; other prefixes such as `-ms-text-size-adjust` fail `FPDF1201` ([`TextSizeAdjustTests`](../tests/FactsPDF.Tests/TextSizeAdjustTests.cs)) |
 | appearance; -webkit-appearance and -moz-appearance aliases | A single CSS UI 4 keyword (`none`, `auto`, `base`, `menulist-button`, `textfield` or a compat value such as `button`, `checkbox`, `menulist`) and CSS-wide keywords, on any element. It only switches native form-control styling, so on every other element the declaration is validated and dropped (PDF bytes equal the undeclared page); the compat keywords, `menulist-button` and `textfield` keep a control's native look. `none` cascades and paints the control as a CSS box ([form controls](feature-notes.md#form-controls-button-text-fields-checkboxes-radio-buttons-select-textarea-meter-and-progress-source-only), `StyledControlTests.cs`); on a `meter` or `progress` it fails `FPDF1201`. The `-moz-` spelling is validated and never counts, as in Chrome. `base`, or `var()`, in a rule whose subject can be a control makes a page with a form control fail `FPDF1201`. Other values fail `FPDF1202`; other prefixes fail `FPDF1201` ([`AppearanceTests`](../tests/FactsPDF.Tests/AppearanceTests.cs)) |
 | backface-visibility; -webkit-backface-visibility alias; touch-action | `visible` or `hidden`; one `touch-action` keyword (`auto`, `none`, `manipulation`, `pan-x`, `pan-y`, `pan-left`, `pan-right`, `pan-up`, `pan-down`, `pinch-zoom`); CSS-wide keywords; on any element. A back face only shows under a 3D transform (one that turns the back face to the viewer fails `FPDF1201`) and touch gestures never reach a PDF, so the declaration is validated and dropped (PDF bytes equal the undeclared page). Combined `touch-action` values such as `pan-x pan-y` and other values fail `FPDF1202`; other prefixes fail `FPDF1201` ([`BackfaceTouchActionTests`](../tests/FactsPDF.Tests/BackfaceTouchActionTests.cs)) |
-| will-change | `auto`, or a comma-separated list of feature names such as `transform, opacity`, `scroll-position` or `contents` (and CSS-wide keywords), on any element. It only tells a browser compositor what is about to animate; a written PDF page never changes, so the declaration is validated and dropped (PDF bytes equal the undeclared page). `none`, `auto` inside a list, CSS-wide keywords inside a list, space-separated or empty entries and non-identifiers fail `FPDF1202` ([`WillChangeTests`](../tests/FactsPDF.Tests/WillChangeTests.cs)) |
+| will-change | `auto`, or a comma-separated list of feature names such as `transform, opacity`, `scroll-position` or `contents` (and CSS-wide keywords), on any element. It only tells a browser compositor what is about to animate; a written PDF page never changes, so the declaration is validated and dropped (PDF bytes equal the undeclared page). One effect remains in Chrome: a hint that names `transform`, `translate`, `rotate`, `scale`, `perspective`, `filter`, `backdrop-filter`, `contain`, `offset-path`, `transform-style` or `position` (also with `-webkit-`) makes its box the containing block of the positioned boxes inside it. That is not laid out, so a `position:absolute` or `position:fixed` box inside a box with such a hint fails `FPDF1202`; the hint on the positioned box itself, or on a box beside it, changes nothing. `none`, `auto` inside a list, CSS-wide keywords inside a list, space-separated or empty entries and non-identifiers fail `FPDF1202` ([`WillChangeTests`](../tests/FactsPDF.Tests/WillChangeTests.cs)) |
 | transform-origin (also `-webkit-`) | One or two positions (`left`, `center`, `right`, `top`, `bottom`, a length, a percentage or `0`; a vertical keyword first is followed by a horizontal one) and an optional third length, or a CSS-wide keyword, on any element. On a box without a transform the origin changes nothing (PDF bytes equal the undeclared page); on a transformed report box it is the pivot (see [paint effects](#paint-effects-opacity-transform-and-box-shadow)); viewport units resolve against the page area and `ex`, `ch`, `lh` and `rlh` against the element's font in any position of the value. Two horizontal or two vertical keywords, a length after a vertical keyword, bare non-zero numbers, angles, a percentage or keyword as the third value, four values, commas and functions fail `FPDF1202` ([`TransformOriginTests`](../tests/FactsPDF.Tests/TransformOriginTests.cs)) |
 | transition; transition-property, transition-duration, transition-timing-function, transition-delay, transition-behavior; `-webkit-` aliases of the first five | A comma-separated list of transitions (CSS Transitions 1/2): per layer at most one property name (`none` only in a single layer), a duration and a delay in `s`/`ms` (duration non-negative), one easing (`ease`, `linear`, `ease-in`, `ease-out`, `ease-in-out`, `step-start`, `step-end`, `cubic-bezier()` with x in 0–1, `steps(n[, position])`) and `normal`/`allow-discrete`; each longhand takes a list of its own values; CSS-wide keywords alone; on any element. A transition only animates a change of computed value on screen and a written PDF page is never restyled, so the declaration is validated and dropped (PDF bytes equal the undeclared page). `linear()` easing (two or more stops, each a number with up to two percentages) is accepted. Malformed lists, unitless or non-time durations, math functions in a time, CSS-wide keywords, `revert` and `default` inside a list fail `FPDF1202`. |
 | animation; animation-name, animation-duration, animation-timing-function, animation-delay, animation-iteration-count, animation-direction, animation-fill-mode, animation-play-state; their `-webkit-` aliases | A comma-separated list of animations (CSS Animations 1): per layer at most one keyframes name (identifier or string), a duration and a delay in `s`/`ms` (duration non-negative or `auto`), one easing (as for `transition`), one iteration count (`infinite` or a non-negative number), one direction, one fill mode and one play state; each longhand takes a list of its own values; CSS-wide keywords alone; on any element. A written PDF page shows an animation at time zero, so the longhands cascade and an animation that names a `@keyframes` rule shows its first or last keyframe ([Animations at print time](#animations-at-print-time)); with no matching keyframes the PDF bytes equal the undeclared page. Malformed lists, two names in one layer, negative durations or counts, `linear()` easing and CSS-wide keywords, `revert` or `default` inside a list fail `FPDF1202`. |
@@ -3759,7 +3782,7 @@ prints it:
   work budget, fail `FPDF1302`.
 - **Not supported:** `subgrid`, `masonry`, auto repetitions of flexible or
   intrinsic tracks and line numbers beyond ±10000 (`FPDF1202`);
-  grid on `html`, paragraphs or inside tables (`FPDF1201`); vertical `auto` margins on items (`FPDF1202`, as everywhere).
+  grid on `html`, paragraphs or table parts (`FPDF1201`; a container inside a table cell is laid out); vertical `auto` margins on items (`FPDF1202`, as everywhere).
   See [`GridLayoutTests`](../tests/FactsPDF.Tests/GridLayoutTests.cs) and
   [`GridTemplateTests`](../tests/FactsPDF.Tests/GridTemplateTests.cs).
 
@@ -3977,8 +4000,8 @@ colour, font properties and `background-color` (other box properties fail `FPDF1
   `body` is the single item and its max-content width fills the page, which
   makes it exactly the block layout; a narrower body fails `FPDF1201`.
 - **Not supported:** `display:flex` on
-  `p`/`pre`/headings, lists or inside tables, except on the items of a list in
-  a table cell (`FPDF1201`); images and tables as items of a column container,
+  `p`/`pre`/headings, lists or table parts (`FPDF1201`; a container inside a
+  table cell is laid out); images and tables as items of a column container,
   stretched items in a multi-line column container, `max-height` on a
   multi-line column container with an automatic height, `last baseline` in a
   `wrap-reverse` container, and content sizing of a multi-line column

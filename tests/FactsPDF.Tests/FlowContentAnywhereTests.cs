@@ -221,9 +221,9 @@ public sealed class FlowContentAnywhereTests
         => Assert.That(Render(html), Is.EqualTo(Render(without)));
 
     [Test]
-    public void AuthorDisplayInlineCannotResurrectAHiddenSpan()
-        // display:inline is not a supported value, so a page trying to show a hidden span fails rather than guessing.
-        => Reject("<p>A <span hidden style='display:inline'>B</span></p>", "FPDF1202");
+    public void AuthorDisplayInlineShowsAHiddenSpan()
+        // As in Chrome: the author display wins over the hidden attribute's display:none.
+        => Assert.That(Render("<p>A <span hidden style='display:inline'>B</span></p>"), Is.EqualTo(Render("<p>A <span>B</span></p>")));
 
     [TestCase("<table><caption style='display:none'>A</caption><tr><td>A</td></tr></table>")]
     [TestCase("<body style='display:none'><p>A</p></body>")]

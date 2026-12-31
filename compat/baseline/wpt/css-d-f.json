@@ -1462,7 +1462,7 @@
     "wpt/css/css-flexbox/aspect-ratio-nonreplaced-max-content-contribution-001.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "Clipped content (overflow other than visible) inside an inline-block, inline-flex or inline-grid box is not supported."
+      "message": "aspect-ratio on a flex or grid item with a height and no width is not supported: give the item its width."
     },
     "wpt/css/css-flexbox/aspect-ratio-transferred-max-size.html": {
       "outcome": "refused",
@@ -2748,8 +2748,8 @@
     },
     "wpt/css/css-flexbox/flexbox-basic-block-vert-001.xhtml": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Floats that end a box which does not contain them are not supported: clear them (a clearfix, or an empty box with clear) or let the box contain them (overflow other than visible, a float, an inline-block or a flex item)."
+      "code": "FPDF1302",
+      "message": "Flex items cannot shrink below their content heights to fit the column flex container."
     },
     "wpt/css/css-flexbox/flexbox-basic-block-vert-001v.xhtml": {
       "outcome": "refused",
@@ -2987,39 +2987,31 @@
       "outcome": "differs"
     },
     "wpt/css/css-flexbox/flexbox-justify-content-vert-001a.xhtml": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Floats that end a box which does not contain them are not supported: clear them (a clearfix, or an empty box with clear) or let the box contain them (overflow other than visible, a float, an inline-block or a flex item)."
+      "outcome": "differs"
     },
     "wpt/css/css-flexbox/flexbox-justify-content-vert-001b.xhtml": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Floats that end a box which does not contain them are not supported: clear them (a clearfix, or an empty box with clear) or let the box contain them (overflow other than visible, a float, an inline-block or a flex item)."
+      "outcome": "differs"
     },
     "wpt/css/css-flexbox/flexbox-justify-content-vert-002.xhtml": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Floats that end a box which does not contain them are not supported: clear them (a clearfix, or an empty box with clear) or let the box contain them (overflow other than visible, a float, an inline-block or a flex item)."
+      "code": "FPDF1302",
+      "message": "Flex items cannot shrink below their content heights to fit the column flex container."
     },
     "wpt/css/css-flexbox/flexbox-justify-content-vert-003.xhtml": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Floats that end a box which does not contain them are not supported: clear them (a clearfix, or an empty box with clear) or let the box contain them (overflow other than visible, a float, an inline-block or a flex item)."
+      "code": "FPDF1302",
+      "message": "Flex items cannot shrink below their content heights to fit the column flex container."
     },
     "wpt/css/css-flexbox/flexbox-justify-content-vert-004.xhtml": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Floats that end a box which does not contain them are not supported: clear them (a clearfix, or an empty box with clear) or let the box contain them (overflow other than visible, a float, an inline-block or a flex item)."
+      "code": "FPDF1302",
+      "message": "Flex items cannot shrink below their content heights to fit the column flex container."
     },
     "wpt/css/css-flexbox/flexbox-justify-content-vert-005.xhtml": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Floats that end a box which does not contain them are not supported: clear them (a clearfix, or an empty box with clear) or let the box contain them (overflow other than visible, a float, an inline-block or a flex item)."
+      "outcome": "differs"
     },
     "wpt/css/css-flexbox/flexbox-justify-content-vert-006.xhtml": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Floats that end a box which does not contain them are not supported: clear them (a clearfix, or an empty box with clear) or let the box contain them (overflow other than visible, a float, an inline-block or a flex item)."
+      "outcome": "differs"
     },
     "wpt/css/css-flexbox/flexbox-justify-content-wmvert-001.xhtml": {
       "outcome": "refused",
@@ -3993,19 +3985,15 @@
       "message": "Only a doctype a browser reads in no-quirks mode is supported (the HTML5 doctype, HTML 4.01 Strict, XHTML 1.0 Strict, XHTML 1.1); this one selects quirks or limited-quirks mode."
     },
     "wpt/css/css-flexbox/flexbox_rowspan-overflow-automatic.html": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) tables, table cells and rows."
+      "outcome": "same"
     },
     "wpt/css/css-flexbox/flexbox_rowspan-overflow.html": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) tables, table cells and rows."
+      "outcome": "same"
     },
     "wpt/css/css-flexbox/flexbox_rowspan.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) tables, table cells and rows."
+      "code": "FPDF1302",
+      "message": "Flex lines are taller than their fixed-height flex container."
     },
     "wpt/css/css-flexbox/flexbox_rtl-direction.html": {
       "outcome": "refused",
@@ -4078,8 +4066,8 @@
     },
     "wpt/css/css-flexbox/flexbox_table-fixed-layout.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "display:flex and display:grid are supported only on report panels, list items and body (flex also on html) outside tables, except on items of a list in a table cell."
+      "code": "FPDF1302",
+      "message": "Table outer width exceeds containing content width or is zero."
     },
     "wpt/css/css-flexbox/flexbox_visibility-collapse-line-wrapping.html": {
       "outcome": "same"
@@ -4575,7 +4563,7 @@
     "wpt/css/css-flexbox/overflow-area-003.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "Floats that end a box which does not contain them are not supported: clear them (a clearfix, or an empty box with clear) or let the box contain them (overflow other than visible, a float, an inline-block or a flex item)."
+      "message": "Floats that are the only content of a box with a top or bottom margin, which then collapses through the box, are not supported: clear them inside the box."
     },
     "wpt/css/css-flexbox/overflow-top-left.html": {
       "outcome": "refused",
@@ -4842,7 +4830,7 @@
       "message": "Report display supports only block, flex, grid and none."
     },
     "wpt/css/css-flexbox/table-as-item-inflexible-in-row-1.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-flexbox/table-as-item-inflexible-in-row-2.html": {
       "outcome": "refused",
@@ -4893,7 +4881,7 @@
       "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-flexbox/table-as-item-specified-width.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-flexbox/table-as-item-stretch-cross-size-2.html": {
       "outcome": "refused",
@@ -4927,8 +4915,8 @@
     },
     "wpt/css/css-flexbox/table-flex-item-min-width-001.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) tables, table cells and rows."
+      "code": "FPDF1302",
+      "message": "Automatic table columns need at least 75pt, but only 22.5pt is available."
     },
     "wpt/css/css-flexbox/table-item-flex-percentage-min-width.html": {
       "outcome": "same"
@@ -6611,8 +6599,8 @@
     },
     "wpt/css/filter-effects/backdrop-filter-backdrop-root-clip-path-2.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "code": "FPDF1201",
+      "message": "clip-path basic shapes are supported on report panels, paragraphs and headings outside lists and tables; elsewhere only none is accepted."
     },
     "wpt/css/filter-effects/backdrop-filter-backdrop-root-clip-path.html": {
       "outcome": "refused",
@@ -7020,7 +7008,7 @@
     "wpt/css/filter-effects/drop-shadow-transform-in-opacity-overlap.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute inside a translucent or transformed absolutely positioned box is not supported."
+      "message": "position:absolute inside a box with a will-change that names transform, filter, contain, position or a property like them, which makes that box its containing block is not supported."
     },
     "wpt/css/filter-effects/drop-shadow-transform.html": {
       "outcome": "refused",

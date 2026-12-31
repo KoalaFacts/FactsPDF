@@ -700,9 +700,7 @@
       "message": "display:table-cell boxes that share a row are aligned on their baselines by default, which is not supported: set vertical-align to top, middle or bottom on each."
     },
     "wpt/css/CSS2/backgrounds/background-applies-to-008.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "same"
     },
     "wpt/css/CSS2/backgrounds/background-applies-to-009.xht": {
       "outcome": "same"
@@ -885,9 +883,7 @@
       "message": "display:table-cell boxes that share a row are aligned on their baselines by default, which is not supported: set vertical-align to top, middle or bottom on each."
     },
     "wpt/css/CSS2/backgrounds/background-color-applies-to-008.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "same"
     },
     "wpt/css/CSS2/backgrounds/background-color-applies-to-009.xht": {
       "outcome": "same"
@@ -985,7 +981,7 @@
     "wpt/css/CSS2/backgrounds/background-image-applies-to-008.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "message": "url() in a background requires an explicit resource name or a data:image URL; paths and URLs are unsupported."
     },
     "wpt/css/CSS2/backgrounds/background-image-applies-to-009.xht": {
       "outcome": "refused",
@@ -1730,7 +1726,7 @@
     "wpt/css/CSS2/backgrounds/background-position-applies-to-008.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "message": "url() in a background requires an explicit resource name or a data:image URL; paths and URLs are unsupported."
     },
     "wpt/css/CSS2/backgrounds/background-position-applies-to-009.xht": {
       "outcome": "refused",
@@ -1835,7 +1831,7 @@
     "wpt/css/CSS2/backgrounds/background-repeat-applies-to-008.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "message": "url() in a background requires an explicit resource name or a data:image URL; paths and URLs are unsupported."
     },
     "wpt/css/CSS2/backgrounds/background-repeat-applies-to-009.xht": {
       "outcome": "refused",
@@ -2385,7 +2381,7 @@
     "wpt/css/CSS2/bidi-text/direction-applies-to-008.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "message": "unicode-bidi supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/CSS2/bidi-text/direction-applies-to-009.xht": {
       "outcome": "same"
@@ -2490,7 +2486,7 @@
     "wpt/css/CSS2/bidi-text/unicode-bidi-applies-to-008.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "message": "unicode-bidi supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/CSS2/bidi-text/unicode-bidi-applies-to-009.xht": {
       "outcome": "refused",
@@ -2621,9 +2617,7 @@
       "outcome": "differs"
     },
     "wpt/css/CSS2/borders/border-applies-to-008.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "same"
     },
     "wpt/css/CSS2/borders/border-applies-to-009.xht": {
       "outcome": "same"
@@ -2739,9 +2733,7 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/borders/border-bottom-applies-to-008.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "same"
     },
     "wpt/css/CSS2/borders/border-bottom-applies-to-009.xht": {
       "outcome": "same"
@@ -2812,9 +2804,7 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/borders/border-bottom-color-applies-to-008.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "same"
     },
     "wpt/css/CSS2/borders/border-bottom-color-applies-to-009.xht": {
       "outcome": "same"
@@ -2909,9 +2899,7 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/borders/border-bottom-style-applies-to-008.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "same"
     },
     "wpt/css/CSS2/borders/border-bottom-style-applies-to-009.xht": {
       "outcome": "same"
@@ -3191,9 +3179,7 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/borders/border-bottom-width-applies-to-008.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "same"
     },
     "wpt/css/CSS2/borders/border-bottom-width-applies-to-009.xht": {
       "outcome": "same"
@@ -3293,9 +3279,7 @@
       "outcome": "differs"
     },
     "wpt/css/CSS2/borders/border-color-applies-to-008.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "same"
     },
     "wpt/css/CSS2/borders/border-color-applies-to-009.xht": {
       "outcome": "same"
@@ -3456,9 +3440,7 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/borders/border-left-applies-to-008.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "same"
     },
     "wpt/css/CSS2/borders/border-left-applies-to-009.xht": {
       "outcome": "same"
@@ -3529,9 +3511,7 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/borders/border-left-color-applies-to-008.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "same"
     },
     "wpt/css/CSS2/borders/border-left-color-applies-to-009.xht": {
       "outcome": "same"
@@ -3626,9 +3606,7 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/borders/border-left-style-applies-to-008.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "same"
     },
     "wpt/css/CSS2/borders/border-left-style-applies-to-009.xht": {
       "outcome": "same"
@@ -3907,9 +3885,7 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/borders/border-left-width-applies-to-008.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "same"
     },
     "wpt/css/CSS2/borders/border-left-width-applies-to-009.xht": {
       "outcome": "same"
@@ -4025,9 +4001,7 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/borders/border-right-applies-to-008.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "same"
     },
     "wpt/css/CSS2/borders/border-right-applies-to-009.xht": {
       "outcome": "same"
@@ -4098,9 +4072,7 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/borders/border-right-color-applies-to-008.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "same"
     },
     "wpt/css/CSS2/borders/border-right-color-applies-to-009.xht": {
       "outcome": "same"
@@ -4195,9 +4167,7 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/borders/border-right-style-applies-to-008.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "same"
     },
     "wpt/css/CSS2/borders/border-right-style-applies-to-009.xht": {
       "outcome": "same"
@@ -4476,9 +4446,7 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/borders/border-right-width-applies-to-008.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "same"
     },
     "wpt/css/CSS2/borders/border-right-width-applies-to-009.xht": {
       "outcome": "same"
@@ -4577,9 +4545,7 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/borders/border-style-applies-to-008.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "same"
     },
     "wpt/css/CSS2/borders/border-style-applies-to-009.xht": {
       "outcome": "same"
@@ -4785,9 +4751,7 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/borders/border-top-applies-to-008.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "same"
     },
     "wpt/css/CSS2/borders/border-top-applies-to-009.xht": {
       "outcome": "same"
@@ -4858,9 +4822,7 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/borders/border-top-color-applies-to-008.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "same"
     },
     "wpt/css/CSS2/borders/border-top-color-applies-to-009.xht": {
       "outcome": "same"
@@ -4955,9 +4917,7 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/borders/border-top-style-applies-to-008.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "same"
     },
     "wpt/css/CSS2/borders/border-top-style-applies-to-009.xht": {
       "outcome": "same"
@@ -5237,9 +5197,7 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/borders/border-top-width-applies-to-008.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "same"
     },
     "wpt/css/CSS2/borders/border-top-width-applies-to-009.xht": {
       "outcome": "same"
@@ -5342,9 +5300,7 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/borders/border-width-applies-to-008.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "same"
     },
     "wpt/css/CSS2/borders/border-width-applies-to-009.xht": {
       "outcome": "same"
@@ -5418,35 +5374,23 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/box-display/anonymous-inline-whitespace-001.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none.",
+      "outcome": "same",
       "inert": true
     },
     "wpt/css/CSS2/box-display/block-in-inline-001.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "same"
     },
     "wpt/css/CSS2/box-display/block-in-inline-002.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "same"
     },
     "wpt/css/CSS2/box-display/block-in-inline-003.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "same"
     },
     "wpt/css/CSS2/box-display/block-in-inline-007.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "same"
     },
     "wpt/css/CSS2/box-display/block-in-inline-008.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "same"
     },
     "wpt/css/CSS2/box-display/block-in-inline-at-start-with-margin-top-collapses-with-parent.html": {
       "outcome": "same"
@@ -5514,13 +5458,13 @@
     },
     "wpt/css/CSS2/box-display/block-in-inline-relpos-001.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "code": "FPDF1201",
+      "message": "An inline element supports only a relative top length offset; bottom, horizontal or percentage offsets are not supported."
     },
     "wpt/css/CSS2/box-display/block-in-inline-relpos-002.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "code": "FPDF1201",
+      "message": "An inline element supports only a relative top length offset; bottom, horizontal or percentage offsets are not supported."
     },
     "wpt/css/CSS2/box-display/block-in-inline-self-collapsing-only-child.html": {
       "outcome": "differs"
@@ -5662,9 +5606,7 @@
       "inert": true
     },
     "wpt/css/CSS2/box-display/display-001.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "same"
     },
     "wpt/css/CSS2/box-display/display-002.xht": {
       "outcome": "same"
@@ -5741,15 +5683,11 @@
       "message": "Report display supports only block, flex, grid and none."
     },
     "wpt/css/CSS2/box-display/display-applies-to-001.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none.",
+      "outcome": "same",
       "inert": true
     },
     "wpt/css/CSS2/box-display/display-applies-to-002.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none.",
+      "outcome": "same",
       "inert": true
     },
     "wpt/css/CSS2/box-display/display-initial-001.xht": {
@@ -6338,9 +6276,7 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/colors/color-applies-to-008.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "same"
     },
     "wpt/css/CSS2/colors/color-applies-to-009.xht": {
       "outcome": "same"
@@ -6502,22 +6438,22 @@
     "wpt/css/CSS2/css1/c414-flt-fit-002.xht": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "Floats that end a box which does not contain them are not supported: clear them (a clearfix, or an empty box with clear) or let the box contain them (overflow other than visible, a float, an inline-block or a flex item)."
+      "message": "Floats that are the only content of a box with a top or bottom margin, which then collapses through the box, are not supported: clear them inside the box."
     },
     "wpt/css/CSS2/css1/c414-flt-fit-003.xht": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "Floats that end a box which does not contain them are not supported: clear them (a clearfix, or an empty box with clear) or let the box contain them (overflow other than visible, a float, an inline-block or a flex item)."
+      "message": "Floats that are the only content of a box with a top or bottom margin, which then collapses through the box, are not supported: clear them inside the box."
     },
     "wpt/css/CSS2/css1/c414-flt-fit-004.xht": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "Floats that end a box which does not contain them are not supported: clear them (a clearfix, or an empty box with clear) or let the box contain them (overflow other than visible, a float, an inline-block or a flex item)."
+      "message": "Floats that are the only content of a box with a top or bottom margin, which then collapses through the box, are not supported: clear them inside the box."
     },
     "wpt/css/CSS2/css1/c414-flt-fit-005.xht": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "Floats that end a box which does not contain them are not supported: clear them (a clearfix, or an empty box with clear) or let the box contain them (overflow other than visible, a float, an inline-block or a flex item)."
+      "message": "Floats that are the only content of a box with a top or bottom margin, which then collapses through the box, are not supported: clear them inside the box."
     },
     "wpt/css/CSS2/css1/c414-flt-fit-006.xht": {
       "outcome": "refused",
@@ -6938,9 +6874,7 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/css1/c5506-padn-t-000.xht": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'background-color' is not supported on table cell paragraphs."
+      "outcome": "same"
     },
     "wpt/css/CSS2/css1/c5507-ipadn-r-000.xht": {
       "outcome": "refused",
@@ -6987,9 +6921,7 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/css1/c5508-ipadn-b-003.xht": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'background-color' is not supported on table cell paragraphs."
+      "outcome": "same"
     },
     "wpt/css/CSS2/css1/c5509-ipadn-l-000.xht": {
       "outcome": "refused",
@@ -7756,13 +7688,13 @@
     },
     "wpt/css/CSS2/floats-clear/float-applies-to-008.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "code": "FPDF1201",
+      "message": "float is supported on report panels (div, section, ...), paragraphs and headings, not on inline elements, images, form controls, tables and their parts, lists, list items, body, html or pseudo-elements."
     },
     "wpt/css/CSS2/floats-clear/float-applies-to-008a.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "code": "FPDF1201",
+      "message": "float is supported on report panels (div, section, ...), paragraphs and headings, not on inline elements, images, form controls, tables and their parts, lists, list items, body, html or pseudo-elements."
     },
     "wpt/css/CSS2/floats-clear/float-applies-to-009.xht": {
       "outcome": "same"
@@ -8136,22 +8068,20 @@
     "wpt/css/CSS2/floats-clear/floats-118.xht": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "Floats that end a box which does not contain them are not supported: clear them (a clearfix, or an empty box with clear) or let the box contain them (overflow other than visible, a float, an inline-block or a flex item)."
+      "message": "Floats that are the only content of a box with a top or bottom margin, which then collapses through the box, are not supported: clear them inside the box."
     },
     "wpt/css/CSS2/floats-clear/floats-119.xht": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "Floats that end a box which does not contain them are not supported: clear them (a clearfix, or an empty box with clear) or let the box contain them (overflow other than visible, a float, an inline-block or a flex item)."
+      "message": "Floats that are the only content of a box with a top or bottom margin, which then collapses through the box, are not supported: clear them inside the box."
     },
     "wpt/css/CSS2/floats-clear/floats-120.xht": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "Floats that end a box which does not contain them are not supported: clear them (a clearfix, or an empty box with clear) or let the box contain them (overflow other than visible, a float, an inline-block or a flex item)."
+      "message": "Floats that are the only content of a box with a top or bottom margin, which then collapses through the box, are not supported: clear them inside the box."
     },
     "wpt/css/CSS2/floats-clear/floats-121.xht": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Floats that end a box which does not contain them are not supported: clear them (a clearfix, or an empty box with clear) or let the box contain them (overflow other than visible, a float, an inline-block or a flex item)."
+      "outcome": "same"
     },
     "wpt/css/CSS2/floats-clear/floats-122.xht": {
       "outcome": "refused",
@@ -8164,14 +8094,10 @@
       "message": "Floats that end a box which does not contain them are not supported: clear them (a clearfix, or an empty box with clear) or let the box contain them (overflow other than visible, a float, an inline-block or a flex item)."
     },
     "wpt/css/CSS2/floats-clear/floats-124.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "same"
     },
     "wpt/css/CSS2/floats-clear/floats-125.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "same"
     },
     "wpt/css/CSS2/floats-clear/floats-132.xht": {
       "outcome": "refused",
@@ -8247,8 +8173,8 @@
     },
     "wpt/css/CSS2/floats-clear/floats-149.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "code": "FPDF1201",
+      "message": "float is supported on report panels (div, section, ...), paragraphs and headings, not on inline elements, images, form controls, tables and their parts, lists, list items, body, html or pseudo-elements."
     },
     "wpt/css/CSS2/floats-clear/floats-150.xht": {
       "outcome": "refused",
@@ -8371,27 +8297,25 @@
     "wpt/css/CSS2/floats-clear/margin-collapse-121.xht": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) tables, table cells and rows."
+      "message": "Relative em/rem box lengths are unsupported on table rows/groups and cell widths."
     },
     "wpt/css/CSS2/floats-clear/margin-collapse-122.xht": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) tables, table cells and rows."
+      "message": "A box that clears floats is supported with no top margin of its own and none collapsing through its top (an empty box, or one with top padding or a top border)."
     },
     "wpt/css/CSS2/floats-clear/margin-collapse-123.xht": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) tables, table cells and rows."
+      "message": "Content beside a float is not supported: what follows a run of floats must clear them (clear, or a clearfix on their parent)."
     },
     "wpt/css/CSS2/floats-clear/margin-collapse-125.xht": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) tables, table cells and rows."
+      "message": "A box that clears floats is supported with no top margin of its own and none collapsing through its top (an empty box, or one with top padding or a top border)."
     },
     "wpt/css/CSS2/floats-clear/margin-collapse-134.xht": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) tables, table cells and rows."
+      "outcome": "same"
     },
     "wpt/css/CSS2/floats-clear/margin-collapse-135.xht": {
       "outcome": "refused",
@@ -8401,17 +8325,17 @@
     "wpt/css/CSS2/floats-clear/margin-collapse-142.xht": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) tables, table cells and rows."
+      "message": "A box that clears floats is supported with no top margin of its own and none collapsing through its top (an empty box, or one with top padding or a top border)."
     },
     "wpt/css/CSS2/floats-clear/margin-collapse-157.xht": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) tables, table cells and rows."
+      "message": "A box that clears floats is supported with no top margin of its own and none collapsing through its top (an empty box, or one with top padding or a top border)."
     },
     "wpt/css/CSS2/floats-clear/margin-collapse-158.xht": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) tables, table cells and rows."
+      "message": "Content beside a float is not supported: what follows a run of floats must clear them (clear, or a clearfix on their parent)."
     },
     "wpt/css/CSS2/floats-clear/margin-collapse-164.xht": {
       "outcome": "refused",
@@ -8421,7 +8345,7 @@
     "wpt/css/CSS2/floats-clear/margin-collapse-165.xht": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) tables, table cells and rows."
+      "message": "A box that clears floats is supported with no top margin of its own and none collapsing through its top (an empty box, or one with top padding or a top border)."
     },
     "wpt/css/CSS2/floats-clear/margin-collapse-clear-002.xht": {
       "outcome": "refused",
@@ -8515,7 +8439,7 @@
     "wpt/css/CSS2/floats-clear/second-float-inside-empty-cleared-block-after-margin.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "Floats that end a box which does not contain them are not supported: clear them (a clearfix, or an empty box with clear) or let the box contain them (overflow other than visible, a float, an inline-block or a flex item)."
+      "message": "Floats that are the only content of a box with a top or bottom margin, which then collapses through the box, are not supported: clear them inside the box."
     },
     "wpt/css/CSS2/floats-clear/second-float-inside-empty-cleared-block.html": {
       "outcome": "refused",
@@ -8525,7 +8449,7 @@
     "wpt/css/CSS2/floats-clear/table-among-floats-001.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) tables, table cells and rows."
+      "message": "A float is supported among block boxes, not as an inline-block or directly in a table cell."
     },
     "wpt/css/CSS2/floats/float-after-block-with-collapsed-margin-inside-inline.html": {
       "outcome": "refused",
@@ -9877,9 +9801,7 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/generated-content/content-175.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "differs"
     },
     "wpt/css/CSS2/generated-content/content-177.xht": {
       "outcome": "refused",
@@ -10243,19 +10165,15 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/generated-content/quotes-035.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "differs"
     },
     "wpt/css/CSS2/generated-content/quotes-035a.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "differs"
     },
     "wpt/css/CSS2/generated-content/quotes-036.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "message": "display:inline is supported on inline elements and, declared by a style rule or attribute without var(), all or cascade layers, on report panels (div, section, ...), dt and dd outside flex and grid containers."
     },
     "wpt/css/CSS2/generated-content/quotes-applies-to-001.xht": {
       "outcome": "refused",
@@ -10289,9 +10207,7 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/generated-content/quotes-applies-to-008.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "same"
     },
     "wpt/css/CSS2/generated-content/quotes-applies-to-009.xht": {
       "outcome": "same"
@@ -10570,9 +10486,7 @@
       "message": "link rel 'bookmark' is not supported; only metadata links (icon, canonical, alternate, preconnect, ...) are accepted."
     },
     "wpt/css/CSS2/linebox/empty-inline-001.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none.",
+      "outcome": "same",
       "inert": true
     },
     "wpt/css/CSS2/linebox/empty-inline-002.xht": {
@@ -10590,49 +10504,33 @@
       "inert": true
     },
     "wpt/css/CSS2/linebox/inline-box-001.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "same"
     },
     "wpt/css/CSS2/linebox/inline-box-002.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "code": "FPDF1201",
+      "message": "position:relative on an inline element that contains a block is not supported: the offset would move the block too."
     },
     "wpt/css/CSS2/linebox/inline-formatting-context-001.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "same"
     },
     "wpt/css/CSS2/linebox/inline-formatting-context-002.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "same"
     },
     "wpt/css/CSS2/linebox/inline-formatting-context-003.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "same"
     },
     "wpt/css/CSS2/linebox/inline-formatting-context-004.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "same"
     },
     "wpt/css/CSS2/linebox/inline-formatting-context-005.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "same"
     },
     "wpt/css/CSS2/linebox/inline-formatting-context-006.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "same"
     },
     "wpt/css/CSS2/linebox/inline-formatting-context-007.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "same"
     },
     "wpt/css/CSS2/linebox/inline-formatting-context-008.xht": {
       "outcome": "same"
@@ -11026,9 +10924,7 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/linebox/line-height-applies-to-008.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "same"
     },
     "wpt/css/CSS2/linebox/line-height-applies-to-009.xht": {
       "outcome": "same"
@@ -11300,9 +11196,7 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/linebox/vertical-align-applies-to-008.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "same"
     },
     "wpt/css/CSS2/linebox/vertical-align-applies-to-009.xht": {
       "outcome": "same"
@@ -11595,9 +11489,7 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/lists/counter-increment-applies-to-008.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "same"
     },
     "wpt/css/CSS2/lists/counter-increment-applies-to-009.xht": {
       "outcome": "same"
@@ -11850,9 +11742,7 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/lists/counter-reset-applies-to-008.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "same"
     },
     "wpt/css/CSS2/lists/counter-reset-applies-to-009.xht": {
       "outcome": "same"
@@ -12171,8 +12061,8 @@
     },
     "wpt/css/CSS2/lists/list-style-image-applies-to-008.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "code": "FPDF1201",
+      "message": "CSS property 'list-style-image' is not supported."
     },
     "wpt/css/CSS2/lists/list-style-image-applies-to-009.xht": {
       "outcome": "refused",
@@ -12628,9 +12518,7 @@
       "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
     },
     "wpt/css/CSS2/margin-padding-clear/margin-applies-to-008.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/margin-applies-to-009.xht": {
       "outcome": "refused",
@@ -12868,9 +12756,7 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/margin-bottom-applies-to-008.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/margin-bottom-applies-to-009.xht": {
       "outcome": "same"
@@ -13071,9 +12957,7 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/margin-collapse-107.xht": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) tables, table cells and rows."
+      "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/margin-collapse-108.xht": {
       "outcome": "same"
@@ -13083,18 +12967,16 @@
     },
     "wpt/css/CSS2/margin-padding-clear/margin-collapse-110.xht": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) tables, table cells and rows."
+      "code": "FPDF1202",
+      "message": "Box length is outside the bounded nonnegative range."
     },
     "wpt/css/CSS2/margin-padding-clear/margin-collapse-111.xht": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) tables, table cells and rows."
+      "code": "FPDF1202",
+      "message": "Box length is outside the bounded nonnegative range."
     },
     "wpt/css/CSS2/margin-padding-clear/margin-collapse-112.xht": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) tables, table cells and rows."
+      "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/margin-collapse-113.xht": {
       "outcome": "refused",
@@ -13113,8 +12995,8 @@
     },
     "wpt/css/CSS2/margin-padding-clear/margin-collapse-116.xht": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) tables, table cells and rows."
+      "code": "FPDF1202",
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported on this box."
     },
     "wpt/css/CSS2/margin-padding-clear/margin-collapse-117.xht": {
       "outcome": "refused",
@@ -13165,12 +13047,12 @@
     "wpt/css/CSS2/margin-padding-clear/margin-collapse-132.xht": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) tables, table cells and rows."
+      "message": "Content beside a float is not supported: what follows a run of floats must clear them (clear, or a clearfix on their parent)."
     },
     "wpt/css/CSS2/margin-padding-clear/margin-collapse-133.xht": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) tables, table cells and rows."
+      "message": "Content beside a float is not supported: what follows a run of floats must clear them (clear, or a clearfix on their parent)."
     },
     "wpt/css/CSS2/margin-padding-clear/margin-collapse-137.xht": {
       "outcome": "refused",
@@ -13191,12 +13073,12 @@
     "wpt/css/CSS2/margin-padding-clear/margin-collapse-141.xht": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) tables, table cells and rows."
+      "message": "Content beside a float is not supported: what follows a run of floats must clear them (clear, or a clearfix on their parent)."
     },
     "wpt/css/CSS2/margin-padding-clear/margin-collapse-143.xht": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "Floats that end a box which does not contain them are not supported: clear them (a clearfix, or an empty box with clear) or let the box contain them (overflow other than visible, a float, an inline-block or a flex item)."
+      "message": "Floats that are the only content of a box with a top or bottom margin, which then collapses through the box, are not supported: clear them inside the box."
     },
     "wpt/css/CSS2/margin-padding-clear/margin-collapse-145.xht": {
       "outcome": "refused",
@@ -13288,7 +13170,7 @@
     "wpt/css/CSS2/margin-padding-clear/margin-collapse-min-height-001.xht": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "Floats that end a box which does not contain them are not supported: clear them (a clearfix, or an empty box with clear) or let the box contain them (overflow other than visible, a float, an inline-block or a flex item)."
+      "message": "Floats that are the only content of a box with a top or bottom margin, which then collapses through the box, are not supported: clear them inside the box."
     },
     "wpt/css/CSS2/margin-padding-clear/margin-collapse-min-height-002.xht": {
       "outcome": "same"
@@ -13493,9 +13375,7 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/margin-left-applies-to-008.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/margin-left-applies-to-009.xht": {
       "outcome": "same"
@@ -13750,9 +13630,7 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/margin-right-applies-to-008.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/margin-right-applies-to-009.xht": {
       "outcome": "same"
@@ -14020,9 +13898,7 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/margin-top-applies-to-008.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/margin-top-applies-to-009.xht": {
       "outcome": "same"
@@ -14115,9 +13991,7 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/padding-applies-to-008.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/padding-applies-to-009.xht": {
       "outcome": "same"
@@ -14144,14 +14018,10 @@
       "message": "Report display supports only block, flex, grid and none."
     },
     "wpt/css/CSS2/margin-padding-clear/padding-applies-to-016.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/padding-applies-to-017.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/padding-background-001.xht": {
       "outcome": "same"
@@ -14441,9 +14311,7 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/padding-bottom-applies-to-008.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/padding-bottom-applies-to-009.xht": {
       "outcome": "same"
@@ -14704,9 +14572,7 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/padding-left-applies-to-008.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/padding-left-applies-to-009.xht": {
       "outcome": "same"
@@ -14970,9 +14836,7 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/padding-right-applies-to-008.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/padding-right-applies-to-009.xht": {
       "outcome": "same"
@@ -15307,9 +15171,7 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/padding-top-applies-to-008.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/padding-top-applies-to-009.xht": {
       "outcome": "same"
@@ -15374,13 +15236,13 @@
     },
     "wpt/css/CSS2/normal-flow/block-formatting-contexts-008.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "code": "FPDF1201",
+      "message": "float is supported on report panels (div, section, ...), paragraphs and headings, not on inline elements, images, form controls, tables and their parts, lists, list items, body, html or pseudo-elements."
     },
     "wpt/css/CSS2/normal-flow/block-formatting-contexts-009.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "code": "FPDF1101",
+      "message": "Unclosed element 'span'."
     },
     "wpt/css/CSS2/normal-flow/block-formatting-contexts-010.xht": {
       "outcome": "same"
@@ -15506,9 +15368,7 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/normal-flow/block-non-replaced-height-005.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "same"
     },
     "wpt/css/CSS2/normal-flow/block-non-replaced-height-007.xht": {
       "outcome": "same"
@@ -15517,9 +15377,7 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/normal-flow/block-non-replaced-height-011.xht": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Floats that end a box which does not contain them are not supported: clear them (a clearfix, or an empty box with clear) or let the box contain them (overflow other than visible, a float, an inline-block or a flex item).",
+      "outcome": "same",
       "inert": true
     },
     "wpt/css/CSS2/normal-flow/block-non-replaced-height-013.xht": {
@@ -15624,14 +15482,10 @@
       "message": "display:block is supported only on paragraphs, headings, pre, report panels and rules."
     },
     "wpt/css/CSS2/normal-flow/blocks-018.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "same"
     },
     "wpt/css/CSS2/normal-flow/blocks-019.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "same"
     },
     "wpt/css/CSS2/normal-flow/blocks-020.xht": {
       "outcome": "same"
@@ -15957,9 +15811,7 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/normal-flow/height-applies-to-008.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none.",
+      "outcome": "same",
       "inert": true
     },
     "wpt/css/CSS2/normal-flow/height-applies-to-009.xht": {
@@ -15974,7 +15826,7 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/normal-flow/height-applies-to-013.xht": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/CSS2/normal-flow/height-applies-to-014.xht": {
       "outcome": "refused",
@@ -16399,9 +16251,7 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/normal-flow/inlines-020.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "same"
     },
     "wpt/css/CSS2/normal-flow/intrinsic-size-with-negative-margins.html": {
       "outcome": "refused",
@@ -16716,9 +16566,7 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/normal-flow/max-height-applies-to-008.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "same"
     },
     "wpt/css/CSS2/normal-flow/max-height-applies-to-009.xht": {
       "outcome": "same"
@@ -17068,9 +16916,7 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/normal-flow/max-width-applies-to-008.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "same"
     },
     "wpt/css/CSS2/normal-flow/max-width-applies-to-009.xht": {
       "outcome": "same"
@@ -17403,9 +17249,7 @@
       "inert": true
     },
     "wpt/css/CSS2/normal-flow/min-height-applies-to-008.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "same"
     },
     "wpt/css/CSS2/normal-flow/min-height-applies-to-009.xht": {
       "outcome": "same"
@@ -17724,9 +17568,7 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/normal-flow/min-width-applies-to-008.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "same"
     },
     "wpt/css/CSS2/normal-flow/min-width-applies-to-009.xht": {
       "outcome": "same"
@@ -18079,9 +17921,7 @@
       "message": "display:table-cell boxes that share a row are aligned on their baselines by default, which is not supported: set vertical-align to top, middle or bottom on each."
     },
     "wpt/css/CSS2/normal-flow/width-applies-to-008.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none.",
+      "outcome": "same",
       "inert": true
     },
     "wpt/css/CSS2/normal-flow/width-applies-to-009.xht": {
@@ -18474,8 +18314,8 @@
     },
     "wpt/css/CSS2/pagination/inline-page-break-inside-avoid-1-print.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "code": "FPDF1201",
+      "message": "break-inside is supported on panels, paragraphs, headings, lists, list items, tables and table rows (tr, thead), not on this element."
     },
     "wpt/css/CSS2/pagination/orphans-001.xht": {
       "outcome": "refused",
@@ -18557,8 +18397,8 @@
     },
     "wpt/css/CSS2/pagination/page-break-before-002.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none.",
+      "code": "FPDF1201",
+      "message": "CSS property 'break-before' is only supported on paragraphs/headings or scoped report panels.",
       "inert": true
     },
     "wpt/css/CSS2/pagination/page-break-before-003.xht": {
@@ -19379,7 +19219,7 @@
     "wpt/css/CSS2/positioning/abspos-007.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "message": "position:absolute inside an inline element is not supported."
     },
     "wpt/css/CSS2/positioning/abspos-008.xht": {
       "outcome": "refused",
@@ -19393,8 +19233,8 @@
     },
     "wpt/css/CSS2/positioning/abspos-010.xht": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) tables, table cells and rows."
+      "code": "FPDF1202",
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
     },
     "wpt/css/CSS2/positioning/abspos-011.xht": {
       "outcome": "refused",
@@ -19812,8 +19652,8 @@
     },
     "wpt/css/CSS2/positioning/bottom-applies-to-008.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "code": "FPDF1101",
+      "message": "Unclosed element 'span'."
     },
     "wpt/css/CSS2/positioning/bottom-applies-to-009.xht": {
       "outcome": "same"
@@ -20078,8 +19918,8 @@
     },
     "wpt/css/CSS2/positioning/left-applies-to-008.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "code": "FPDF1101",
+      "message": "Unclosed element 'span'."
     },
     "wpt/css/CSS2/positioning/left-applies-to-009.xht": {
       "outcome": "refused",
@@ -20226,8 +20066,8 @@
     },
     "wpt/css/CSS2/positioning/position-applies-to-008.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "code": "FPDF1101",
+      "message": "Unclosed element 'span'."
     },
     "wpt/css/CSS2/positioning/position-applies-to-009.xht": {
       "outcome": "same"
@@ -20724,8 +20564,8 @@
     },
     "wpt/css/CSS2/positioning/right-applies-to-008.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "code": "FPDF1101",
+      "message": "Unclosed element 'span'."
     },
     "wpt/css/CSS2/positioning/right-applies-to-009.xht": {
       "outcome": "refused",
@@ -21009,8 +20849,8 @@
     },
     "wpt/css/CSS2/positioning/top-applies-to-008.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "code": "FPDF1101",
+      "message": "Unclosed element 'span'."
     },
     "wpt/css/CSS2/positioning/top-applies-to-009.xht": {
       "outcome": "same"
@@ -23077,9 +22917,7 @@
       "outcome": "differs"
     },
     "wpt/css/CSS2/selectors/first-line-selector-006.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "same"
     },
     "wpt/css/CSS2/selectors/first-line-selector-007.xht": {
       "outcome": "differs"
@@ -24017,14 +23855,10 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/tables/border-collapse-006.html": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) tables, table cells and rows."
+      "outcome": "same"
     },
     "wpt/css/CSS2/tables/border-collapse-applies-to-001.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "same"
     },
     "wpt/css/CSS2/tables/border-collapse-applies-to-002.xht": {
       "outcome": "same"
@@ -25905,9 +25739,7 @@
       "message": "Box length is outside the bounded nonnegative range."
     },
     "wpt/css/CSS2/tables/border-spacing-applies-to-001.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "same"
     },
     "wpt/css/CSS2/tables/border-spacing-applies-to-002.xht": {
       "outcome": "same"
@@ -26031,9 +25863,7 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/tables/caption-side-applies-to-001.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "same"
     },
     "wpt/css/CSS2/tables/caption-side-applies-to-002.xht": {
       "outcome": "same"
@@ -26044,9 +25874,7 @@
       "message": "Report display supports only block, flex, grid and none."
     },
     "wpt/css/CSS2/tables/caption-side-applies-to-005.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "same"
     },
     "wpt/css/CSS2/tables/caption-side-applies-to-006.xht": {
       "outcome": "refused",
@@ -26189,7 +26017,7 @@
       "message": "table requires an optional caption, an optional colgroup, then thead, tbody and tfoot row groups holding at least one row."
     },
     "wpt/css/CSS2/tables/collapsing-table-borders-001.xht": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/CSS2/tables/collapsing-table-borders-002.xht": {
       "outcome": "same"
@@ -26380,9 +26208,7 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/tables/empty-cells-applies-to-001.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "same"
     },
     "wpt/css/CSS2/tables/empty-cells-applies-to-002.xht": {
       "outcome": "refused",
@@ -26953,7 +26779,9 @@
       "message": "position:absolute with a negative z-index, which paints below the page's content is not supported."
     },
     "wpt/css/CSS2/tables/row-visibility-001.xht": {
-      "outcome": "differs"
+      "outcome": "refused",
+      "code": "FPDF1201",
+      "message": "visibility is not supported on display:table-row and display:table-cell boxes; hide the whole table or its content instead."
     },
     "wpt/css/CSS2/tables/row-visibility-002.xht": {
       "outcome": "refused",
@@ -27112,7 +26940,7 @@
       "message": "Horizontal margins on an inline-table are not supported."
     },
     "wpt/css/CSS2/tables/table-anonymous-objects-000.xht": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/CSS2/tables/table-anonymous-objects-017.xht": {
       "outcome": "refused",
@@ -28404,9 +28232,7 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/text/letter-spacing-applies-to-001.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "same"
     },
     "wpt/css/CSS2/text/letter-spacing-applies-to-002.xht": {
       "outcome": "same"
@@ -28485,9 +28311,7 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/text/text-align-applies-to-001.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "same"
     },
     "wpt/css/CSS2/text/text-align-applies-to-002.xht": {
       "outcome": "same"
@@ -28752,9 +28576,7 @@
       "inert": true
     },
     "wpt/css/CSS2/text/text-decoration-applies-to-001.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "same"
     },
     "wpt/css/CSS2/text/text-decoration-applies-to-002.xht": {
       "outcome": "same"
@@ -29139,8 +28961,8 @@
     },
     "wpt/css/CSS2/text/text-indent-applies-to-001.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "code": "FPDF1201",
+      "message": "CSS property 'text-indent' is only supported on paragraphs/headings or scoped report panels."
     },
     "wpt/css/CSS2/text/text-indent-applies-to-002.xht": {
       "outcome": "same"
@@ -29276,9 +29098,7 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/text/text-transform-applies-to-001.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "same"
     },
     "wpt/css/CSS2/text/text-transform-applies-to-002.xht": {
       "outcome": "same"
@@ -29388,9 +29208,7 @@
       "message": "position:absolute with a negative z-index, which paints below the page's content is not supported."
     },
     "wpt/css/CSS2/text/white-space-applies-to-001.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "same"
     },
     "wpt/css/CSS2/text/white-space-applies-to-002.xht": {
       "outcome": "same"
@@ -29506,44 +29324,28 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/text/white-space-normal-001.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "same"
     },
     "wpt/css/CSS2/text/white-space-normal-002.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "same"
     },
     "wpt/css/CSS2/text/white-space-normal-003.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "differs"
     },
     "wpt/css/CSS2/text/white-space-normal-004.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "differs"
     },
     "wpt/css/CSS2/text/white-space-normal-005.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "same"
     },
     "wpt/css/CSS2/text/white-space-normal-006.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "same"
     },
     "wpt/css/CSS2/text/white-space-normal-007.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "same"
     },
     "wpt/css/CSS2/text/white-space-normal-008.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "same"
     },
     "wpt/css/CSS2/text/white-space-normal-009.xht": {
       "outcome": "same"
@@ -29552,14 +29354,10 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/text/white-space-nowrap-005.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "same"
     },
     "wpt/css/CSS2/text/white-space-nowrap-006.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "same"
     },
     "wpt/css/CSS2/text/white-space-nowrap-attribute-001.xht": {
       "outcome": "refused",
@@ -29576,14 +29374,10 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/text/white-space-pre-005.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "same"
     },
     "wpt/css/CSS2/text/white-space-pre-006.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "same"
     },
     "wpt/css/CSS2/text/white-space-pre-007.xht": {
       "outcome": "same"
@@ -29915,9 +29709,7 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/text/word-spacing-applies-to-001.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "same"
     },
     "wpt/css/CSS2/text/word-spacing-applies-to-002.xht": {
       "outcome": "same"
@@ -30078,7 +29870,9 @@
       "message": "Report display supports only block, flex, grid and none."
     },
     "wpt/css/CSS2/ui/outline-applies-to-004.xht": {
-      "outcome": "differs"
+      "outcome": "refused",
+      "code": "FPDF1201",
+      "message": "An outline is not supported on a table row."
     },
     "wpt/css/CSS2/ui/outline-applies-to-005.xht": {
       "outcome": "refused",
@@ -30097,8 +29891,8 @@
     },
     "wpt/css/CSS2/ui/outline-applies-to-008.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "code": "FPDF1201",
+      "message": "An outline is not supported on a block with display:inline."
     },
     "wpt/css/CSS2/ui/outline-applies-to-009.xht": {
       "outcome": "same"
@@ -30166,7 +29960,9 @@
       "message": "Report display supports only block, flex, grid and none."
     },
     "wpt/css/CSS2/ui/outline-color-applies-to-004.xht": {
-      "outcome": "differs"
+      "outcome": "refused",
+      "code": "FPDF1201",
+      "message": "An outline is not supported on a table row."
     },
     "wpt/css/CSS2/ui/outline-color-applies-to-005.xht": {
       "outcome": "refused",
@@ -30185,8 +29981,8 @@
     },
     "wpt/css/CSS2/ui/outline-color-applies-to-008.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "code": "FPDF1201",
+      "message": "An outline is not supported on a block with display:inline."
     },
     "wpt/css/CSS2/ui/outline-color-applies-to-009.xht": {
       "outcome": "same"
@@ -30289,7 +30085,9 @@
       "message": "Report display supports only block, flex, grid and none."
     },
     "wpt/css/CSS2/ui/outline-style-applies-to-004.xht": {
-      "outcome": "differs"
+      "outcome": "refused",
+      "code": "FPDF1201",
+      "message": "An outline is not supported on a table row."
     },
     "wpt/css/CSS2/ui/outline-style-applies-to-005.xht": {
       "outcome": "refused",
@@ -30308,8 +30106,8 @@
     },
     "wpt/css/CSS2/ui/outline-style-applies-to-008.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "code": "FPDF1201",
+      "message": "An outline is not supported on a block with display:inline."
     },
     "wpt/css/CSS2/ui/outline-style-applies-to-009.xht": {
       "outcome": "same"
@@ -30615,7 +30413,9 @@
       "message": "Report display supports only block, flex, grid and none."
     },
     "wpt/css/CSS2/ui/outline-width-applies-to-004.xht": {
-      "outcome": "differs"
+      "outcome": "refused",
+      "code": "FPDF1201",
+      "message": "An outline is not supported on a table row."
     },
     "wpt/css/CSS2/ui/outline-width-applies-to-005.xht": {
       "outcome": "refused",
@@ -30634,8 +30434,8 @@
     },
     "wpt/css/CSS2/ui/outline-width-applies-to-008.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "code": "FPDF1201",
+      "message": "An outline is not supported on a block with display:inline."
     },
     "wpt/css/CSS2/ui/outline-width-applies-to-009.xht": {
       "outcome": "same"
@@ -30703,9 +30503,7 @@
       "message": "A display:table-cell box supports a width, min-width, max-width, a height, padding, borders, a background and vertical-align; not a float, offsets, overflow, columns or a percentage height."
     },
     "wpt/css/CSS2/ui/overflow-applies-to-008.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "same"
     },
     "wpt/css/CSS2/ui/overflow-applies-to-009.xht": {
       "outcome": "same"
@@ -30816,9 +30614,7 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/values/units-001.xht": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) tables, table cells and rows."
+      "outcome": "same"
     },
     "wpt/css/CSS2/values/units-002.xht": {
       "outcome": "refused",
@@ -31391,8 +31187,8 @@
     },
     "wpt/css/CSS2/visufx/overflow-applies-to-001.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "code": "FPDF1103",
+      "message": "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported."
     },
     "wpt/css/CSS2/visufx/overflow-propagation-001a.html": {
       "outcome": "refused",
@@ -31435,7 +31231,9 @@
       "message": "Report display supports only block, flex, grid and none."
     },
     "wpt/css/CSS2/visufx/visibility-applies-to-004.xht": {
-      "outcome": "differs"
+      "outcome": "refused",
+      "code": "FPDF1201",
+      "message": "visibility is not supported on display:table-row and display:table-cell boxes; hide the whole table or its content instead."
     },
     "wpt/css/CSS2/visufx/visibility-applies-to-005.xht": {
       "outcome": "refused",
@@ -31448,12 +31246,12 @@
       "message": "Report display supports only block, flex, grid and none."
     },
     "wpt/css/CSS2/visufx/visibility-applies-to-007.xht": {
-      "outcome": "differs"
+      "outcome": "refused",
+      "code": "FPDF1201",
+      "message": "visibility is not supported on display:table-row and display:table-cell boxes; hide the whole table or its content instead."
     },
     "wpt/css/CSS2/visufx/visibility-applies-to-008.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "same"
     },
     "wpt/css/CSS2/visufx/visibility-applies-to-009.xht": {
       "outcome": "same"
@@ -31660,9 +31458,7 @@
       "message": "url() in a background requires an explicit resource name or a data:image URL; paths and URLs are unsupported."
     },
     "wpt/css/CSS2/visuren/inline-formatting-context-001.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "same"
     },
     "wpt/css/CSS2/visuren/left-offset-position-fixed-001.xht": {
       "outcome": "refused",
@@ -31722,12 +31518,12 @@
     "wpt/css/CSS2/zindex/stack-floats-003.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "message": "Box length is outside the bounded nonnegative range."
     },
     "wpt/css/CSS2/zindex/stack-floats-004.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "message": "Box length is outside the bounded nonnegative range."
     },
     "wpt/css/CSS2/zindex/z-index-001.xht": {
       "outcome": "refused",
@@ -31904,8 +31700,8 @@
     },
     "wpt/css/CSS2/zindex/z-index-applies-to-008.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "code": "FPDF1201",
+      "message": "An inline element supports only a relative top length offset; bottom, horizontal or percentage offsets are not supported."
     },
     "wpt/css/CSS2/zindex/z-index-applies-to-009.xht": {
       "outcome": "refused",

@@ -253,8 +253,8 @@
     },
     "wpt/css/css-align/abspos/align-items-static-position-002.tentative.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "code": "FPDF1201",
+      "message": "CSS box property 'align-items' is only supported on block elements."
     },
     "wpt/css/css-align/abspos/align-items-static-position.html": {
       "outcome": "refused",
@@ -279,7 +279,7 @@
     "wpt/css/css-align/abspos/align-self-static-position-003.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "message": "position:absolute whose containing block is an inline element, or is or lies in an inline-block or columns is not supported."
     },
     "wpt/css/css-align/abspos/align-self-static-position-004.html": {
       "outcome": "refused",
@@ -299,7 +299,7 @@
     "wpt/css/css-align/abspos/align-self-static-position-007.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "message": "position:absolute whose containing block is an inline element, or is or lies in an inline-block or columns is not supported."
     },
     "wpt/css/css-align/abspos/align-self-static-position-008.html": {
       "outcome": "refused",
@@ -1597,9 +1597,7 @@
       "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
     },
     "wpt/css/css-backgrounds/background-color-applied-to-rounded-inline-element.htm": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "same"
     },
     "wpt/css/css-backgrounds/background-color-body-propagation-001.html": {
       "outcome": "same"
@@ -4179,9 +4177,7 @@
       "outcome": "differs"
     },
     "wpt/css/css-borders/border-radius-applies-to-001.htm": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "same"
     },
     "wpt/css/css-borders/border-radius-applies-to-002.htm": {
       "outcome": "same"
@@ -4281,8 +4277,8 @@
     },
     "wpt/css/css-borders/border-radius-different-width-001.htm": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) tables, table cells and rows."
+      "code": "FPDF1302",
+      "message": "Automatic table columns need at least 519pt, but only 505.28pt is available."
     },
     "wpt/css/css-borders/border-radius-greater-than-width.html": {
       "outcome": "same"
@@ -4303,8 +4299,8 @@
     },
     "wpt/css/css-borders/border-radius-shorthand-001.htm": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) tables, table cells and rows."
+      "code": "FPDF1202",
+      "message": "Box length is outside the bounded nonnegative range."
     },
     "wpt/css/css-borders/border-radius-shorthand-002.html": {
       "outcome": "differs"
@@ -4326,13 +4322,13 @@
     },
     "wpt/css/css-borders/border-radius-sum-of-radii-001.htm": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) tables, table cells and rows."
+      "code": "FPDF1202",
+      "message": "Box length is outside the bounded nonnegative range."
     },
     "wpt/css/css-borders/border-radius-sum-of-radii-002.htm": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) tables, table cells and rows."
+      "code": "FPDF1202",
+      "message": "Box length is outside the bounded nonnegative range."
     },
     "wpt/css/css-borders/border-radius-with-three-values-001.htm": {
       "outcome": "refused",
@@ -4664,14 +4660,12 @@
       "message": "Box length is outside the bounded nonnegative range."
     },
     "wpt/css/css-borders/border-top-left-radius-values-003.htm": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) tables, table cells and rows."
+      "outcome": "same"
     },
     "wpt/css/css-borders/border-top-left-radius-values-004.htm": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) tables, table cells and rows."
+      "code": "FPDF1202",
+      "message": "Box length is outside the bounded nonnegative range."
     },
     "wpt/css/css-borders/border-top-right-radius-001.xht": {
       "outcome": "refused",
@@ -4716,8 +4710,8 @@
     },
     "wpt/css/css-borders/border-top-right-radius-values-004.htm": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) tables, table cells and rows."
+      "code": "FPDF1202",
+      "message": "Box length is outside the bounded nonnegative range."
     },
     "wpt/css/css-borders/border-top-width-medium.html": {
       "outcome": "refused",
@@ -5464,9 +5458,7 @@
       "message": "Column break, avoid-column and break-inside:avoid-page values inside a multi-column container are not supported."
     },
     "wpt/css/css-break/block-in-inline-015-print.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "same"
     },
     "wpt/css/css-break/block-max-height-001.html": {
       "outcome": "refused",
@@ -5895,8 +5887,8 @@
     },
     "wpt/css/css-break/break-nested-float-in-table-001-print.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) tables, table cells and rows."
+      "code": "FPDF1302",
+      "message": "Empty report box and its outside spacing cannot fit on a page."
     },
     "wpt/css/css-break/class-c-breakpoint-after-float-000.html": {
       "outcome": "refused",
@@ -9092,7 +9084,7 @@
     "wpt/css/css-break/margin-at-break-005.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "Floats that end a box which does not contain them are not supported: clear them (a clearfix, or an empty box with clear) or let the box contain them (overflow other than visible, a float, an inline-block or a flex item)."
+      "message": "Floats that are the only content of a box with a top or bottom margin, which then collapses through the box, are not supported: clear them inside the box."
     },
     "wpt/css/css-break/monolithic-content-with-forced-break-001.html": {
       "outcome": "refused",
@@ -9694,7 +9686,7 @@
     "wpt/css/css-break/out-of-flow-in-multicolumn-111.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute whose containing block is an inline element, or is or lies in an inline-block or columns is not supported."
+      "message": "position:absolute inside a box with a will-change that names transform, filter, contain, position or a property like them, which makes that box its containing block is not supported."
     },
     "wpt/css/css-break/out-of-flow-in-multicolumn-112.html": {
       "outcome": "refused",
@@ -10383,7 +10375,9 @@
       "message": "Multi-column content that overflows the container's height or max-height into extra columns is not supported."
     },
     "wpt/css/css-break/table/specified-block-size-002.html": {
-      "outcome": "differs"
+      "outcome": "refused",
+      "code": "FPDF1201",
+      "message": "Multi-column content that overflows the container's height or max-height into extra columns is not supported."
     },
     "wpt/css/css-break/table/specified-block-size-003.html": {
       "outcome": "refused",
@@ -10449,7 +10443,9 @@
       "outcome": "same"
     },
     "wpt/css/css-break/table/table-border-007.html": {
-      "outcome": "differs"
+      "outcome": "refused",
+      "code": "FPDF1201",
+      "message": "Multi-column content that overflows the container's height or max-height into extra columns is not supported."
     },
     "wpt/css/css-break/table/table-border-008.html": {
       "outcome": "refused",
@@ -10457,10 +10453,10 @@
       "message": "Report display supports only block, flex, grid and none."
     },
     "wpt/css/css-break/table/table-caption-and-cells-fixed-width.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-break/table/table-caption-and-cells.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-break/table/table-caption-with-block.html": {
       "outcome": "refused",
@@ -10490,17 +10486,17 @@
     "wpt/css/css-break/table/table-cell-expansion-003.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) tables, table cells and rows."
+      "message": "break-inside is not supported inside table cells."
     },
     "wpt/css/css-break/table/table-cell-expansion-004.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) tables, table cells and rows."
+      "message": "break-inside is not supported inside table cells."
     },
     "wpt/css/css-break/table/table-cell-expansion-005.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) tables, table cells and rows."
+      "message": "break-inside is not supported inside table cells."
     },
     "wpt/css/css-break/table/table-cell-expansion-006.html": {
       "outcome": "refused",
@@ -10510,22 +10506,22 @@
     "wpt/css/css-break/table/table-cell-expansion-007.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) tables, table cells and rows."
+      "message": "break-inside is not supported inside table cells."
     },
     "wpt/css/css-break/table/table-cell-expansion-008.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) tables, table cells and rows."
+      "message": "CSS property 'break-before' is only supported on paragraphs/headings or scoped report panels."
     },
     "wpt/css/css-break/table/table-cell-expansion-009.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) tables, table cells and rows."
+      "message": "break-inside is not supported inside table cells."
     },
     "wpt/css/css-break/table/table-cell-expansion-010.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) tables, table cells and rows."
+      "message": "CSS property 'break-before' is only supported on paragraphs/headings or scoped report panels."
     },
     "wpt/css/css-break/table/table-col-paint-htb-ltr.html": {
       "outcome": "refused",
@@ -10564,13 +10560,13 @@
     },
     "wpt/css/css-break/table/table-fragmentation-001a-print.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) tables, table cells and rows."
+      "code": "FPDF1302",
+      "message": "A table row whose cell holds block content (a list, panel, heading, rule or nested table) and must split across pages is not supported; only rows that fit a page move to the next page whole."
     },
     "wpt/css/css-break/table/table-fragmentation-001b-print.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) tables, table cells and rows."
+      "code": "FPDF1302",
+      "message": "A table row whose cell holds block content (a list, panel, heading, rule or nested table) and must split across pages is not supported; only rows that fit a page move to the next page whole."
     },
     "wpt/css/css-break/table/table-fragmentation-001c-print.html": {
       "outcome": "refused",
@@ -10584,13 +10580,13 @@
     },
     "wpt/css/css-break/table/table-fragmentation-002a-print.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) tables, table cells and rows."
+      "code": "FPDF1302",
+      "message": "A table row whose cell holds block content (a list, panel, heading, rule or nested table) and must split across pages is not supported; only rows that fit a page move to the next page whole."
     },
     "wpt/css/css-break/table/table-fragmentation-002b-print.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) tables, table cells and rows."
+      "code": "FPDF1302",
+      "message": "A table row whose cell holds block content (a list, panel, heading, rule or nested table) and must split across pages is not supported; only rows that fit a page move to the next page whole."
     },
     "wpt/css/css-break/table/table-fragmentation-002c-print.html": {
       "outcome": "refused",
@@ -10604,13 +10600,13 @@
     },
     "wpt/css/css-break/table/table-fragmentation-003a-print.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) tables, table cells and rows."
+      "code": "FPDF1302",
+      "message": "A table row whose cell holds block content (a list, panel, heading, rule or nested table) and must split across pages is not supported; only rows that fit a page move to the next page whole."
     },
     "wpt/css/css-break/table/table-fragmentation-003b-print.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) tables, table cells and rows."
+      "code": "FPDF1302",
+      "message": "A table row whose cell holds block content (a list, panel, heading, rule or nested table) and must split across pages is not supported; only rows that fit a page move to the next page whole."
     },
     "wpt/css/css-break/table/table-fragmentation-003c-print.html": {
       "outcome": "refused",
@@ -10638,9 +10634,7 @@
       "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-break/table/table-row-break-inside-avoid-later-forced-break-print.html": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) tables, table cells and rows."
+      "outcome": "same"
     },
     "wpt/css/css-break/table/table-row-group-break-inside-avoid-forced-break-moved-by-rowspan-print.html": {
       "outcome": "refused",
@@ -11082,7 +11076,7 @@
     "wpt/css/css-cascade/revert-layer-006.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "message": "display:inline is supported on inline elements and, declared by a style rule or attribute without var(), all or cascade layers, on report panels (div, section, ...), dt and dd outside flex and grid containers."
     },
     "wpt/css/css-cascade/revert-layer-007.html": {
       "outcome": "same"
@@ -11099,7 +11093,7 @@
     "wpt/css/css-cascade/revert-val-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "message": "display:inline is supported on inline elements and, declared by a style rule or attribute without var(), all or cascade layers, on report panels (div, section, ...), dt and dd outside flex and grid containers."
     },
     "wpt/css/css-cascade/revert-val-002.html": {
       "outcome": "same"
@@ -11227,7 +11221,7 @@
     "wpt/css/css-color/clip-opacity-out-of-flow.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute inside a translucent box that is not its containing block is not supported."
+      "message": "position:absolute inside a box with a will-change that names transform, filter, contain, position or a property like them, which makes that box its containing block is not supported."
     },
     "wpt/css/css-color/color-001.html": {
       "outcome": "same"
@@ -12025,8 +12019,8 @@
     },
     "wpt/css/css-color/t32-opacity-zorder-c.xht": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) tables, table cells and rows."
+      "code": "FPDF1202",
+      "message": "Box length is outside the bounded nonnegative range."
     },
     "wpt/css/css-color/t41-html4-keywords-a.xht": {
       "outcome": "same"
@@ -13184,7 +13178,7 @@
     "wpt/css/css-contain/contain-layout-018.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "message": "contain supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-contain/contain-layout-baseline-001.html": {
       "outcome": "refused",
@@ -13443,7 +13437,7 @@
     "wpt/css/css-contain/contain-paint-025.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "message": "contain supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-contain/contain-paint-026.html": {
       "outcome": "refused",
@@ -13628,7 +13622,7 @@
     "wpt/css/css-contain/contain-paint-stacking-context-001b.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "position:absolute inside a box with a will-change that names transform, filter, contain, position or a property like them, which makes that box its containing block is not supported."
     },
     "wpt/css/css-contain/contain-paint-table-001.html": {
       "outcome": "refused",

@@ -46,15 +46,37 @@ public sealed class FloatTests
 
     [TestCase("<div style='overflow:hidden'><div>{0}</div><p>beside</p></div>")]
     [TestCase("<div style='overflow:hidden'><div><div>{0}</div></div><p>beside</p></div>")]
-    [TestCase("<div style='overflow:hidden'><div style='background:#eee'>{0}</div></div>")]
-    [TestCase("<div style='overflow:hidden'><div style='margin-bottom:10px'>{0}</div></div>")]
-    [TestCase("<div style='overflow:hidden'><div style='border-bottom:1px solid'>{0}</div></div>")]
-    [TestCase("<div style='overflow:hidden'><div style='min-height:5px'>{0}</div></div>")]
+    [TestCase("<div style='overflow:hidden'><div style='background:#eee'>{0}</div><p>beside</p></div>")]
+    [TestCase("<div style='overflow:hidden'><div style='height:5px'>{0}</div></div>")]
+    [TestCase("<div style='overflow:hidden'><div style='max-height:5px'>{0}</div></div>")]
     [TestCase("<table><tr><td><div>{0}</div><div>follows</div></td></tr></table>")]
     [TestCase("<div>{0}</div><p>beside</p>")]
-    public void FloatsThatReachBelowABoxThatShowsItOrHasContentAfterItAreRefused(string template)
+    // The margin collapses through the box, and Chrome places the floats below it (WPT margin-collapse-143).
+    [TestCase("<div style='overflow:hidden'><div style='margin-bottom:10pt'>{0}</div></div>")]
+    [TestCase("<div style='overflow:hidden'><p>T</p><div style='margin-bottom:10pt'><div style='margin-bottom:10pt'>{0}</div></div></div>")]
+    [TestCase("<div style='overflow:hidden'><div style='margin-top:10pt'><div>{0}</div></div></div>")]
+    public void FloatsThatReachBelowABoxWithAHeightOrContentAfterItAreRefused(string template)
         => Assert.That(Assert.Throws<FactsPdfException>(() => Runs(string.Format(System.Globalization.CultureInfo.InvariantCulture, template, Pair)))!.Code,
             Is.EqualTo("FPDF1201"));
+
+    // Compared with Chrome on 15 pages: a box that shows where it ends (paint, padding, a border, a minimum height or
+    // a margin) ends as if its last floats were not there, 20pt below its line here. The floats start below that
+    // line and are 40pt tall, and the box around them all ends below both.
+    [TestCase("padding-bottom:60pt", 80)]
+    [TestCase("padding-bottom:10pt", 60)]
+    [TestCase("background:#eee", 60)]
+    [TestCase("border-bottom:1pt solid", 60)]
+    [TestCase("min-height:100pt", 100)]
+    [TestCase("min-height:30pt", 60)]
+    [TestCase("margin-bottom:10pt", 60)]
+    [TestCase("margin-bottom:70pt", 90)]
+    public void FloatsThatReachBelowABoxThatShowsWhereItEndsTakeNoRoomInIt(string holder, double next)
+    {
+        var runs = Runs("<div style='overflow:hidden'><div style='" + holder + "'><p>in</p><div>" + Pair + "</div></div></div><p>C</p>");
+        Assert.That(Below(runs, "in", "A"), Is.EqualTo(20).Within(1e-9));
+        Assert.That(Below(runs, "in", "B2"), Is.EqualTo(40).Within(1e-9));
+        Assert.That(Below(runs, "in", "C"), Is.EqualTo(next).Within(1e-9));
+    }
 
     // float is not inherited, so inherit takes the parent's own float, which is mostly none.
     [TestCase("<p>A <span style='float:inherit'>B</span></p>")]

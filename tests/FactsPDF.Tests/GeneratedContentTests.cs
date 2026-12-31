@@ -176,5 +176,24 @@ public sealed class GeneratedContentTests
     [TestCase("<style>p::before{content:\"x\";position:relative;top:2pt}</style><p>A</p>", "FPDF1201")]
     [TestCase("<style>p::before{content:\"x\";display:inline-block;position:relative;top:2pt}</style><p>A</p>", "FPDF1201")]
     [TestCase("<style>hr::before{content:\"x\"}</style><hr>", "FPDF1201")]
+    [TestCase("<style>span::before{content:\"\";display:block;margin-top:5px}</style><p>A <span>B</span></p>", "FPDF1201")]
+    [TestCase("<style>span::before{content:\"x\";display:block}</style><p>A <span>B</span></p>", "FPDF1201")]
+    [TestCase("<style>span::before{content:\"\";display:block}</style><p>A <span style='background:#eee'>B</span></p>", "FPDF1201")]
+    [TestCase("<style>span::before{content:\"\";display:block}</style><table><tr><td>A <span>B</span></td></tr></table>", "FPDF1201")]
     public void UnsupportedGeneratedContentFailsWithoutOutput(string html, string code) => Fails(html, code);
+
+    private static string Lines(string html) => string.Join('|', Layout(html).SelectMany(page => page.Runs)
+        .Where(run => run.Text.Trim().Length > 0)
+        .Select(run => FormattableString.Invariant($"{run.Text.Trim()}@{run.Baseline:F2}")));
+
+    // Compared with Chrome on 12 pages: an empty block ::before or ::after box splits its inline element, so it
+    // ends the line before it when that line has content and adds no line of its own.
+    [TestCase("<p>one <span class='b'>two</span> three</p>", "<p>one<br><span>two</span> three</p>")]
+    [TestCase("<p><span class='b'>first</span> then</p>", "<p><span>first</span> then</p>")]
+    [TestCase("<p>one <span class='a'>two</span> three</p>", "<p>one <span>two</span><br>three</p>")]
+    [TestCase("<p>one <span class='a'>two</span></p><p>next</p>", "<p>one <span>two</span></p><p>next</p>")]
+    [TestCase("<p>x<br><span class='b'>two</span> y</p>", "<p>x<br><span>two</span> y</p>")]
+    [TestCase("<div>a <span class='b'><span class='b'>n</span></span> x</div>", "<div>a<br><span>n</span> x</div>")]
+    public void AnEmptyBlockBoxInAnInlineElementEndsTheLineBeforeIt(string html, string broken)
+        => Assert.That(Lines("<style>.b::before,.a::after{content:\"\";display:block}</style>" + html), Is.EqualTo(Lines(broken)));
 }

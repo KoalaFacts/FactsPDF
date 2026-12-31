@@ -365,7 +365,6 @@ public sealed class InlineBlockTests
     [TestCase("<ul><li style='display:inline-block'>A</li></ul>", "FPDF1202")]
     [TestCase("<style>.x{display:inline-block}</style><ul><li class='x'>A</li></ul>", "FPDF1202")]
     [TestCase("<style>span{--d:inline-block;display:var(--d)}</style><p>A<span>B</span></p>", "FPDF1202")]
-    [TestCase("<table><tr><td><span style='display:inline-flex'>A</span></td></tr></table>", "FPDF1201")]
     public void WhatTheLineCannotPlaceFailsExplicitly(string html, string code) => Reject(html, code);
 
     [Test]

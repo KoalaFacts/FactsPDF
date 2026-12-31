@@ -1421,7 +1421,7 @@
       "outcome": "same"
     },
     "wpt/css/css-sizing/aspect-ratio/abspos-006.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-sizing/aspect-ratio/abspos-007.html": {
       "outcome": "refused",
@@ -1434,7 +1434,7 @@
       "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
     },
     "wpt/css/css-sizing/aspect-ratio/abspos-009.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-sizing/aspect-ratio/abspos-010.html": {
       "outcome": "refused",
@@ -1482,7 +1482,7 @@
       "message": "An absolutely positioned box in an empty containing block without a height, padding or border is not supported; give the containing block a height."
     },
     "wpt/css/css-sizing/aspect-ratio/abspos-019.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-sizing/aspect-ratio/abspos-020.html": {
       "outcome": "refused",
@@ -1506,7 +1506,7 @@
       "outcome": "same"
     },
     "wpt/css/css-sizing/aspect-ratio/block-aspect-ratio-002.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-sizing/aspect-ratio/block-aspect-ratio-003.html": {
       "outcome": "refused",
@@ -1523,7 +1523,7 @@
       "outcome": "differs"
     },
     "wpt/css/css-sizing/aspect-ratio/block-aspect-ratio-007.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-sizing/aspect-ratio/block-aspect-ratio-008.html": {
       "outcome": "same"
@@ -1549,7 +1549,7 @@
       "outcome": "differs"
     },
     "wpt/css/css-sizing/aspect-ratio/block-aspect-ratio-016.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-sizing/aspect-ratio/block-aspect-ratio-017.html": {
       "outcome": "refused",
@@ -1557,7 +1557,7 @@
       "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-sizing/aspect-ratio/block-aspect-ratio-018.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-sizing/aspect-ratio/block-aspect-ratio-019.html": {
       "outcome": "same"
@@ -1624,7 +1624,7 @@
       "outcome": "same"
     },
     "wpt/css/css-sizing/aspect-ratio/block-aspect-ratio-043.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-sizing/aspect-ratio/block-aspect-ratio-044.html": {
       "outcome": "same"
@@ -1636,13 +1636,13 @@
       "outcome": "same"
     },
     "wpt/css/css-sizing/aspect-ratio/block-aspect-ratio-047.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-sizing/aspect-ratio/block-aspect-ratio-048.html": {
       "outcome": "same"
     },
     "wpt/css/css-sizing/aspect-ratio/block-aspect-ratio-049.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-sizing/aspect-ratio/block-aspect-ratio-050.html": {
       "outcome": "same"
@@ -1697,7 +1697,9 @@
       "message": "A fieldset with a legend supports margins, lengths of padding, borders and a background; not a width, a float, position, overflow, columns, percentage padding, or a flex or grid display."
     },
     "wpt/css/css-sizing/aspect-ratio/flex-aspect-ratio-001.html": {
-      "outcome": "differs"
+      "outcome": "refused",
+      "code": "FPDF1201",
+      "message": "aspect-ratio on a flex or grid item with a height and no width is not supported: give the item its width."
     },
     "wpt/css/css-sizing/aspect-ratio/flex-aspect-ratio-002.html": {
       "outcome": "same"
@@ -1709,7 +1711,9 @@
       "outcome": "same"
     },
     "wpt/css/css-sizing/aspect-ratio/flex-aspect-ratio-005.html": {
-      "outcome": "differs"
+      "outcome": "refused",
+      "code": "FPDF1201",
+      "message": "aspect-ratio on a flex or grid item with a height and no width is not supported: give the item its width."
     },
     "wpt/css/css-sizing/aspect-ratio/flex-aspect-ratio-006.html": {
       "outcome": "refused",
@@ -1767,7 +1771,9 @@
       "message": "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported."
     },
     "wpt/css/css-sizing/aspect-ratio/flex-aspect-ratio-019.html": {
-      "outcome": "differs"
+      "outcome": "refused",
+      "code": "FPDF1201",
+      "message": "aspect-ratio on a flex or grid item with a height and no width is not supported: give the item its width."
     },
     "wpt/css/css-sizing/aspect-ratio/flex-aspect-ratio-020.html": {
       "outcome": "same"
@@ -2121,7 +2127,7 @@
       "outcome": "differs"
     },
     "wpt/css/css-sizing/aspect-ratio/intrinsic-size-003.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-sizing/aspect-ratio/intrinsic-size-004.html": {
       "outcome": "refused",
@@ -2232,7 +2238,7 @@
       "outcome": "differs"
     },
     "wpt/css/css-sizing/aspect-ratio/percentage-resolution-005.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-sizing/aspect-ratio/replaced-element-001.html": {
       "outcome": "refused",
@@ -3803,9 +3809,7 @@
       "outcome": "same"
     },
     "wpt/css/css-tables/collapsed-border-paint-phase-002.html": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) tables, table cells and rows."
+      "outcome": "differs"
     },
     "wpt/css/css-tables/collapsed-border-positioned-tr-td.html": {
       "outcome": "refused",
@@ -4062,14 +4066,10 @@
       "message": "A display:table-row or display:table-cell box outside a display:table box (which a browser wraps in anonymous table boxes) is not supported."
     },
     "wpt/css/css-tables/table-cell-overflow-explicit-height-001.html": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) tables, table cells and rows."
+      "outcome": "same"
     },
     "wpt/css/css-tables/table-cell-overflow-explicit-height-002.html": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) tables, table cells and rows."
+      "outcome": "same"
     },
     "wpt/css/css-tables/table-cell-percent-height-row-groups-print.html": {
       "outcome": "refused",
@@ -4082,9 +4082,7 @@
       "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) tables, table cells and rows."
     },
     "wpt/css/css-tables/table-cell-tiny-width-excess-width-distribution.html": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) tables, table cells and rows."
+      "outcome": "same"
     },
     "wpt/css/css-tables/table-cell-width-0-excess-width-distribution.html": {
       "outcome": "same"
@@ -4093,9 +4091,7 @@
       "outcome": "same"
     },
     "wpt/css/css-tables/table-colspan-percent-auto.html": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) tables, table cells and rows."
+      "outcome": "same"
     },
     "wpt/css/css-tables/table-has-box-sizing-border-box-001.html": {
       "outcome": "refused",
@@ -4108,7 +4104,7 @@
       "message": "link rel 'bookmark' is not supported; only metadata links (icon, canonical, alternate, preconnect, ...) are accepted."
     },
     "wpt/css/css-tables/table-height-distribution-with-border-spacing.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-tables/table-intrinsic-size-001.html": {
       "outcome": "differs"
@@ -4260,8 +4256,8 @@
     },
     "wpt/css/css-tables/tentative/paint/overflow-hidden-table.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) tables, table cells and rows."
+      "code": "FPDF1101",
+      "message": "Unsupported table structure, placement or cell content."
     },
     "wpt/css/css-tables/tentative/section-no-tbody-fixed-distribution.html": {
       "outcome": "refused",
@@ -4279,7 +4275,7 @@
     "wpt/css/css-tables/visibility-collapse-border-spacing-001.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "visibility:collapse is not supported on table parts; hide the whole table or its content instead."
+      "message": "An outline is not supported on a table row."
     },
     "wpt/css/css-tables/visibility-collapse-border-spacing-002.html": {
       "outcome": "refused",
@@ -8584,8 +8580,8 @@
     },
     "wpt/css/css-text/text-align/text-align-last-013.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "code": "FPDF1201",
+      "message": "text-align-last cannot be declared on inline text."
     },
     "wpt/css/css-text/text-align/text-align-last-014.html": {
       "outcome": "same"
@@ -9062,8 +9058,8 @@
     },
     "wpt/css/css-text/text-indent/text-indent-with-absolute-pos-child.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "code": "FPDF1101",
+      "message": "Unclosed element 'span'."
     },
     "wpt/css/css-text/text-justify/text-justify-001.html": {
       "outcome": "same"
@@ -11361,9 +11357,7 @@
       "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
     },
     "wpt/css/css-text/white-space/white-space-intrinsic-size-004.html": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Floats that end a box which does not contain them are not supported: clear them (a clearfix, or an empty box with clear) or let the box contain them (overflow other than visible, a float, an inline-block or a flex item)."
+      "outcome": "same"
     },
     "wpt/css/css-text/white-space/white-space-intrinsic-size-005.html": {
       "outcome": "differs"
@@ -11628,9 +11622,7 @@
       "message": "A tab in text of font-size:0 with a tab-size length or spacing is not supported."
     },
     "wpt/css/css-text/white-space/ws-break-spaces-applies-to-001.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "same"
     },
     "wpt/css/css-text/white-space/ws-break-spaces-applies-to-002.html": {
       "outcome": "same"
@@ -15086,7 +15078,7 @@
       "message": "A 3D transform that turns the box's back face to the viewer is not supported (backface-visibility is not modelled)."
     },
     "wpt/css/css-transforms/transform3d-backface-visibility-003.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-transforms/transform3d-backface-visibility-004.html": {
       "outcome": "refused",

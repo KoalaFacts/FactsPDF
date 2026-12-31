@@ -39,6 +39,29 @@ public sealed class WillChangeTests
         Assert.That(Pdf(Report(declarations)), Is.EqualTo(Pdf(Report(""))));
     }
 
+    // Chrome makes the box of such a hint the containing block of the positioned boxes inside it, and the hint
+    // is not kept as a containing block here: a positioned box inside that box is refused.
+    [TestCase("<div style='margin-top:50px;will-change:transform'><div style='position:absolute;top:0;left:0'>a</div></div>")]
+    [TestCase("<div style='margin-top:50px;will-change:opacity, filter'><p>b</p><div><div style='position:fixed;top:0;left:0'>a</div></div></div>")]
+    [TestCase("<div style='margin-top:50px;will-change:-webkit-transform'><div style='position:absolute;top:0;left:0'>a</div></div>")]
+    [TestCase("<style>.w{will-change:position}</style><div class='w' style='margin-top:50px'><div style='position:absolute;top:0;left:0'>a</div></div>")]
+    [TestCase("<style>.w{will-change:contain}.w{will-change:auto}</style><div class='w' style='margin-top:50px'><div style='position:absolute;top:0;left:0'>a</div></div>")]
+    public void APositionedBoxInsideABoxWhoseHintMakesAContainingBlockIsRefused(string html)
+    {
+        var error = Assert.Throws<FactsPdfException>(() => Pdf(html))!;
+        Assert.That(error.Code, Is.EqualTo("FPDF1202"));
+        Assert.That(error.Message, Does.Contain("will-change"));
+    }
+
+    // Any other hint, a hint on the positioned box itself, and a hint on a box beside it change nothing.
+    [TestCase("<div style='margin-top:50px;HINT'><div style='position:absolute;top:0;left:0'>a</div></div>", "will-change:opacity")]
+    [TestCase("<div style='margin-top:50px;HINT'><div style='position:absolute;top:0;left:0'>a</div></div>", "will-change:scroll-position, top, left")]
+    [TestCase("<div style='margin-top:50px'><div style='position:absolute;top:0;left:0;HINT'>a</div></div>", "will-change:transform")]
+    [TestCase("<div style='HINT'>b</div><div style='margin-top:50px'><div style='position:absolute;top:0;left:0'>a</div></div>", "will-change:transform")]
+    [TestCase("<style>.w{HINT}</style><p class='w'>b</p><div style='position:absolute;top:0;left:0' class='w'>a</div>", "will-change:filter")]
+    public void EveryOtherPositionedBoxIsPlacedAsWithoutTheHint(string html, string hint)
+        => Assert.That(Pdf(html.Replace("HINT", hint, StringComparison.Ordinal)).Length, Is.EqualTo(Pdf(html.Replace("HINT", "", StringComparison.Ordinal)).Length));
+
     [TestCase("will-change:none")]
     [TestCase("will-change:auto, transform")]
     [TestCase("will-change:transform, auto")]

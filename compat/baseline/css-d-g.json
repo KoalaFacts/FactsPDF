@@ -530,8 +530,8 @@
     },
     "css.display/block__display-outside-display-inside-math__inline": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "code": "FPDF1201",
+      "message": "display:block is supported only on paragraphs, headings, pre, report panels and rules."
     },
     "css.display/block__display-outside-display-inside-math__math": {
       "outcome": "refused",
@@ -587,8 +587,8 @@
     },
     "css.display/block__display-outside-display-inside__inline": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "code": "FPDF1201",
+      "message": "display:block is supported only on paragraphs, headings, pre, report panels and rules."
     },
     "css.display/block__display-outside-display-inside__ruby": {
       "outcome": "refused",
@@ -7781,28 +7781,20 @@
       "inert": true
     },
     "css.float/overridden__inline-end": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Floats that end a box which does not contain them are not supported: clear them (a clearfix, or an empty box with clear) or let the box contain them (overflow other than visible, a float, an inline-block or a flex item)."
+      "outcome": "same"
     },
     "css.float/overridden__inline-start": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Floats that end a box which does not contain them are not supported: clear them (a clearfix, or an empty box with clear) or let the box contain them (overflow other than visible, a float, an inline-block or a flex item)."
+      "outcome": "same"
     },
     "css.float/overridden__left": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Floats that end a box which does not contain them are not supported: clear them (a clearfix, or an empty box with clear) or let the box contain them (overflow other than visible, a float, an inline-block or a flex item)."
+      "outcome": "same"
     },
     "css.float/overridden__none": {
       "outcome": "same",
       "inert": true
     },
     "css.float/overridden__right": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Floats that end a box which does not contain them are not supported: clear them (a clearfix, or an empty box with clear) or let the box contain them (overflow other than visible, a float, an inline-block or a flex item)."
+      "outcome": "same"
     },
     "css.float/overridden__snap-block": {
       "outcome": "refused",

@@ -105,6 +105,7 @@ internal static partial class FlexLayout
         double ContentOf(CssLength length) => Math.Max(0, Checked(length.Resolve(width), offset) - sizing);
         double target;
         if (box.Width is { } specified) target = ContentOf(specified);
+        else if (BlockLayout.RatioWidth(box, item.Edges) is { } fromHeight) target = fromHeight;
         else
         {
             var (minContent, maxContent) = ContentSizes(node, options, resolved, cancellation);

@@ -212,6 +212,7 @@ internal static partial class FlexLayout
         double ContentOf(CssLength length) => Math.Max(0, Checked(length.Resolve(width), offset) - sizing);
         var available = width - (left ?? start) - (right ?? 0) - item.MarginLeft - item.MarginRight - item.Edges;
         if (style.Width is { } specified) item.Target = ContentOf(specified);
+        else if (child is BlockNode && BlockLayout.RatioWidth(style, item.Edges) is { } fromHeight) item.Target = fromHeight;
         else if (left is not null && right is not null && child is BlockNode) item.Target = Math.Max(0, available);
         else
         {

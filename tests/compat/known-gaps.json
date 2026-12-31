@@ -47,16 +47,6 @@
     "outcome": "differs",
     "reason": "content around a column-span:all element is placed differently"
   },
-  "css.column-gap/ctx-in-list-in-td": {
-    "outcome": "refused",
-    "code": "FPDF1201",
-    "reason": "Height limits apply to block boxes outside tables, rules, direct images and (height only) tables, table cells and rows."
-  },
-  "css.column-gap/ctx-in-td": {
-    "outcome": "refused",
-    "code": "FPDF1201",
-    "reason": "display:flex and display:grid are supported only on report panels, list items and body (flex also on html) outside tables, except on items of a list in a table cell."
-  },
   "css.column-gap/ctx-on-span": {
     "outcome": "refused",
     "code": "FPDF1201",
@@ -195,16 +185,6 @@
   "css.gap/ctx-columns-span": {
     "outcome": "differs",
     "reason": "content around a column-span:all element is placed differently"
-  },
-  "css.gap/ctx-in-list-in-td": {
-    "outcome": "refused",
-    "code": "FPDF1201",
-    "reason": "Height limits apply to block boxes outside tables, rules, direct images and (height only) tables, table cells and rows."
-  },
-  "css.gap/ctx-in-td": {
-    "outcome": "refused",
-    "code": "FPDF1201",
-    "reason": "display:flex and display:grid are supported only on report panels, list items and body (flex also on html) outside tables, except on items of a list in a table cell."
   },
   "css.gap/ctx-on-span": {
     "outcome": "refused",
@@ -360,16 +340,6 @@
     "code": "FPDF1302",
     "reason": "Multi-column content that overflows a fixed-height box and does not fit the balanced columns is not supported."
   },
-  "css.overflow/div-in-td": {
-    "outcome": "refused",
-    "code": "FPDF1201",
-    "reason": "Height limits apply to block boxes outside tables, rules, direct images and (height only) tables, table cells and rows."
-  },
-  "css.overflow/div-in-td-in-flex": {
-    "outcome": "refused",
-    "code": "FPDF1201",
-    "reason": "Height limits apply to block boxes outside tables, rules, direct images and (height only) tables, table cells and rows."
-  },
   "css.overflow/inline-block": {
     "outcome": "refused",
     "code": "FPDF1201",
@@ -417,16 +387,6 @@
   "css.row-gap/ctx-columns-span": {
     "outcome": "differs",
     "reason": "content around a column-span:all element is placed differently"
-  },
-  "css.row-gap/ctx-in-list-in-td": {
-    "outcome": "refused",
-    "code": "FPDF1201",
-    "reason": "Height limits apply to block boxes outside tables, rules, direct images and (height only) tables, table cells and rows."
-  },
-  "css.row-gap/ctx-in-td": {
-    "outcome": "refused",
-    "code": "FPDF1201",
-    "reason": "display:flex and display:grid are supported only on report panels, list items and body (flex also on html) outside tables, except on items of a list in a table cell."
   },
   "css.row-gap/ctx-on-span": {
     "outcome": "refused",
