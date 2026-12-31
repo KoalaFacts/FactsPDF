@@ -68,11 +68,6 @@ function walk(dir: string, out: string[] = []): string[] {
 }
 const sha = (data: string | Uint8Array) => createHash('sha256').update(data).digest('hex');
 // Removes every match, again until none is left: taking one out can join the pieces of another.
-function withoutAll(text: string, pattern: RegExp): string {
-  for (let before = ''; before !== text;) { before = text; text = text.replace(pattern, ''); }
-  return text;
-}
-// Removes every match, again until none is left: taking one out can join the pieces of another.
 function withoutAll(text: string, pattern: RegExp, removed?: () => void): string {
   for (let before = ''; before !== text;) {
     before = text;
