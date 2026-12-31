@@ -2367,7 +2367,7 @@ internal sealed class CssStylesheets
             // borders is accepted, so it changes nothing there and universal resets pass.
             // min-width and max-width also constrain a table's used width (TableLayout).
             if (declaration.Property is CssProperty.MinWidth or CssProperty.MaxWidth &&
-                (subject is "col" or "td" or "th" or "tr" or "thead" or "tbody" or "tfoot" or "caption"))
+                (subject is "col" or "tr" or "thead" or "tbody" or "tfoot" or "caption"))
                 throw new FactsPdfException("FPDF1201", "Box sizing constraints are supported only on ordinary blocks, tables and direct images.", declaration.Offset);
             // A cell paragraph keeps its own padding (the other box properties still need a block box);
             // percentages would need the paragraph's containing width, which the flat cell does not track.

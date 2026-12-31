@@ -97,15 +97,55 @@ public sealed class TableMinMaxWidthTests
         => Fails("<table style='min-width:300pt'><tr><td>T1</td></tr></table>", "FPDF1302");
 
     [Test]
-    public void CellsAndColumnsStillRejectWidthConstraints()
+    public void ColumnsStillRejectWidthConstraints()
+        => Fails("<table><colgroup><col style='min-width:50pt'></colgroup><tr><td>A</td></tr></table>", "FPDF1201");
+
+    // min-width and max-width on a cell, as Chrome 158 sizes 18 measured tables: they bound what the cell's
+    // content asks for (its minimum as much as its maximum) and its width, and min-width wins.
+    private static double SecondX(string table, string first, string second = "", string firstText = "T1")
+        => Layout($"<table style='{table}'><tr><td style='{first}'>{firstText}</td><td style='{second}'>T2</td></tr></table>")[0].Runs.Single(r => r.Text == "T2").X;
+
+    [Test]
+    public void ACellsMinWidthIsTheLeastItsColumnTakes()
     {
-        // Chrome sizes a column by a cell's or col's min-width (Chrome reference pack c11: tw-td-minwidth,
-        // tw-col-minwidth), which automatic table layout does not model yet. A row or row group takes no
-        // width (tw-tr-width): those declarations are accepted and change nothing (BlockBoxModelCloseOutTests).
-        Fails("<table><tr><td style='min-width:50pt'>A</td></tr></table>", "FPDF1201");
-        Fails("<table><tr><td style='max-width:50pt'>A</td></tr></table>", "FPDF1201");
-        Fails("<table><colgroup><col style='min-width:50pt'></colgroup><tr><td>A</td></tr></table>", "FPDF1201");
+        Assert.That(SecondX("", "min-width:50pt"), Is.EqualTo(20 + 50).Within(1e-9));
+        // Columns that ask for the same share a wider table equally, whatever their text.
+        Assert.That(SecondX("width:200pt", "min-width:40pt", "min-width:40pt", "T1T1T1"), Is.EqualTo(20 + 100).Within(1e-9));
+        Assert.That(SecondX("width:200pt", "min-width:150pt", "min-width:50pt"), Is.EqualTo(20 + 150).Within(1e-9));
+        // Minimums wider than the table widen it.
+        Assert.That(SecondX("width:100pt", "min-width:150pt", "min-width:50pt"), Is.EqualTo(20 + 150).Within(1e-9));
+        // Padding and borders are outside a content-box min-width and inside a border-box one.
+        Assert.That(SecondX("", "min-width:50pt;padding:0 5pt"), Is.EqualTo(20 + 60).Within(1e-9));
+        Assert.That(SecondX("", "min-width:50pt;padding:0 5pt;box-sizing:border-box"), Is.EqualTo(20 + 50).Within(1e-9));
     }
+
+    [Test]
+    public void ACellsMaxWidthCapsWhatItsContentAsksFor()
+    {
+        const string words = "aa bb cc dd ee ff gg hh";
+        // 23 glyphs are 138pt; capped at 60pt the text wraps.
+        Assert.That(SecondX("", "", "", words), Is.EqualTo(20 + 138).Within(1e-9));
+        Assert.That(SecondX("", "max-width:60pt", "", words), Is.EqualTo(20 + 60).Within(1e-9));
+        // The cap is not a column width: a wider table is shared in proportion to what the columns ask for.
+        Assert.That(SecondX("width:216pt", "max-width:60pt", "", words), Is.EqualTo(20 + 216 * 60 / 72.0).Within(1e-9));
+        // A cap above the content changes nothing.
+        Assert.That(SecondX("width:200pt", "max-width:60pt"), Is.EqualTo(SecondX("width:200pt", "")).Within(1e-9));
+    }
+
+    [Test]
+    public void TheLimitsBoundACellsWidthAndMinWidthWins()
+    {
+        Assert.That(SecondX("", "width:30pt;min-width:50pt"), Is.EqualTo(20 + 50).Within(1e-9));
+        Assert.That(SecondX("", "width:90pt;max-width:50pt"), Is.EqualTo(20 + 50).Within(1e-9));
+        Assert.That(SecondX("", "min-width:80pt;max-width:50pt"), Is.EqualTo(20 + 80).Within(1e-9));
+    }
+
+    [TestCase("<table><tr><td style='min-width:50%'>A</td></tr></table>")]
+    [TestCase("<table><tr><td style='max-width:6pt'>AAAA</td></tr></table>")]
+    [TestCase("<table style='width:100pt;table-layout:fixed'><tr><td style='min-width:50pt'>A</td></tr></table>")]
+    [TestCase("<table><tr><td colspan='2' style='min-width:50pt'>A</td></tr><tr><td>B</td><td>C</td></tr></table>")]
+    [TestCase("<table style='width:200pt'><tr><td style='width:50%;min-width:50pt'>A</td><td>B</td></tr></table>")]
+    public void LimitsThatAreNotLaidOutLikeChromeAreRefused(string html) => Fails(html, "FPDF1302");
 
     [Test]
     public void CollapsedBordersCountInsideTheConstrainedWidth()
