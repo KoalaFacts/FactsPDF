@@ -17,7 +17,7 @@ import {
   largestLineOffset,
   pdfContentSha256,
   preservesSourceTokens,
-  normalizeLine,
+  comparableText,
   normalizeText,
   sha256,
   sha256File,
@@ -185,8 +185,8 @@ async function runCase(spec: CaseSpec): Promise<DocumentResult> {
     }
   }
 
-  const factsNorm = factsInspection ? normalizeText(factsInspection.fullText) : '';
-  const chromeNorm = chromeInspection ? normalizeText(chromeInspection.fullText) : '';
+  const factsNorm = factsInspection ? comparableText(factsInspection.fullText) : '';
+  const chromeNorm = chromeInspection ? comparableText(chromeInspection.fullText) : '';
   const textMatchesChrome = Boolean(factsInspection && chromeInspection) && factsNorm === chromeNorm;
   const chromeReferenceTextMatchesSource = Boolean(chromeInspection) && preservesSourceTokens(expectedSource, chromeInspection!.fullText);
   // Words that Chrome does not print either (clipped slide text, for example) are not a FactsPDF failure.
@@ -197,8 +197,8 @@ async function runCase(spec: CaseSpec): Promise<DocumentResult> {
   let lineDifference: DocumentResult['lineDifference'] = null;
   if (pageCountEqual && factsInspection && chromeInspection) {
     for (let i = 0; i < factsInspection.pages; i++) {
-      const fa = factsInspection.pageData[i].lines.map(normalizeLine).filter((line) => line.length > 0);
-      const ca = chromeInspection.pageData[i].lines.map(normalizeLine).filter((line) => line.length > 0);
+      const fa = factsInspection.pageData[i].lines.map(comparableText).filter((line) => line.length > 0);
+      const ca = chromeInspection.pageData[i].lines.map(comparableText).filter((line) => line.length > 0);
       if (fa.length !== ca.length || fa.some((line, index) => line !== ca[index])) {
         lineBreaksEqual = false;
         const count = Math.max(fa.length, ca.length);

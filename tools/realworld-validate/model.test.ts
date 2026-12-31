@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { assertManifest, assertReviewLedger, isSubsequence, largestLineOffset, normalizeText, pdfContentSha256, preservesSourceTokens, sha256, sourceVisibleText, withReferenceStyle, type PdfPageInspection } from './model.ts';
+import { comparableText, assertManifest, assertReviewLedger, isSubsequence, largestLineOffset, normalizeText, pdfContentSha256, preservesSourceTokens, sha256, sourceVisibleText, withReferenceStyle, type PdfPageInspection } from './model.ts';
 import { fillRect, isVisibleDefect, makeRaster, pageDefects } from './visual.ts';
 
 test('visible source text excludes head/style/script/comments and decodes entities', () => {
@@ -108,4 +108,21 @@ test('paper options that the Chrome reference would not get are rejected', () =>
   });
   assert.doesNotThrow(() => assertManifest(manifest(['--subset-fonts'])));
   assert.throws(() => assertManifest(manifest(['--page-size', 'letter'])), /@page/);
+});
+
+test('right-to-left text is compared by its letters, whatever glyph forms and order a PDF writes them in', () => {
+  // "salam" in reading order, and as Chrome writes it: presentation forms, last glyph first, lam-alef as one.
+  const letters = '\u0633\u0644\u0627\u0645';
+  const shaped = '\ufee1\ufefc\ufeb3';
+  assert.equal(comparableText(shaped), comparableText(letters));
+  assert.equal(comparableText(`${shaped} 322`), comparableText(`322 ${letters}`));
+  // A missing, an extra and a different letter still differ, and so does a different number beside the text.
+  assert.notEqual(comparableText('\ufee1\ufefc'), comparableText(letters));
+  assert.notEqual(comparableText(`${shaped}\ufeb3`), comparableText(letters));
+  assert.notEqual(comparableText('\ufee1\ufefc\ufeb7'), comparableText(letters));
+  assert.notEqual(comparableText(`${shaped} 323`), comparableText(`322 ${letters}`));
+  // Text without a right-to-left letter stays exact: order and ligatures count.
+  assert.equal(comparableText('Total  50.00$'), 'Total50.00$');
+  assert.notEqual(comparableText('50.00$ Total'), comparableText('Total 50.00$'));
+  assert.notEqual(comparableText('\ufb01x'), comparableText('fix'));
 });

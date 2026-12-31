@@ -172,6 +172,18 @@ export function normalizeLine(line: string): string {
   return normalizeText(line);
 }
 
+const RIGHT_TO_LEFT = /[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufeff]/;
+
+/** One line (or a whole text) in the form two PDFs are compared in. Chrome writes Arabic as presentation
+ * forms (the shaped glyphs' own code points, a lam-alef ligature as one of them) and in the order the glyphs
+ * stand on the page, where FactsPDF writes the letters in reading order. So the presentation forms become
+ * their letters, and text that holds a right-to-left letter is compared by its characters whatever their
+ * order. A missing, extra or different character still differs, and text without such a letter is exact. */
+export function comparableText(text: string): string {
+  const letters = normalizeText(text).replace(/[\ufb50-\ufdff\ufe70-\ufefc]+/g, (forms) => forms.normalize('NFKC'));
+  return RIGHT_TO_LEFT.test(letters) ? [...letters].sort().join('') : letters;
+}
+
 /** True when every normalized source character occurs in the rendered text in the same order.
  * Browsers add generated ordered-list markers and may expand ligatures; exact Chrome text equality is
  * checked separately, so this guard prevents source content from being dropped or reordered. */
