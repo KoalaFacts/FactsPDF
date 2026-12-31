@@ -20,8 +20,10 @@
 // A repository is put in the development or the holdout half by a hash of its name, so the split does not
 // depend on what converts. Tune the engine on the development half only.
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { basename, dirname, extname, join, relative, resolve } from 'node:path';
+import { lookup } from 'node:dns/promises';
+import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { isIP } from 'node:net';
+import { basename, dirname, extname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { deflateSync, crc32 } from 'node:zlib';
 
 const root = resolve(import.meta.dirname, '../..');
@@ -54,21 +56,71 @@ function walk(dir: string, out: string[] = []): string[] {
   for (const name of readdirSync(dir)) {
     if (name === '.git' || name === 'node_modules') continue;
     const path = join(dir, name);
-    if (statSync(path).isDirectory()) walk(path, out);
+    // A link could lead out of the downloaded repository.
+    const entry = lstatSync(path);
+    if (entry.isSymbolicLink()) continue;
+    if (entry.isDirectory()) walk(path, out);
     else if (/\.html?$/i.test(name)) out.push(path);
   }
   return out;
 }
 const sha = (data: string | Uint8Array) => createHash('sha256').update(data).digest('hex');
 const isRemote = (url: string) => /^(https?:)?\/\//i.test(url);
+
+// The templates are downloaded, so what they name is not trusted: a local reference is read only from inside
+// the template's own repository folder, and a remote one only from a public http(s) address.
+function localFile(docDir: string, repoDir: string, reference: string): string | null {
+  let target: string;
+  try { target = decodeURIComponent(reference.split(/[?#]/)[0]); } catch { return null; }
+  if (target === '' || target.includes('\\') || target.includes('\0') || target.startsWith('//') || /^[a-z]:/i.test(target) || isAbsolute(target)) return null;
+  const file = resolve(docDir, target);
+  if (!existsSync(file) || !statSync(file).isFile()) return null;
+  const real = realpathSync(file);
+  return real.startsWith(realpathSync(repoDir) + sep) ? real : null;
+}
+function publicAddress(address: string): boolean {
+  if (isIP(address) === 4) {
+    const [a, b] = address.split('.').map(Number);
+    return !(a === 0 || a === 10 || a === 127 || a >= 224 || a === 169 && b === 254 || a === 172 && b >= 16 && b <= 31
+      || a === 192 && b === 168 || a === 100 && b >= 64 && b <= 127);
+  }
+  const lower = address.toLowerCase();
+  if (lower.startsWith('::ffff:')) return publicAddress(lower.slice(7));
+  return !(lower === '::' || lower === '::1' || /^f[cd]/.test(lower) || /^fe[89ab]/.test(lower) || lower.startsWith('ff'));
+}
+async function publicUrl(url: string): Promise<URL | null> {
+  if (/[\s<>"'\\]/.test(url)) return null;
+  let parsed: URL;
+  try { parsed = new URL(url); } catch { return null; }
+  if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:' || parsed.username || parsed.password) return null;
+  const host = parsed.hostname.replace(/^\[|\]$/g, '');
+  try {
+    const addresses = isIP(host) ? [{ address: host }] : await lookup(host, { all: true });
+    return addresses.length > 0 && addresses.every((entry) => publicAddress(entry.address)) ? parsed : null;
+  } catch { return null; }
+}
 async function fetchCached(url: string): Promise<Buffer | null> {
   const full = url.startsWith('//') ? 'https:' + url : url;
   mkdirSync(cache, { recursive: true });
-  const file = join(cache, sha(full).slice(0, 24) + (extname(new URL(full).pathname) || '.bin'));
+  let first: URL;
+  try { first = new URL(full); } catch { return null; }
+  const file = join(cache, sha(full).slice(0, 24) + (/^\.[a-z0-9]{1,5}$/i.test(extname(first.pathname)) ? extname(first.pathname) : '.bin'));
   if (existsSync(file)) return readFileSync(file);
   if (existsSync(file + '.fail')) return null;
   try {
-    const response = await fetch(full, { signal: AbortSignal.timeout(20000), headers: { 'user-agent': 'corpus-fetch' } });
+    // Every hop is checked: a redirect must not lead to an address inside the network either.
+    let next = full;
+    let response: Response | null = null;
+    for (let hop = 0; hop < 5; hop++) {
+      const checked = await publicUrl(next);
+      if (!checked) throw new Error('not a public http(s) address');
+      response = await fetch(checked, { signal: AbortSignal.timeout(20000), headers: { 'user-agent': 'corpus-fetch' }, redirect: 'manual' });
+      const location = response.status >= 300 && response.status < 400 ? response.headers.get('location') : null;
+      if (!location) break;
+      next = new URL(location, checked).href;
+      response = null;
+    }
+    if (!response) throw new Error('too many redirects');
     if (!response.ok) throw new Error(String(response.status));
     const bytes = Buffer.from(await response.arrayBuffer());
     if (bytes.length > 8_000_000) throw new Error('too large');
@@ -111,7 +163,8 @@ for (const path of walk(src).sort()) {
   if (/\{\{|\{%|<\?php|@Model\.|<%=/.test(html)) { log.push(`EXCLUDED\t${rel}\tunrendered template placeholders`); continue; }
   const repo = rel.split('/')[0];
   const notes: string[] = [];
-  const docDir = dirname(path);
+  const docDir = realpathSync(dirname(path));
+  const repoDir = join(src, repo);
 
   html = html.replace(/<script\b[\s\S]*?<\/script\s*>/gi, () => { notes.push('script removed'); return ''; });
   html = html.replace(/<script\b[^>]*\/>/gi, '');
@@ -127,8 +180,8 @@ for (const path of walk(src).sort()) {
     let cssDir: string | null = null;
     if (isRemote(href)) { css = (await fetchCached(href))?.toString('utf8') ?? null; }
     else {
-      const file = resolve(docDir, decodeURIComponent(href.split(/[?#]/)[0]));
-      if (existsSync(file)) { css = readFileSync(file, 'utf8'); cssDir = dirname(file); }
+      const file = localFile(docDir, repoDir, href);
+      if (file) { css = readFileSync(file, 'utf8'); cssDir = dirname(file); }
     }
     if (css === null) { html = html.replace(tag, ''); notes.push(`stylesheet unavailable, link removed: ${href}`); continue; }
     if (cssDir && cssDir !== docDir) {
@@ -159,10 +212,10 @@ for (const path of walk(src).sort()) {
     if (names.has(target)) return names.get(target)!;
     let bytes: Buffer | null = null;
     let ext = '';
-    if (isRemote(target)) { bytes = await fetchCached(target); ext = extname(new URL(target.startsWith('//') ? 'https:' + target : target).pathname); }
+    if (isRemote(target)) { bytes = await fetchCached(target); try { ext = extname(new URL(target.startsWith('//') ? 'https:' + target : target).pathname); } catch { ext = ''; } }
     else {
-      const file = resolve(docDir, decodeURIComponent(target.split(/[?#]/)[0]));
-      if (existsSync(file) && statSync(file).isFile()) { bytes = readFileSync(file); ext = extname(file); }
+      const file = localFile(docDir, repoDir, target);
+      if (file) { bytes = readFileSync(file); ext = extname(file); }
     }
     ext = ext.toLowerCase();
     // A dead link or missing file is part of the frozen document: both sides get the same grey placeholder.
