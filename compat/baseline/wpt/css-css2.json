@@ -16149,7 +16149,7 @@
       "outcome": "differs"
     },
     "wpt/css/CSS2/normal-flow/block-in-inline-first-line-002.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/CSS2/normal-flow/block-in-inline-float-between-001.xht": {
       "outcome": "refused",

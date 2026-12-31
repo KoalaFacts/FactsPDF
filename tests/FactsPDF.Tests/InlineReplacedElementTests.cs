@@ -320,7 +320,7 @@ public sealed class InlineReplacedElementTests
 
     // Failures ----------------------------------------------------------------------------------
 
-    [TestCase("<p>A<img src='gray' style='display:block'></p>", "FPDF1101")]
+    [TestCase("<h2>A<img src='gray' style='display:block'></h2>", "FPDF1101")]
     [TestCase("<p><a href='https://example.com/'><svg style='display:block'></svg></a></p>", "FPDF1101")]
     [TestCase("<svg style='display:inline-flex'></svg>", "FPDF1202")]
     [TestCase("<img src='gray' style='display:flex'>", "FPDF1201")]

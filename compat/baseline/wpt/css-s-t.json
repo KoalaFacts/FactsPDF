@@ -9259,7 +9259,7 @@
       "outcome": "same"
     },
     "wpt/css/css-text/text-indent/text-indent-length-002.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-text/text-indent/text-indent-list-001.html": {
       "outcome": "refused",

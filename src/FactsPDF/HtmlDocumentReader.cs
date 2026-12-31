@@ -25,7 +25,7 @@ internal static class HtmlDocumentReader
         int SourceOffset = -1, int ChildStart = 0, bool AlignStart = true, bool FlexItem = false, object? After = null,
         string? Source = null, InlineBox? Inline = null, bool Suppressed = false, bool Detached = false,
         OuterParagraph? Outer = null, PseudoText? FirstLetter = null, PseudoText? FirstLine = null,
-        PseudoText? DetailsContent = null);
+        PseudoText? DetailsContent = null, bool HoldsBlocks = false);
 
     // The paragraph an atomic inline box interrupts while its own content is read (see Frame.Outer).
     private sealed class OuterParagraph(Paragraph? current, bool anonymous, BoxStyle? padding, bool trimLeading, TableCellText? lastCellText)
@@ -86,6 +86,22 @@ internal static class HtmlDocumentReader
 
     private const string BlockInParagraph =
         "A block inside a paragraph, heading or pre (p, h1-h6, pre) would split that element into anonymous blocks, which is not supported yet; close the element before the block.";
+
+    private static Paragraph Restyled(Paragraph paragraph, TextStyle style)
+    {
+        var restyled = new Paragraph(style, paragraph.SourceOffset, paragraph.Runs.Count);
+        foreach (var run in paragraph.Runs) restyled.Runs.Add(run);
+        return restyled;
+    }
+
+    // The styles of a paragraph element laid out as a panel around its content: its margins stand outside the panel.
+    private static (TextStyle Style, BoxStyle Box) ParagraphPanel(TextStyle style, BoxStyle box) =>
+        (style with { MarginBefore = 0, MarginAfter = 0, PercentMarginBefore = null, PercentMarginAfter = null },
+            box with
+            {
+                MarginTop = style.PercentMarginBefore ?? new CssLength(style.MarginBefore),
+                MarginBottom = style.PercentMarginAfter ?? new CssLength(style.MarginAfter)
+            });
 
     // Whether a paragraph holds a continuation start of an inline box a block split (see InlineBoxRun).
     private static bool HasContinuation(Paragraph paragraph)
@@ -580,7 +596,7 @@ internal static class HtmlDocumentReader
         {
             if (suppressed > 0) return;
             var k = ContainingFrame();
-            if (ParagraphTag(stack[k].Name))
+            if (ParagraphTag(stack[k].Name) && !stack[k].HoldsBlocks)
                 throw new FactsPdfException("FPDF1101", BlockInParagraph, offset);
             var split = false;
             for (var i = k + 1; i < stack.Count; i++)
@@ -609,6 +625,30 @@ internal static class HtmlDocumentReader
             }
         }
 
+        // A block image starts in a p (CSS 2.1 section 9.2.1.1): the p becomes a panel that holds the image and,
+        // before and after it, anonymous paragraphs. Its margins then stand outside the panel. A p without a box
+        // of its own, out of the flow, positioned, or with a first line or letter of its own stays as it is, and
+        // SplitInlines refuses the image.
+        void HoldBlocks()
+        {
+            var k = ContainingFrame();
+            var frame = stack[k];
+            if (suppressed > 0 || frame.HoldsBlocks || frame.Name != "p" || frame.Box is not { Name: "p" } box || box is ContainingBlock
+                || frame.FirstLine is not null || frame.FirstLetter is not null
+                || frame.ChildStart == 0 || !ReferenceEquals(children[frame.ChildStart - 1], box)) return;
+            var (style, boxStyle) = ParagraphPanel(frame.Style, frame.BoxStyle);
+            var panel = new BlockNode("div", style, boxStyle, frame.SourceOffset);
+            children[frame.ChildStart - 1] = panel;
+            stack[k] = frame with { Style = style, BoxStyle = boxStyle, Box = panel, HoldsBlocks = true };
+            if (current is null) return;
+            if (current.Runs.HasBreak() || TextLines.HasTextContent(current, cancellation))
+            {
+                current = Restyled(current, style);
+                anonymous = true;
+            }
+            else current = null;
+        }
+
         // Inline content follows a block that split the inline boxes around it: the boxes carry on in a new
         // anonymous paragraph with continuation starts, outermost first, which take no start edge.
         void ResumeInlines()
@@ -630,10 +670,23 @@ internal static class HtmlDocumentReader
             }
         }
 
+        // text-indent moves the first line of a block only, not the text that goes on after a block inside it.
+        bool FollowsBlock()
+        {
+            if (FlatCell()) return table!.Cell!.Contents.Count > 0;
+            // Text between the items of a flex or grid container is an item, a block of its own.
+            if (stack[ContainingFrame()].Box is { BoxStyle.HasItems: true }) return false;
+            for (var i = children.Count - 1; i >= ChildStart(stack.Count - 1); i--)
+                if (children[i] is not BlockNode { BoxStyle.Float: not BoxFloat.None }) return true;
+            return false;
+        }
+
         void Flush()
         {
             if (current is not null)
             {
+                if (anonymous && current.Style.FirstLineIndent.Value != 0 && FollowsBlock())
+                    current = Restyled(current, current.Style with { FirstLineIndent = default });
                 if (FlatCell() && table!.Cell is { } cell)
                 {
                     // Formatting whitespace and empty inline wrappers are not
@@ -1510,6 +1563,7 @@ internal static class HtmlDocumentReader
                         ? "An svg with display:block must be a standalone block outside lists."
                         : "An img with display:block must be a standalone block outside lists.", offset);
                 // Inside inline elements the block splits them (CSS 2.1 section 9.2.1.1).
+                if (name == "img") HoldBlocks();
                 SplitInlines(offset);
                 Flush();
                 if (FlatCell() && table!.Cell is { } cell)
@@ -2371,12 +2425,8 @@ internal static class HtmlDocumentReader
             var paragraphColumns = name is "p" or "pre" && boxStyle.Flex.IsMultiColumn;
             if (paragraphColumns)
             {
-                paintedBodyBox = boxStyle = boxStyle with
-                {
-                    MarginTop = style.PercentMarginBefore ?? new CssLength(style.MarginBefore),
-                    MarginBottom = style.PercentMarginAfter ?? new CssLength(style.MarginAfter)
-                };
-                style = style with { MarginBefore = 0, MarginAfter = 0, PercentMarginBefore = null, PercentMarginAfter = null };
+                (style, boxStyle) = ParagraphPanel(style, boxStyle);
+                paintedBodyBox = boxStyle;
             }
             if (name == "body" && result.CanvasColor is null && boxStyle.BackgroundColor is { } bodyBackground)
             {

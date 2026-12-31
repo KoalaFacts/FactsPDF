@@ -237,5 +237,6 @@ budgets in `tests/FactsPDF.Tests/AllocationBudgetTests.cs` only go down.
 | R5gp | Resets on `*` that change nothing are accepted on every element, and `overflow:hidden` keeps the margins of its children inside | Tailwind and other base style sheets set borders, sizes and custom properties on every element | done | `UniversalResetTests.cs`; 27 resets and 36 margin and page break cases rasterised beside Chrome 159 |
 | R5gq | Absolutely positioned boxes inside flex and grid items, floats and other absolutely positioned boxes | Templates put badges on cards, stamps in header rows and dots on timelines this way, and every one of them was refused | done | `AbsolutePositionTests.cs`; 39 authored cases rasterised beside Chrome 159 |
 | R5gr | GIF images: the first frame, as Chrome prints it, bound by name or as a `data:` URL | Older report templates still carry GIF logos and pictures, and each one was refused | done | `GifResourceTests.cs`; 18 authored files compared with Chrome 159 |
+| R5gs | An image with `display:block` in a paragraph, alone or between text; `text-indent` moves only a block's first line | Rich text editors write a centred picture as `<p><img style="display:block;margin:auto"></p>`, and each such document was refused | done | `BlockInInlineTests.cs`; 57 authored cases compared with Chrome 159 |
 
 Each PR body carries its dated run log.
