@@ -431,7 +431,7 @@ block's vertical margins collapse through it with the margins around the inline 
 
 An `img` with `display:block` in a `p` splits the paragraph the same way: the text before and after it stands on lines of its own,
 and `text-indent` moves only the first line of a block, not the text after a block inside it. The `p` must have no
-position, stacking context or `::first-line`/`::first-letter` style, and stand outside list items and the direct text of a table cell.
+position, stacking context or `::first-line`/`::first-letter` style, and stand outside list items and table cells.
 
 Still failing: any other block inside a paragraph, and every block in a heading or `pre` (`FPDF1101`), inside an inline child other than a `span` of a
 flex or grid container (`FPDF1101`) and inside a relatively positioned inline element (`FPDF1201`).
