@@ -354,4 +354,33 @@ public sealed class BoxFragmentationTests
             ThreePages, output, Small, new CancellationToken(true)));
         Assert.That(Encoding.ASCII.GetString(output.ToArray()), Is.EqualTo("keep"));
     }
+
+    private static int PageOf(List<LayoutPage> pages, string text) =>
+        pages.FindIndex(page => page.Runs.Any(run => run.Text == text));
+
+    // Compared with Chrome on 16 pages: the bottom padding and border of the boxes that end with a line stay on
+    // that line's page, so a line that fits the page moves to the next one when they do not fit with it. The page
+    // area is 100pt tall and the line 20pt, below 80pt of other content.
+    [TestCase("<div style='padding-bottom:10pt'><p style='margin:0'>one</p></div>", 1)]
+    [TestCase("<div style='border-bottom:10pt solid'><p style='margin:0'>one</p></div>", 1)]
+    [TestCase("<p style='margin:0;padding-bottom:10pt;background:red'>one</p>", 1)]
+    [TestCase("<div style='padding-bottom:6pt'><div style='padding-bottom:6pt'><p style='margin:0'>one</p></div></div>", 1)]
+    [TestCase("<div><p style='margin:0'>one</p></div>", 0)]
+    [TestCase("<div><p style='margin:0 0 10pt'>one</p></div>", 0, Description = "A margin is cut off at the page end.")]
+    [TestCase("<div style='margin-bottom:10pt'><p style='margin:0'>one</p></div>", 0)]
+    public void ALineMovesToTheNextPageWithTheEdgesThatCloseAfterIt(string box, int page)
+    {
+        var pages = Layout("<style>p{line-height:20pt}</style><div style='height:80pt'></div>" + box + "<p style='margin:0'>after</p>");
+        Assert.That(PageOf(pages, "one"), Is.EqualTo(page));
+        Assert.That(PageOf(pages, "after"), Is.EqualTo(1));
+    }
+
+    [Test]
+    public void OnlyTheLastLineWaitsForTheClosingEdges()
+    {
+        // Three 20pt lines below 40pt: all three fit, the 10pt padding does not, so the third line moves alone.
+        var pages = Layout("<style>p{line-height:20pt;margin:0}</style><div style='height:40pt'></div>" +
+            "<div style='padding-bottom:10pt;background:red'><p>a</p><p>b</p><p>c</p></div><p>after</p>");
+        Assert.That((PageOf(pages, "a"), PageOf(pages, "b"), PageOf(pages, "c"), PageOf(pages, "after")), Is.EqualTo((0, 0, 1, 1)));
+    }
 }
