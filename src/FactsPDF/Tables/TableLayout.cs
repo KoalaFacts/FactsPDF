@@ -1009,10 +1009,10 @@ internal static class TableLayout
     }
 
     // How far a horizontal segment reaches into the joint with the widest vertical border there. A narrower one
-    // stops at that border when either is double, whose gap would show it; a solid border covers it.
+    // stops at that border: the gap of a double border would show it, and a solid one covers the joint row by
+    // row, where what lies under it would show between two rows' segments as a hairline.
     private static double Reach(CollapsedEdge edge, CollapsedEdge join)
-        => edge.Width < join.Width && (edge.Pattern == BorderPattern.Double || join.Pattern == BorderPattern.Double)
-            ? -join.Width / 2 : join.Width / 2;
+        => edge.Width < join.Width ? -join.Width / 2 : join.Width / 2;
 
     // The widest horizontal segment meeting vertical line `column` on horizontal line `line`.
     private static double HorizontalJoin(TableBorderGrid grid, int line, int column)
@@ -1020,7 +1020,7 @@ internal static class TableLayout
             column < grid.Columns ? grid.Horizontal(line, column).Width : 0);
 
     // Every horizontal segment, centred on its grid line and reaching over half the widest vertical
-    // border at each end, as Chrome paints collapsed borders.
+    // border at each end that is no wider than itself, as Chrome paints collapsed borders.
     private static List<PaintedBox>[] CollapsedLines(TableBorderGrid grid, List<MeasuredTableRow> rows,
         double[] tracks, double left, int sourceOffset)
     {
@@ -1039,6 +1039,7 @@ internal static class TableLayout
                 {
                     var start = x - Reach(edge, VerticalJoin(grid, line, c));
                     var end = next + Reach(edge, VerticalJoin(grid, line, c + 1));
+                    if (end <= start) { x = next; continue; }
                     segments.Add(new PaintedBox(start, y - edge.Width / 2, end - start, edge.Width,
                         new BoxStyle { BorderTop = Stroke(edge) }, edge.Color, 0, SourceOffset: sourceOffset));
                 }

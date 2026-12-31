@@ -1409,6 +1409,7 @@ internal static class CssSyntaxAdapter
                 : token is "none" or "block" or "flex" or "grid" or "revert" or "revert-layer" ? null
                 : token is "inline-block" or "inline-flex" or "inline-grid"
                     ? CssStylesheets.InlineLevelDisplayError(token, hostSelectors, hostElement)
+                : token == "inline" && CssStylesheets.InlineDisplayError(hostSelectors, hostElement) is null ? null
                 : CssStylesheets.TablePartDisplayError(token, hostSelectors, hostElement);
             if (displayError is not null)
                 throw new FactsPdfException("FPDF1202", displayError, tokenOffset);

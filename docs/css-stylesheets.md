@@ -376,6 +376,24 @@ pixel. A shifted box makes the line box taller above or below, like Chrome's lin
 computation. `sub` and `sup` get `vertical-align` and a `smaller` font size, and `mark` a yellow
 background with black text, from the user-agent sheet, so author CSS overrides them.
 
+### Inline boxes made of blocks
+
+`display:inline` on a report panel (`div`, `section`, `article`, `header`, `footer`, `main`, `nav`,
+`aside`, `hgroup`, `search`, `blockquote`, `figure`, `figcaption`, `address`), a `dt` or a `dd` makes
+an inline box of it: it is laid out as a `span` with the same style, and keeps the user-agent style of
+its own name (an `address` stays italic, a `dd` keeps its left margin). On an inline element the
+value changes nothing, and on a `hidden` one it shows the element, as in Chrome. The display has to be
+declared by a style rule or attribute directly, not through `var()`, `all` or cascade layers. On a
+paragraph, heading, list, list item, table part or form control, and on the child of a flex or grid
+container (which Chrome makes a block again), it fails with `FPDF1202`; with a visible `outline`,
+which is not painted around the lines of an inline box, it fails with `FPDF1201`.
+
+An empty `display:block` `::before` or `::after` box (`content:""`) in an inline element splits the
+element as in Chrome: it ends the line before it when that line has content and takes no height. It is
+accepted outside tables without margins, padding, borders, background, height, float or position of
+its own, in an element without padding, margins, borders or background and without `text-indent`;
+with content or any of those it fails with `FPDF1201`.
+
 ### Inline-block, inline-flex and inline-grid
 
 `display:inline-block`, `inline-flex` and `inline-grid` on an inline element (`span`, `a`, `b`,
