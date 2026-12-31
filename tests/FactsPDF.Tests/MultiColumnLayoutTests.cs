@@ -205,7 +205,7 @@ public sealed class MultiColumnLayoutTests
     [Test]
     public void ColumnPropertiesOnAFlexContainerDoNothing()
         => Assert.That(Run(Layout("<div style='display:flex;column-count:2'><div>A</div><div>B</div></div>"), "B").X,
-            Is.EqualTo(27.2).Within(1e-9));
+            Is.EqualTo(27.2).Within(LayoutUnit.Points));
 
     [TestCase("<div style='column-count:2;height:30pt'><div>A</div><div>B</div><div>C</div><div>D</div><div>E</div><div>F</div></div>", "FPDF1201")]
     [TestCase("<div style='column-count:2'><div><div style='column-span:all'>A</div></div></div>", "FPDF1201")]

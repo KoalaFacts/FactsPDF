@@ -1012,6 +1012,27 @@ internal static class TextLines
             return advance;
         }
 
+        // A width as Chrome adds it up to break lines and to size a box by its text, in whole layout units
+        // (1/64 pixel): the text of one style is rounded up, an image or an edge of an inline box down.
+        private struct ItemWidth
+        {
+            private double start, items;
+            private bool isFixed;
+            internal readonly double At(double total)
+            {
+                var units = (total - start) * PixelsPerPoint * UnitsPerPixel;
+                return items + (isFixed ? Math.Floor(units + 0.0001) : Math.Ceiling(units - 0.0001)) / UnitsPerPixel / PixelsPerPoint;
+            }
+            internal void NextItem(double total, bool fixedWidth) { items = At(total); start = total; isFixed = fixedWidth; }
+        }
+
+        private bool StartsItem(int index) => all[index].IsFixedWidth || index > 0 && (all[index - 1].IsFixedWidth
+            || !ReferenceEquals(all[index].Style, all[index - 1].Style) || all[index].Level != all[index - 1].Level);
+
+        // The widest line that fits: Chrome rounds the room down to layout units and lets a line take one more.
+        private static double Room(double width)
+            => (Math.Floor(width * PixelsPerPoint * UnitsPerPixel + 0.0001) + 1) / UnitsPerPixel / PixelsPerPoint;
+
         // Fills `current` with the next line and returns whether it ended at a soft wrap.
         private bool BuildLine()
         {
@@ -1020,10 +1041,11 @@ internal static class TextLines
             // Chrome serializes PDF glyph advances in its own rounded width units. The tiny drift is
             // proportional to the line measure, not a fixed slack: wide body paragraphs accumulate
             // about half a point over 100 glyphs while a narrow table cell stays under a tenth.
-            // Browser-recovery documents allow that rounding drift; report mode stays exact.
-            var capacity = measure + (options.QuirksMode ? Math.Min(0.6, Math.Abs(measure) * 0.001) : 0) + 0.000001;
+            // Browser-recovery documents allow that rounding drift; report mode allows only Chrome's one layout unit.
+            var capacity = Math.Max(Room(measure), options.QuirksMode ? measure + Math.Min(0.6, Math.Abs(measure) * 0.001) : double.NegativeInfinity) + 0.000001;
             var fit = 0d;      // width up to the last glyph that cannot hang
             var total = 0d;    // width including hanging spaces
+            var items = new ItemWidth();
             var lastBreak = -1;
             // The break opportunity before the last one, and the line's width without hanging spaces at the last.
             var previousBreak = -1;
@@ -1036,7 +1058,7 @@ internal static class TextLines
             // An inside list marker is inline content of the first line: a first word that fits a whole line
             // but not what the marker leaves moves to the second line, leaving the marker alone on the first.
             if (firstLine && firstMarker is { Inside: true } && firstLineMarkerInset > 0 && Has(start) && all[start].Scalar != 10
-                && FirstSegmentWidth(start) is var segmentWidth && segmentWidth > capacity && segmentWidth <= available + 0.000001)
+                && FirstSegmentWidth(start) is var segmentWidth && segmentWidth > capacity && segmentWidth <= Room(available) + 0.000001)
             {
                 current.Clear();
                 width = 0;
@@ -1059,7 +1081,8 @@ internal static class TextLines
                 }
                 var advance = Advance(glyph, offset + total);
                 var hangs = Hangs(glyph);
-                var candidate = hangs ? fit : total + advance;
+                if (StartsItem(i)) items.NextItem(total, glyph.IsFixedWidth);
+                var candidate = hangs ? fit : items.At(total + advance);
                 if (!glyph.Style.NoWrap && candidate > capacity)
                 {
                     if (lastBreak > start)
@@ -1082,7 +1105,7 @@ internal static class TextLines
                     }
                 }
                 total += advance;
-                if (!hangs) fit = total;
+                if (!hangs) fit = candidate;
             }
             if (end < 0) { end = all.Count; next = all.Count; }
             if (paragraph.Runs.Count == 1 && paragraph.Runs[0] is FieldTextRun field && (++fieldLines > field.MaxLines || fit > capacity + 0.001))
@@ -1310,6 +1333,7 @@ internal static class TextLines
             Open(double.NaN);
             var indent = paragraph.Style.FirstLineIndent.Value;
             double min = 0, max = 0, line = 0, segment = 0, hanging = 0;
+            ItemWidth lineItems = new(), segmentItems = new();
             var firstLineOfText = true;
             var firstSegment = true;
             var lineStarted = false;
@@ -1320,10 +1344,11 @@ internal static class TextLines
                     segment -= all[carrier].Kern;
                 if (segment > 0)
                 {
+                    segment = segmentItems.At(segment);
                     min = Math.Max(min, firstLineOfText && firstSegment ? segment + indent : segment);
                     firstSegment = false;
                 }
-                segment = 0; hanging = 0;
+                segment = 0; hanging = 0; segmentItems = new();
             }
             for (var i = 0; Has(i); i++)
             {
@@ -1332,8 +1357,9 @@ internal static class TextLines
                 if (glyph.Scalar == 10)
                 {
                     EndSegment();
+                    line = lineItems.At(line);
                     max = Math.Max(max, lineStarted && firstLineOfText ? line + indent : line);
-                    line = 0; firstLineOfText = false; lineStarted = false; hanging = 0;
+                    line = 0; lineItems = new(); firstLineOfText = false; lineStarted = false; hanging = 0;
                     continue;
                 }
                 lineStarted = true;
@@ -1341,6 +1367,7 @@ internal static class TextLines
                 if (!glyph.Style.NoWrap && i > 0 && all[i - 1].Scalar != 10
                     && (glyph.Style.BreakAnywhere || glyph.Style.BreakWordsByWordBreak || MayWrapBefore(i)))
                     EndSegment(i);
+                if (StartsItem(i)) { lineItems.NextItem(line, glyph.IsFixedWidth); segmentItems.NextItem(segment, glyph.IsFixedWidth); }
                 line += advance;
                 if (Hangs(glyph)) { hanging += advance; continue; }
                 // An inline-block of automatic width contributes its min-content outer width to the
@@ -1358,6 +1385,7 @@ internal static class TextLines
                 if (glyph.Scalar == 32) min = Math.Max(min, firstLineOfText && firstSegment ? advance + indent : advance);
             }
             EndSegment();
+            line = lineItems.At(line);
             max = Math.Max(max, lineStarted && firstLineOfText ? line + indent : line);
             return (min, Math.Max(min, max));
         }

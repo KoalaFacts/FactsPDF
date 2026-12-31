@@ -56,7 +56,7 @@ public sealed class CssTableTests
     {
         var page = Layout("<div class='t'><div class='c'>one</div><div class='c'>two</div></div>");
         Assert.That(Run(page, "one").X, Is.EqualTo(15).Within(0.001));
-        Assert.That(Run(page, "two").X, Is.EqualTo(15 + Run(page, "one").Width).Within(0.001));
+        Assert.That(Run(page, "two").X, Is.EqualTo(15 + Run(page, "one").Width).Within(LayoutUnit.Points));
         var spaced = Layout("<div class='t' style='border-spacing:10px'><div class='c'>one</div><div class='c'>two</div></div>");
         Assert.That(Run(spaced, "one").X, Is.EqualTo(15 + 7.5).Within(0.001));
     }

@@ -61,7 +61,7 @@ public sealed class FlexLayoutTests
     {
         var pages = Layout("<div style='display:flex;justify-content:space-between'><div>AA</div><div>BBB</div></div>");
         Assert.That(Run(pages, "AA").X, Is.EqualTo(20).Within(1e-9));
-        Assert.That(Run(pages, "BBB").X, Is.EqualTo(280 - 21.6).Within(1e-9));
+        Assert.That(Run(pages, "BBB").X, Is.EqualTo(280 - 21.6).Within(LayoutUnit.Points));
         Assert.That(Run(pages, "AA").Baseline, Is.EqualTo(FirstBaseline).Within(1e-9));
         Assert.That(Run(pages, "BBB").Baseline, Is.EqualTo(FirstBaseline).Within(1e-9));
     }
@@ -78,8 +78,8 @@ public sealed class FlexLayoutTests
     public void JustifyContentDistributesTheFreeSpace(string value, double first, double second)
     {
         var pages = Layout($"<div style='display:flex;justify-content:{value}'><div>AA</div><div>B</div></div>");
-        Assert.That(Run(pages, "AA").X, Is.EqualTo(first).Within(1e-6));
-        Assert.That(Run(pages, "B").X, Is.EqualTo(second).Within(1e-6));
+        Assert.That(Run(pages, "AA").X, Is.EqualTo(first).Within(LayoutUnit.Points));
+        Assert.That(Run(pages, "B").X, Is.EqualTo(second).Within(LayoutUnit.Points));
     }
 
     [Test]
@@ -89,7 +89,7 @@ public sealed class FlexLayoutTests
             "<div>BB</div></div>")[0];
         var box = page.PaintBoxes.Single();
         Assert.That(box.X, Is.EqualTo(20).Within(1e-9));
-        Assert.That(box.Width, Is.EqualTo(260 - 10 - 14.4).Within(1e-9));
+        Assert.That(box.Width, Is.EqualTo(260 - 10 - 14.4).Within(LayoutUnit.Points));
         Assert.That(page.Runs.Single(run => run.Text == "BB").X, Is.EqualTo(280 - 14.4).Within(1e-9));
     }
 
@@ -107,7 +107,7 @@ public sealed class FlexLayoutTests
     public void GapShorthandSetsTheColumnGap()
     {
         var pages = Layout("<div style='display:flex;gap:4pt 12pt'><div>A</div><div>B</div></div>");
-        Assert.That(Run(pages, "B").X, Is.EqualTo(20 + 7.2 + 12).Within(1e-9));
+        Assert.That(Run(pages, "B").X, Is.EqualTo(20 + 7.2 + 12).Within(LayoutUnit.Points));
     }
 
     [Test]
@@ -119,7 +119,7 @@ public sealed class FlexLayoutTests
         var b = string.Join(' ', Enumerable.Repeat("B", 10));
         var page = Layout($"<div style='display:flex'><div>{a}</div><div>{b}</div></div>")[0];
         var second = page.Runs.Where(run => run.Text.StartsWith('B')).Min(run => run.X);
-        Assert.That(second, Is.EqualTo(20 + 280.8 - 157.6 * 280.8 / 417.6).Within(1e-6));
+        Assert.That(second, Is.EqualTo(20 + 280.8 - 157.6 * 280.8 / 417.6).Within(LayoutUnit.Points));
     }
 
     [Test]
@@ -135,7 +135,7 @@ public sealed class FlexLayoutTests
     {
         var spans = Layout("<div style='display:flex;justify-content:space-between'><span>AB</span> <span>CD</span></div>");
         Assert.That(Run(spans, "AB").X, Is.EqualTo(20).Within(1e-9));
-        Assert.That(Run(spans, "CD").X, Is.EqualTo(280 - 14.4).Within(1e-9));
+        Assert.That(Run(spans, "CD").X, Is.EqualTo(280 - 14.4).Within(LayoutUnit.Points));
         var text = Layout("<div style='display:flex;justify-content:space-between'>Label<span>VAL</span></div>");
         Assert.That(Run(text, "Label").X, Is.EqualTo(20).Within(1e-9));
         Assert.That(Run(text, "VAL").X, Is.EqualTo(280 - 21.6).Within(1e-9));
@@ -165,7 +165,7 @@ public sealed class FlexLayoutTests
         var page = Layout("<ul style='list-style:none'><li style='display:flex;justify-content:space-between'>" +
             "<span>A</span><span>B</span></li></ul>")[0];
         Assert.That(page.Discs, Is.Empty);
-        Assert.That(page.Runs.Single(run => run.Text == "B").X, Is.EqualTo(280 - 7.2).Within(1e-9));
+        Assert.That(page.Runs.Single(run => run.Text == "B").X, Is.EqualTo(280 - 7.2).Within(LayoutUnit.Points));
     }
 
     [Test]
@@ -211,7 +211,7 @@ public sealed class FlexLayoutTests
             .PaintBoxes.Single();
         Assert.That(box.Top, Is.EqualTo(20).Within(1e-9));
         Assert.That(box.Height, Is.EqualTo(28.8).Within(1e-9));
-        Assert.That(box.X, Is.EqualTo(27.2).Within(1e-9));
+        Assert.That(box.X, Is.EqualTo(27.2).Within(LayoutUnit.Points));
     }
 
     [Test]
@@ -230,14 +230,14 @@ public sealed class FlexLayoutTests
     {
         var pages = Layout("<div style='display:flex'><div style='order:2'>A</div><div>B</div></div>");
         Assert.That(Run(pages, "B").X, Is.EqualTo(20).Within(1e-9));
-        Assert.That(Run(pages, "A").X, Is.EqualTo(27.2).Within(1e-9));
+        Assert.That(Run(pages, "A").X, Is.EqualTo(27.2).Within(LayoutUnit.Points));
     }
 
     [Test]
     public void AutoMarginsTakeTheFreeSpaceBeforeJustifyContent()
     {
         var pages = Layout("<div style='display:flex;justify-content:center'><div style='margin-left:auto'>A</div></div>");
-        Assert.That(Run(pages, "A").X, Is.EqualTo(280 - 7.2).Within(1e-9));
+        Assert.That(Run(pages, "A").X, Is.EqualTo(280 - 7.2).Within(LayoutUnit.Points));
     }
 
     [Test]
@@ -308,7 +308,7 @@ public sealed class FlexLayoutTests
         // The line is as tall as the image with its vertical margins, so the next block moves down by both.
         Assert.That(Run([plain], "B").Baseline - Run([moved], "B").Baseline, Is.EqualTo(10).Within(1e-9));
         var pushed = Layout(Row("margin-left:auto"), options)[0];
-        Assert.That(pushed.Images.Single().X, Is.EqualTo(400 - 20 - 7.2 - 60).Within(1e-9));
+        Assert.That(pushed.Images.Single().X, Is.EqualTo(400 - 20 - 7.2 - 60).Within(LayoutUnit.Points));
     }
 
     [Test]

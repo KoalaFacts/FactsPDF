@@ -197,7 +197,7 @@ public sealed class TableAutoLayoutTests
     public void ImageCellsUseTheImageOuterWidth()
     {
         var html = Table("<tr><td><img src='logo' style='padding:2pt'></td><td>AB</td></tr>");
-        Assert.That(Widths(html, TableImageTests.Options()), Is.EqualTo(new[] { 28d, 12d }));
+        Assert.That(Widths(html, TableImageTests.Options()), Is.EqualTo(new[] { 28d, 12d }).Within(LayoutUnit.Points));
     }
 
     // An image sized by a percentage has nothing to resolve against while the columns are measured: its
@@ -217,8 +217,8 @@ public sealed class TableAutoLayoutTests
     {
         var html = Table($"<tr><td><img src='logo' style='{imageStyle}'></td><td style='white-space:nowrap'>ABCD</td></tr>", "font-size:10pt;" + tableStyle);
         var page = TableLayoutTests.Layout(html, TableImageTests.Options()).First();
-        Assert.That(Widths(html, TableImageTests.Options())[0], Is.EqualTo(column).Within(0.0001));
-        Assert.That(page.Images.Single().Width, Is.EqualTo(image).Within(0.0001));
+        Assert.That(Widths(html, TableImageTests.Options())[0], Is.EqualTo(column).Within(LayoutUnit.Points));
+        Assert.That(page.Images.Single().Width, Is.EqualTo(image).Within(LayoutUnit.Points));
     }
 
     // Percentages that need the row height or a resolved width for the cell's own box still fail.
