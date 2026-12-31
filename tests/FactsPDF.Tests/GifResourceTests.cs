@@ -129,6 +129,17 @@ public sealed class GifResourceTests
     }
 
     [Test]
+    public void ADataUrlDrawsTheImageAsABoundOneAndAsABackground()
+    {
+        var gif = Gif(2, 2, Frame(0, 0, 2, 2, Codes(Four)), Palette);
+        var url = "data:image/gif;base64," + Convert.ToBase64String(gif);
+        Assert.That(PngFixture.Pdf(PdfImage.FromBytes(gif), html: $"<img src='{url}'>"),
+            Is.EqualTo(PngFixture.Pdf(PdfImage.FromBytes(gif))));
+        var background = PngFixture.Pdf(PdfImage.FromBytes(gif), html: "<div style='background:url(logo) no-repeat'>a</div>");
+        Assert.That(PngFixture.ImageObjects(background)[0].Pixels, Is.EqualTo(Palette));
+    }
+
+    [Test]
     public void TheLimitsOfAPngApply()
     {
         var gif = Gif(2, 2, Frame(0, 0, 2, 2, Codes(Four)), Palette);
