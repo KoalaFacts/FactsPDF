@@ -985,6 +985,10 @@ internal static class HtmlDocumentReader
             // The hint makes its box a containing block in Chrome, and it is not kept on the box here.
             else if (sheets.WillChangeContains || AnyFrame(stack, f => f.BoxStyle.ContainsHint))
                 refused = "inside a box with a will-change that names transform, filter, contain, position or a property like them, which makes that box its containing block,";
+            // Chrome places it in the grid area its grid-row and grid-column name, not in the padding box.
+            else if (host > 0 && stack[host].BoxStyle.IsGridContainer
+                && (box.Flex.RowStart != default || box.Flex.RowEnd != default || box.Flex.ColumnStart != default || box.Flex.ColumnEnd != default))
+                refused = "with a grid-row or grid-column, which places it in a grid area of the grid that is its containing block,";
             else if (host > 0 && (stack[host].Box is null || !Placeable(host))) refused = "whose containing block is an inline element, or is or lies in an inline-block or columns,";
             else if (TranslucentHolder(host)) refused = "inside a translucent or transformed absolutely positioned box";
             else if (style.RightToLeft || (host > 0 ? stack[host].Style : stack[^1].Style).RightToLeft) refused = "in right-to-left content";
