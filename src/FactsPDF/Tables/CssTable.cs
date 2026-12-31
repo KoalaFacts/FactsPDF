@@ -153,9 +153,9 @@ internal static class CssTable
         // display:table box (HtmlDocumentReader.PlaceOutOfFlow).
         var moved = box.Offsets is { Top: not null } or { Right: not null } or { Bottom: not null } or { Left: not null } or { ZIndex: not null };
         if (box.Float != BoxFloat.None || box.RelativePosition && moved || box.AbsolutePosition || box.Flex.IsMultiColumn || box.ClipsX || box.ClipsY
-            || box.MinWidth is not null || box.MaxWidth is not null || box.Height is { IsPercent: true })
+            || box.Height is { IsPercent: true })
             throw new FactsPdfException("FPDF1201",
-                "A display:table-cell box supports a width, a height, padding, borders, a background and vertical-align; not a float, offsets, overflow, columns, min-width, max-width or a percentage height.",
+                "A display:table-cell box supports a width, min-width, max-width, a height, padding, borders, a background and vertical-align; not a float, offsets, overflow, columns or a percentage height.",
                 cell.SourceOffset);
         // Margins do not apply to a cell, and Chrome sizes no cell by min-height or max-height.
         return box with

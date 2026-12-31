@@ -149,7 +149,7 @@ public sealed class MinMaxWidthTests
     [TestCase("<p style='min-width:env(x)'>Function</p>", "FPDF1202")]
     [TestCase("<style>.never{max-width:3rex}</style><p>A</p>", "FPDF1202")]
     [TestCase("<img src='logo' style='min-width:-1rem'>", "FPDF1202")]
-    [TestCase("<table><tr><td style='max-width:50pt'>A</td></tr></table>", "FPDF1201")]
+    [TestCase("<table><tr><td style='max-width:50%'>A</td></tr></table>", "FPDF1302")]
     [TestCase("<table><colgroup><col style='width:80pt'></colgroup><tbody><tr><td><p style='max-width:50pt'>Bad cell</p></td></tr></tbody></table>", "FPDF1201")]
     public void InvalidOrInapplicableConstraintsPreserveExistingOutput(string html, string code)
         => Reject(html, code);

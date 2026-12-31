@@ -90,8 +90,26 @@ internal static class TableAutoLayout
                 int column = cell.Column;
                 var (min, max) = CellWidths(cell, options, resolved, cancellation);
                 var width = cell.BoxStyle.Width;
+                // min-width and max-width on a cell bound what its content asks for, the minimum as much as
+                // the maximum, and its width; min-width wins. They do not make the column a constrained one
+                // (measured in Chrome 158 on 18 tables).
+                var (lower, upper) = WidthLimits(cell);
+                if (upper is { } most)
+                {
+                    if (most < min - 0.0001 && most >= (lower ?? 0))
+                        throw Geometry("A max-width on a table cell below the width of its widest word or box, which then overflows the cell, is not supported.", cell.SourceOffset);
+                    min = Math.Min(min, most);
+                    max = Math.Min(max, most);
+                }
+                if (lower is { } least)
+                {
+                    min = Math.Max(min, least);
+                    max = Math.Max(max, least);
+                }
                 if (cell.ColumnSpan != 1)
                 {
+                    if (lower is not null || upper is not null)
+                        throw Geometry("min-width and max-width on a cell that spans columns are not supported.", cell.SourceOffset);
                     if (width is not null)
                         throw Geometry("A spanning cell cannot have its own width in automatic table layout.", cell.SourceOffset);
                     var inner = spacing * (cell.ColumnSpan - 1);
@@ -100,7 +118,12 @@ internal static class TableAutoLayout
                 }
                 var cellConstrained = width is { IsPercent: false };
                 if (width is { IsPercent: false } fixedWidth)
-                    max = Math.Max(min, fixedWidth.Value + (cell.BoxStyle.BorderBoxSizing ? 0 : Edges(cell.BoxStyle)));
+                {
+                    var asked = fixedWidth.Value + (cell.BoxStyle.BorderBoxSizing ? 0 : Edges(cell.BoxStyle));
+                    max = Math.Max(min, Math.Max(lower ?? 0, Math.Min(asked, upper ?? double.MaxValue)));
+                }
+                else if (width is not null && (lower is not null || upper is not null))
+                    throw Geometry("A percentage width on a table cell with a min-width or max-width is not supported.", cell.SourceOffset);
                 if (!measured[column])
                 {
                     tracks[column] = min;
@@ -138,6 +161,17 @@ internal static class TableAutoLayout
             }
         }
         return columns;
+    }
+
+    // A cell's min-width and max-width as widths of its border box.
+    private static (double? Lower, double? Upper) WidthLimits(TableCell cell)
+    {
+        var box = cell.BoxStyle;
+        if (box.MinWidth is null && box.MaxWidth is null) return default;
+        if (box.MinWidth is { IsPercent: true } || box.MaxWidth is { IsPercent: true })
+            throw Geometry("A percentage min-width or max-width on a table cell is not supported.", cell.SourceOffset);
+        var edges = box.BorderBoxSizing ? 0 : Edges(box);
+        return (box.MinWidth is { } lower ? lower.Value + edges : null, box.MaxWidth is { } upper ? upper.Value + edges : null);
     }
 
     /// <summary>

@@ -124,7 +124,7 @@ public sealed class CssTableTests
     [TestCase("<p class='t'>a</p>", "FPDF1202")]
     [TestCase("<div class='t' style='float:left;width:50%'><div class='c'>a</div></div>", "FPDF1201")]
     [TestCase("<table><tr><td><div class='t' style='float:left'><div class='c'>a</div></div></td></tr></table>", "FPDF1201")]
-    [TestCase("<div class='t'><div class='c' style='max-width:50px'>a</div></div>", "FPDF1201")]
+    [TestCase("<div class='t'><div class='c' style='max-width:50%'>a</div></div>", "FPDF1302")]
     [TestCase("<div class='t'><div class='c' style='position:relative;top:5px'>a</div></div>", "FPDF1201")]
     [TestCase("<div style='position:relative'><div class='t'><div class='c'><div style='position:absolute;top:0'>a</div></div></div></div>", "FPDF1202")]
     public void WhatIsNotLaidOutLikeChromeIsRefused(string html, string code)
