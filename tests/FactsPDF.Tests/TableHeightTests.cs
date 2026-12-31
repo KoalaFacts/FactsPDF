@@ -71,6 +71,21 @@ public sealed class TableHeightTests
             Is.EqualTo(Pdf($"<table style='{Lines}'>{Head}<tbody><tr style='height:125px'><td>a</td></tr><tr style='height:125px'><td>b</td></tr></tbody>{Foot}</table>")));
     }
 
+    // Chrome's own numbers: 20px lines, the extra height shared among the groups by their heights
+    // with the spacing inside them, then among each group's rows.
+    [TestCase("", "<tbody><tr><td>a</td></tr></tbody><tbody><tr style='height:40px'><td>b</td></tr></tbody>", 300, new[] { 100, 200 })]
+    [TestCase("", "<tbody><tr style='height:20px'><td>a</td></tr><tr><td>b</td></tr></tbody><tbody><tr style='height:40px'><td>c</td></tr></tbody>", 160, new[] { 20, 60, 80 })]
+    [TestCase("", "<tbody><tr><td>a</td></tr></tbody><tbody><tr style='height:30px'><td>b</td></tr><tr></tr></tbody>", 100, new[] { 40, 30, 30 })]
+    [TestCase("border-spacing:10px;", "<tbody><tr><td>a</td></tr><tr><td>b</td></tr></tbody><tbody><tr><td>c</td></tr></tbody>", 170, new[] { 45, 45, 40 })]
+    [TestCase("", "<thead><tr><td>h</td></tr></thead><tfoot><tr><td>f</td></tr></tfoot>", 100, new[] { 50, 50 })]
+    public void RowGroupsShareTheExtraHeightBeforeTheirRows(string style, string groups, int height, int[] rows)
+    {
+        var css = $"<style>table{{border-spacing:0;font-size:16px;line-height:20px;{style}}}td{{padding:0;background:#cde}}</style>";
+        var page = TableLayoutTests.Layout($"{css}<table style='height:{height}px'>{groups}</table>").Single();
+        Assert.That(page.PaintBoxes.Select(box => Math.Round(box.Height / 0.75, 2)),
+            Is.EqualTo(rows.Where((_, row) => row < page.PaintBoxes.Count).Select(row => (double)row)));
+    }
+
     // The editors that write height:54px on a table of three 20px rows change nothing by it.
     [Test]
     public void AHeightTheRowsAlreadyExceedChangesNothing()
