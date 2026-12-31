@@ -14,11 +14,6 @@
     "code": "FPDF1201",
     "reason": "CSS property 'border' is not supported on this table element."
   },
-  "css.border-style/dotted-double": {
-    "outcome": "refused",
-    "code": "FPDF1201",
-    "reason": "A dotted border side cannot share a box with a double, groove, ridge, inset or outset side."
-  },
   "css.border/cell-p-border": {
     "outcome": "refused",
     "code": "FPDF1201",
@@ -147,11 +142,6 @@
     "reason": "Changing the list-item counter is supported only with counter-increment or counter-set on a list item."
   },
   "css.display/display-contents": {
-    "outcome": "refused",
-    "code": "FPDF1202",
-    "reason": "Report display supports only block, flex, grid and none."
-  },
-  "css.display/display-table": {
     "outcome": "refused",
     "code": "FPDF1202",
     "reason": "Report display supports only block, flex, grid and none."
@@ -728,11 +718,6 @@
     "code": "FPDF1201",
     "reason": "CSS property 'margin-top' is only supported on paragraphs/headings or scoped report panels."
   },
-  "html.td/td-min-width": {
-    "outcome": "refused",
-    "code": "FPDF1201",
-    "reason": "Box sizing constraints are supported only on ordinary blocks, tables and direct images."
-  },
   "html.th/th-scope": {
     "outcome": "refused",
     "code": "FPDF1103",
@@ -780,8 +765,8 @@
   },
   "selector.pseudo-element/before-table": {
     "outcome": "refused",
-    "code": "FPDF1202",
-    "reason": "Report display supports only block, flex, grid and none."
+    "code": "FPDF1201",
+    "reason": "display:table on ::before or ::after is supported only as the blank box of a clearfix (content \"\" or spaces) in a report panel outside tables, lists and flex or grid containers."
   },
   "text.font-shaping/features": {
     "outcome": "refused",
