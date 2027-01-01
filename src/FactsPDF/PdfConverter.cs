@@ -110,6 +110,8 @@ internal static class PdfConverter
                 "Media queries read a page area other than the one the page prints on (@page margins in em or rem on a non-initial root font size); not supported.");
         if (document.PageRules is { } printPage)
             options = printPage.SnapContentArea(options);
+        var authored = options;
+        options = CssPageRules.GrowRemainingHeight(document.PageRules, options);
         // Page furniture is drawn in fixed black text, which Chrome would draw in the dark scheme's CanvasText.
         if (document.Dark && (options.PageFurniture is not null || options.PageNumbers || options.HeaderText is not null
             || options.FooterText is not null || document.PageRules?.HasMarginBoxes == true))
@@ -133,7 +135,7 @@ internal static class PdfConverter
         {
             // Chrome shrinks against its print area, which is in whole CSS pixels: 698px instead of 697.71px on A4
             // with half-inch margins. The wider area changes both the overflow and the ratio, so measure again.
-            var snapped = CssPageRules.SnapRemainingArea(document.PageRules, options);
+            var snapped = CssPageRules.SnapRemainingArea(document.PageRules, authored);
             if (snapped != options)
             {
                 options = snapped;

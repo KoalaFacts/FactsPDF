@@ -525,6 +525,23 @@ internal sealed class CssPageRules
         => SnapContentArea(page, rules is null || !(rules.SetsMargin(3) || rules.SetsMargin(1)),
             rules is null || !(rules.SetsMargin(0) || rules.SetsMargin(2)));
 
+    /// <summary>
+    /// Rounds the height between the vertical margins no @page rule set up to whole CSS pixels, as Chrome does: a line
+    /// that ends in that last fraction stays on the page. The top margin stays where the caller put it.
+    /// </summary>
+    internal static PdfOptions GrowRemainingHeight(CssPageRules? rules, PdfOptions page)
+    {
+        if (page.PageFurniture is not null || page.PageNumbers || page.HeaderText is not null || page.FooterText is not null
+            || rules is not null && (rules.SetsMargin(0) || rules.SetsMargin(2))) return page;
+        var snapped = SnapContentArea(page, horizontal: false, vertical: true);
+        var height = snapped.ContentHeight - page.ContentHeight;
+        return height <= Tolerance ? page : page with
+        {
+            AreaRounding = (page.AreaRounding.Width, height),
+            SideMargins = new PageMargins(page.MarginTop, page.MarginRight, page.MarginBottom - height, page.MarginLeft)
+        };
+    }
+
     private static PdfOptions SnapContentArea(PdfOptions page, bool horizontal, bool vertical)
     {
         var (left, right) = (page.MarginLeft, page.MarginRight);

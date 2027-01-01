@@ -180,9 +180,10 @@ internal static partial class FlexLayout
     }
 
     // Free space along the main axis, as (leading, between) measured from the main start.
-    // reverse is a reverse flex direction (its main start is the physical end).
+    // reverse is a reverse flex direction; fromRight is a row whose main start is its right edge (a reverse row,
+    // or a row in right-to-left content).
     private static (double Leading, double Between) Distribute(FlexJustify justify, double free, int count,
-        bool reverse, bool column, bool safe = false)
+        bool reverse, bool column, bool fromRight, bool safe = false)
     {
         if (free < 0)
         {
@@ -195,11 +196,12 @@ internal static partial class FlexLayout
         var atEnd = justify switch
         {
             FlexJustify.FlexEnd => true,
-            // start and left are the writing-mode start (the left or top edge): the main end of a
-            // reverse direction; right is the physical right of a row and the start of a column.
-            FlexJustify.Start or FlexJustify.Left => reverse,
+            // start and end follow the writing direction: start is the main end of a reverse direction.
+            // left and right are the physical sides of a row; a column takes both as start.
+            FlexJustify.Start => reverse,
             FlexJustify.End => !reverse,
-            FlexJustify.Right => column ? reverse : !reverse,
+            FlexJustify.Left => column ? reverse : fromRight,
+            FlexJustify.Right => column ? reverse : !fromRight,
             _ => false
         };
         return justify switch
@@ -276,6 +278,7 @@ internal static partial class FlexLayout
         var width = line.ContentWidth;
         var usableHeight = options.ContentHeight;
         var reverse = flex.Direction == FlexFlowDirection.RowReverse;
+        var fromRight = reverse != container.Style.RightToLeft;
         var multiLine = flex.Wrap != FlexWrapMode.NoWrap;
         var wrapReverse = flex.Wrap == FlexWrapMode.WrapReverse;
         var gap = Checked(flex.ColumnGap?.Resolve(width) ?? 0, offset);
@@ -327,14 +330,14 @@ internal static partial class FlexLayout
                 }
                 free = 0;
             }
-            var (leading, between) = Distribute(flex.JustifyContent, free, items.Count, reverse, column: false, flex.JustifySafe);
+            var (leading, between) = Distribute(flex.JustifyContent, free, items.Count, reverse, column: false, fromRight, flex.JustifySafe);
 
             // Lay every item out at its resolved width to find its height and baselines.
             var position = leading;
             foreach (var item in items)
             {
                 cancellation.ThrowIfCancellationRequested();
-                item.X = reverse ? line.X + width - position - item.Outer : line.X + position;
+                item.X = fromRight ? line.X + width - position - item.Outer : line.X + position;
                 position += item.Outer + gap + between;
                 item.LayoutWidth = item.Target;
                 LayoutItem(item, options, resolved, usableHeight, stretchedHeight: null, cancellation);
@@ -454,7 +457,7 @@ internal static partial class FlexLayout
                     "Flex items cannot shrink below their content heights to fit the column flex container.", offset);
             free = Math.Max(0, free);
             anyFree |= free > Epsilon;
-            var (leading, between) = Distribute(flex.JustifyContent, free, items.Count, reverse, column: true);
+            var (leading, between) = Distribute(flex.JustifyContent, free, items.Count, reverse, column: true, fromRight: false);
             var position = leading;
             foreach (var item in items)
             {

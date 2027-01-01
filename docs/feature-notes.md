@@ -2715,6 +2715,8 @@ does. Before, both failed. The code is in `src/FactsPDF/Text/TextDirection.cs`, 
 - **Inline boxes** (padding, borders, margins, a background, `vertical-align` or a font size of their own) surround their
   text where the ordering puts it and keep their left and right sides. One that wraps is open at the left of its first
   line and at the right of the next. In left-to-right paragraphs they may hold right-to-left words the same way.
+- **Flex rows** place their first item at the right, and `row-reverse` at the left. `start` and `end` of
+  `justify-content` follow the direction; `left` and `right` are sides of the page.
 - **Floats** keep the side they name, and the text inside starts at the right. The limits of floats in
   left-to-right content apply.
 - **`::before` and `::after`** boxes with `display:block`, such as a clearfix, stand like any other block.
@@ -2724,7 +2726,7 @@ does. Before, both failed. The code is in `src/FactsPDF/Text/TextDirection.cs`, 
 - **Page area:** with a right-to-left `html`, Chrome rounds the right page margin to whole pixels and lets the area
   grow to the left, up to 1.3px from where a left-to-right page starts.
 - **`:dir()`** matches by the nearest `dir` attribute.
-- **Refusals (`FPDF1201`, `FPDF1305`) in right-to-left content:** flex, grid and multi-column containers, lists,
+- **Refusals (`FPDF1201`, `FPDF1305`) in right-to-left content:** column flex containers, grid and multi-column containers, lists,
   form controls, `details`, `fieldset`, inline SVG, inline-blocks, horizontal offsets of positioned boxes, inline-start
   and inline-end sides, `justify-self`, preserved white space, `text-overflow:ellipsis`, an inline box whose text the
   ordering takes apart (it holds one part of a phrase in the other direction), a direction on inline text (`bdi`, `bdo`), and an image or table wider than its block. A line wider than its block starts at the

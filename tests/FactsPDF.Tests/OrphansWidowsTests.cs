@@ -37,6 +37,20 @@ public sealed class OrphansWidowsTests
         Assert.That(output.Position, Is.EqualTo(3));
     }
 
+    // A4 less two 36pt margins is 1026.52px, and Chrome's page is 1027px: a line that ends there stays. One more
+    // pixel moves it. The same holds in a flex row.
+    [TestCase("", 987, 1)]
+    [TestCase("", 988, 2)]
+    [TestCase("display:flex", 987, 1)]
+    [TestCase("display:flex", 988, 2)]
+    public void ALineThatEndsInTheLastPartOfAPixelStaysOnThePage(string style, int height, int pages)
+    {
+        var html = $"<style>body{{margin:0;font-size:12px;line-height:20px}}p{{margin:0}}</style><div style='height:{height}px'></div>"
+            + $"<div style='{style}'><div><p>A</p><p>B</p></div></div>";
+        using var output = new MemoryStream();
+        Assert.That(PdfConverter.Convert(html, output, new() { PageWidth = 595.28, PageHeight = 841.89, Margin = 36 }).PageCount, Is.EqualTo(pages));
+    }
+
     public static IEnumerable<TestCaseData> ChromeSplits()
     {
         TestCaseData Case(string name, string css, string body, string chrome)

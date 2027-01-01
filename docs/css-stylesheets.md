@@ -639,8 +639,9 @@ whole CSS pixel and its span rounds up to the next whole CSS pixel, after each
 margin is rounded down to 1/64 pixel, as in Chromium. With margins near zero the area
 reaches past the PDF page by less than a pixel: A4 without margins is 794 by 1123 pixels. The body wraps
 and paginates in that area. Media queries and viewport-unit resolution use the
-authored dimensions. When the writer supplies all margins, the page area uses
-those point values.
+authored dimensions. When the writer supplies the top and bottom margins, the page
+area starts at their point values and only its height rounds up, so a line that ends in that last
+fraction of a pixel stays on the page; with page furniture the height is exact.
 
 Margin boxes fill the regions of the [structured page furniture](page-furniture-cli.md):
 `@top-left`/`center`/`right` are `HeaderLeft`/`Center`/`Right`
