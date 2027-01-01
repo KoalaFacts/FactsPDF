@@ -125,6 +125,7 @@ internal static class TextLines
         var structure = DocumentStructure.Active;
         line = VisualOrder(line, structure);
         var atom = 0;
+        var lineLeft = x;
         var nextFragment = 0;
         // The boxes open at this point, innermost last: the fragment, where its box began and where its
         // paint goes among the line's images (a box paints under everything inside it).
@@ -151,15 +152,45 @@ internal static class TextLines
             var height = fragment.Ascent + fragment.Descent + fragment.PaddingTop + fragment.PaddingBottom
                 + box.Box.BorderTop.EffectiveWidth + box.Box.BorderBottom.EffectiveWidth;
             var width = Math.Max(0, boxRight - boxLeft);
-            var painted = new PaintedBox(0, 0, width, height, box.Box, box.Style.Color, 0, SourceOffset: box.SourceOffset,
-                OmitLeftEdge: omitLeft, OmitRightEdge: continues);
-            var commands = painted.CommandCount;
-            if (commands == 0) return;
-            charge(commands, box.SourceOffset);
-            if (images is null)
-                throw new FactsPdfException("FPDF1201", "A background or border on an inline element is not supported here (table captions and page headers and footers).", box.SourceOffset);
-            images.Insert(Math.Min(imageIndex, images.Count),
-                new PlacedImage(null, boxLeft, topOrigin - top, width, height, SourceOffset: box.SourceOffset, Decoration: painted));
+            var outlined = InlineBox.HasOutline(box.Box);
+            Place(box.Box.Outline.EffectiveWidth > 0 ? box.Box with { Outline = BorderEdge.Initial } : box.Box, imageIndex);
+            if (!outlined) return;
+            // Chrome joins the outlines of a box's lines, and of the images in it, into one contour.
+            if (omitLeft || continues || width <= 0 || box.Box.HasRoundedCorners || HoldsTallerAtom(topOrigin - top, height, boxLeft, boxRight))
+                throw new FactsPdfException("FPDF1201",
+                    "An outline on an inline element is supported around text on one line, without rounded corners or a taller image or inline-block inside.", box.SourceOffset);
+            Place(BoxStyle.Initial with { Outline = box.Box.Outline, OutlineOffset = box.Box.OutlineOffset }, int.MaxValue);
+
+            void Place(BoxStyle style, int at)
+            {
+                var painted = new PaintedBox(0, 0, width, height, style, box.Style.Color, 0, SourceOffset: box.SourceOffset,
+                    OmitLeftEdge: omitLeft, OmitRightEdge: continues);
+                var commands = painted.CommandCount;
+                if (commands == 0) return;
+                charge(commands, box.SourceOffset);
+                if (images is null)
+                    throw new FactsPdfException("FPDF1201", "A background, border or outline on an inline element is not supported here (table captions and page headers and footers).", box.SourceOffset);
+                images.Insert(Math.Min(at, images.Count),
+                    new PlacedImage(null, boxLeft, topOrigin - top, width, height, SourceOffset: box.SourceOffset, Decoration: painted));
+            }
+        }
+        // Whether an image or inline-block between two places of the line reaches above or below a box.
+        bool HoldsTallerAtom(double top, double height, double left, double right)
+        {
+            if (line.Atoms is null) return false;
+            var at = lineLeft;
+            var next = 0;
+            foreach (var glyph in line.Glyphs)
+            {
+                if (glyph.IsAtom)
+                {
+                    var held = line.Atoms[next++];
+                    var heldTop = topOrigin - baseline - held.Top;
+                    if (at >= left - 0.01 && at < right && (heldTop < top - 0.01 || heldTop + held.Height > top + height + 0.01)) return true;
+                }
+                at += glyph.Width;
+            }
+            return false;
         }
         for (var start = 0; start < line.Glyphs.Count;)
         {
