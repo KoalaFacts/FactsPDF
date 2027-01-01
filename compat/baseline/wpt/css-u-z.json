@@ -1223,7 +1223,9 @@
       "message": "float is supported on report panels (div, section, ...), paragraphs and headings, not on inline elements, images, form controls, tables and their parts, lists, list items, body, html or pseudo-elements."
     },
     "wpt/css/css-ui/outline-004.html": {
-      "outcome": "differs"
+      "outcome": "refused",
+      "code": "FPDF1201",
+      "message": "An outline on an inline element is supported around text on one line, without rounded corners or a taller image or inline-block inside."
     },
     "wpt/css/css-ui/outline-005.html": {
       "outcome": "refused",
@@ -1268,7 +1270,9 @@
       "message": "Box length is outside the bounded nonnegative range."
     },
     "wpt/css/css-ui/outline-016.html": {
-      "outcome": "differs"
+      "outcome": "refused",
+      "code": "FPDF1201",
+      "message": "An outline on an inline element is supported around text on one line, without rounded corners or a taller image or inline-block inside."
     },
     "wpt/css/css-ui/outline-019.html": {
       "outcome": "refused",
@@ -1276,7 +1280,7 @@
       "message": "A display:table-row or display:table-cell box outside a display:table box (which a browser wraps in anonymous table boxes) is not supported."
     },
     "wpt/css/css-ui/outline-020.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-ui/outline-021.html": {
       "outcome": "refused",
