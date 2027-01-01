@@ -266,7 +266,6 @@ internal static class TableLayout
             ? Math.Max(0, Checked(lower.Resolve(item.ContainingWidth), table.SourceOffset) - constraintEdges) : null;
         double? maxWidth = table.FixedOuterWidth is null && style.MaxWidth is { } upper
             ? Math.Max(0, Checked(upper.Resolve(item.ContainingWidth), table.SourceOffset) - constraintEdges) : null;
-        var room = specifiedWidth is null ? item.AvailableWidth : item.Room;
         var tracks = new double[table.Columns.Count];
         // Unless every column has an explicit width, columns use automatic layout;
         // with auto table width the table then shrinks to its max-content width.
@@ -323,11 +322,11 @@ internal static class TableLayout
         var layoutMin = minWidth is null ? (double?)null : minWidth - gaps;
         if (captionFloor is { } captionTrackFloor && captionTrackFloor > (layoutMin ?? double.NegativeInfinity)) layoutMin = captionTrackFloor;
         var width = fixedLayout ? fixedWidth : automatic
-            ? TableAutoLayout.Resolve(table, constrainedWidth - gaps, room - edges.Left - edges.Right - gaps, tracks,
+            ? TableAutoLayout.Resolve(table, constrainedWidth - gaps, (specifiedWidth is null ? item.AvailableWidth : item.Room) - edges.Left - edges.Right - gaps, item.Room - edges.Left - edges.Right - gaps, tracks,
                 options, resolved, cancellation, layoutMin, maxWidth - gaps) + gaps
             : specifiedWidth ?? item.AvailableWidth - edges.Left - edges.Right;
         var outerWidth = width + edges.Left + edges.Right;
-        if (width <= 0 || outerWidth > room + 0.000001)
+        if (width <= 0 || outerWidth > item.Room + 0.000001)
             throw Geometry("Table outer width exceeds containing content width or is zero.", table.SourceOffset);
         if (width - gaps <= 0)
             throw Geometry("Table content width must exceed its border-spacing.", table.SourceOffset);
@@ -362,10 +361,10 @@ internal static class TableLayout
                 // or grow in proportion to their widths; an auto-width table shrinks to their sum
                 // (chrome-ref c12 spacing-fixed-cols-full, spacing-fixed-cols).
                 automatic = true;
-                width = TableAutoLayout.Resolve(table, specifiedWidth - gaps, room - edges.Left - edges.Right - gaps,
+                width = TableAutoLayout.Resolve(table, specifiedWidth - gaps, item.AvailableWidth - edges.Left - edges.Right - gaps, item.Room - edges.Left - edges.Right - gaps,
                     tracks, options, resolved, cancellation, minWidth - gaps, maxWidth - gaps) + gaps;
                 outerWidth = width + edges.Left + edges.Right;
-                if (width <= 0 || outerWidth > room + 0.000001)
+                if (width <= 0 || outerWidth > item.Room + 0.000001)
                     throw Geometry("Table outer width exceeds containing content width or is zero.", table.SourceOffset);
             }
             else if (grid is not null && authored != width)

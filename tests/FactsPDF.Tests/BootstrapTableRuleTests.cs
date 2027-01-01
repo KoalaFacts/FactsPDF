@@ -86,6 +86,15 @@ public sealed class BootstrapTableRuleTests
         Assert.That(page.PaintBoxes.Single(box => box.Style.BackgroundColor is not null).X, Is.EqualTo(50).Within(1e-6));
     }
 
+    [Test]
+    public void ABlockImageInACellTakesMargins()
+    {
+        double X(string margin) => Layout("<table width=200><tr><td>" + Image.Replace("MARGIN", "display:block;" + margin) + "</table>").Single().Images.Single().X;
+        // The cell is 150pt wide with 4pt of padding: 142pt for an image of 30pt.
+        Assert.That(X("margin:0 auto"), Is.EqualTo(20 + 4 + 56).Within(1e-6));
+        Assert.That(X("margin-left:10pt"), Is.EqualTo(20 + 4 + 10).Within(1e-6));
+    }
+
     private const string Image = "<img alt='' style='width:30pt;height:20pt;MARGIN' src='data:image/gif;base64,R0lGODlhAQABAPAAAP8AAAAAACH5BAAAAAAALAAAAAABAAEAAAICRAEAOw=='>";
 
     [Test]

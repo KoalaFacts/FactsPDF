@@ -2304,12 +2304,13 @@ internal sealed class CssStylesheets
                 subject is not ("ol" or "ul" or "menu" or "li") && uaSubject != "summary")
             {
                 // list-style is inherited, so on a block container it reaches the lists below it (an ul or
-                // ol keeps its own user-agent type; the position is inherited). Elements that cannot
-                // hold a list (inline text, br, img, svg, hr, col) take the validated value and drop it.
-                if (subject is "br" or "img" or "svg" or "hr" or "col" || HtmlDocumentReader.InlineTag(subject)) return;
-                if (!(HtmlDocumentReader.ParagraphTag(subject) || HtmlDocumentReader.Container(subject)))
-                    throw new FactsPdfException("FPDF1201",
-                        "List marker properties are supported on lists, list items and block containers, not on table parts.", declaration.Offset);
+                // ol keeps its own user-agent type; the position is inherited), and so on a table and its parts.
+                // Other elements (inline text, br, img, svg, hr, col, form controls) take the validated value and drop it.
+                var tablePart = subject is "table" or "caption" or "thead" or "tbody" or "tfoot" or "tr" or "td" or "th";
+                if (!(tablePart || HtmlDocumentReader.ParagraphTag(subject) || HtmlDocumentReader.Container(subject))) return;
+                // Automatic column widths do not count a marker inside its item.
+                if (tablePart && declaration is { Property: CssProperty.ListStylePosition, Value: "inside" })
+                    throw new FactsPdfException("FPDF1201", "list-style-position:inside is not supported on tables and their parts.", declaration.Offset);
             }
             // vertical-align applies only to inline-level and table-cell boxes; on a block box (a paragraph,
             // heading, panel, list, table or rule) any valid value changes nothing, as in a browser. An

@@ -107,9 +107,7 @@ public sealed class TableHorizontalMarginTests
         Assert.That(Cell("<style>table{margin-left:0}table{margin:0 auto}</style>" + Table("width:100pt")).X, Is.EqualTo(150).Within(0.001));
     }
 
-    // Still refused: an inline-table is an inline-level box, a flex or grid container places its items itself,
-    // and a table may not run past the page area.
-    [TestCase("<table style='width:90%;margin-left:20%'><tr><td>T</td></tr></table>", "FPDF1302")]
+    // Still refused: an inline-table is an inline-level box, a flex or grid container places its items itself.
     [TestCase("<table style='display:inline-table;margin-left:20pt'><tr><td>T</td></tr></table>", "FPDF1201")]
     [TestCase("<div style='display:flex'><table style='margin-left:auto'><tr><td>T</td></tr></table></div>", "FPDF1201")]
     [TestCase("<table style='margin-left:-5pt'><tr><td>T</td></tr></table>", "FPDF1201")]

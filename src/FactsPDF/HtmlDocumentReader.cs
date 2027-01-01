@@ -1698,8 +1698,13 @@ internal static class HtmlDocumentReader
                     var box = node.BoxStyle;
                     if (box.MarginTop.Value != 0 || box.MarginRight.Value != 0 || box.MarginBottom.Value != 0 || box.MarginLeft.Value != 0
                         || box.MarginLeftAuto || box.MarginRightAuto)
-                        throw new FactsPdfException("FPDF1201", $"Margins on a block {name} directly in a table cell are not supported; wrap it in a div.", offset);
-                    cell.Contents.Add(new TableCellImage(node));
+                    {
+                        // The margins are laid out by the block tree, in a block of the cell's width.
+                        var around = new BlockNode("div", stack[^1].Style, BoxStyle.Initial, offset);
+                        around.Children.Add(node);
+                        cell.Contents.Add(new TableCellBlock(around));
+                    }
+                    else cell.Contents.Add(new TableCellImage(node));
                 }
                 else children.Add(node);
                 return;

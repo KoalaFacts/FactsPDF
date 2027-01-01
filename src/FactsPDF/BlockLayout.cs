@@ -60,8 +60,9 @@ internal sealed record LayoutTable(TableNode Node, double X, double AvailableWid
     /// is this less the table's own fixed margins.</summary>
     internal double ContainingWidth { get; init; } = AvailableWidth;
 
-    /// <summary>How wide a table with a width of its own may be: it overflows its containing block to the right, as
-    /// in Chrome, but not the page area (or the cell or item) all of it is laid out in.</summary>
+    /// <summary>How wide a table may be when its width or the content of its columns asks for more than its
+    /// containing block has: it overflows to the right, as in Chrome, which prints a page with content past its right
+    /// edge scaled down (PdfConverter). In a right-to-left block it would overflow to the left, which is not modelled.</summary>
     internal double Room { get; init; } = AvailableWidth;
 }
 internal sealed record LayoutFlexLine(BlockNode Container, double X, double ContentWidth,
@@ -160,7 +161,7 @@ internal static class BlockLayout
                         Checked(table.BoxStyle.MarginBottom.Resolve(frame.ContentWidth), table.SourceOffset))
                     {
                         AutoLeftShare = autoShare, RightToLeft = frame.RightToLeft, ContainingWidth = frame.ContentWidth,
-                        Room = Math.Max(frame.ContentWidth - marginLeft - marginRight,
+                        Room = !frame.RightToLeft ? double.PositiveInfinity : Math.Max(frame.ContentWidth - marginLeft - marginRight,
                             options.MarginLeft + options.ContentWidth - inlineX - marginLeft)
                     };
                     break;

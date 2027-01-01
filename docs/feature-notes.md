@@ -1033,6 +1033,9 @@ script or a player would change fails explicitly instead of printing something e
 - **Table rules Bootstrap 5 sets.** `box-shadow` on the first `thead` paints around its rows and below the cells, and
   repeats with the header; `inset` layers and shadows on other rows and row groups fail (`FPDF1201`).
   `text-align:-webkit-match-parent` takes the side the parent's alignment resolves to.
+- **Tables wider than the page.** A table whose width or columns need more room than its block overflows it to the
+  right, and the page prints scaled down, at most 1.5 times; what is still outside the page area is cut, as in
+  Chrome. In a right-to-left block such a table fails (`FPDF1302`). Content a clipping box cuts does not scale the page.
 - **An `img` without a source** is accepted when it is hidden (`hidden`, `display:none`).
 - **`ruby`, `rt` and `rtc`** still fail `FPDF1102`: Chrome draws `rt` as a half-size annotation above the base
   text and grows the line box and the ruby's width to fit it, which needs inline layout with

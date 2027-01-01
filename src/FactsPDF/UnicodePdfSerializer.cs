@@ -387,6 +387,7 @@ internal static class UnicodePdfSerializer
                 cancellation.ThrowIfCancellationRequested(); content.Clear(); alpha.Clear();
                 marks?.Reset();
                 if (o.PrintShrink != 1) content.Append("q ").AppendInvariant(1 / o.PrintShrink, "0.#######").Append(" 0 0 ").AppendInvariant(1 / o.PrintShrink, "0.#######").Append(" 0 0 cm\n");
+                if (o.CutRight) content.Append("0 0 ").AppendInvariant(o.PageWidth - o.MarginRight, Number).Append(' ').AppendInvariant(o.PageHeight, Number).Append(" re W n\n");
                 if (effects is null || pages[i].Effects.Count == 0)
                 {
                     if (pages[i].PaintBoxes.Count > 0) marks?.Artifact(content);

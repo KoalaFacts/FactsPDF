@@ -75,6 +75,7 @@ internal static class PdfSerializer
                 alpha.Clear();
                 marks?.Reset();
                 if (o.PrintShrink != 1) contents.Append("q ").AppendInvariant(1 / o.PrintShrink, "0.#######").Append(" 0 0 ").AppendInvariant(1 / o.PrintShrink, "0.#######").Append(" 0 0 cm\n");
+                if (o.CutRight) contents.Append("0 0 ").AppendInvariant(o.PageWidth - o.MarginRight, Number).Append(' ').AppendInvariant(o.PageHeight, Number).Append(" re W n\n");
                 if (effects is null || pages[i].Effects.Count == 0)
                 {
                     if (pages[i].PaintBoxes.Count > 0) marks?.Artifact(contents);

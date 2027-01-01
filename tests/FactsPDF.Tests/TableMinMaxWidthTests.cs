@@ -93,8 +93,8 @@ public sealed class TableMinMaxWidthTests
     }
 
     [Test]
-    public void AMinWidthWiderThanTheContainerFailsLikeAnyWideTable()
-        => Fails("<table style='min-width:300pt'><tr><td>T1</td></tr></table>", "FPDF1302");
+    public void AMinWidthWiderThanTheContainerOverflowsLikeAnyWideTable()
+        => Assert.That(Layout("<table style='min-width:300pt'><tr><td>T1</td></tr></table>")[0].LayoutRight, Is.EqualTo(320).Within(0.001));
 
     [Test]
     public void ColumnsStillRejectWidthConstraints()

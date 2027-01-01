@@ -160,6 +160,15 @@ internal static class PdfConverter
                     ? new PageMargins(sides.Top * shrink, sides.Right * shrink, sides.Bottom * shrink, sides.Left * shrink) : null,
             };
             pages = TextLayout.Layout(document, options, cancellationToken);
+            overflow = TextLayout.OverflowRight(pages);
+            if (shrink == MaxPrintShrink && Overflows())
+            {
+                // The clip would also cut what @page paints in the margins.
+                if (options.PageBackground is not null || options.PageOutlineAuto || document.PageRules?.HasMarginBoxes == true)
+                    throw new FactsPdfException("FPDF1302",
+                        "Content more than 1.5 times as wide as the page is cut at the page area, which @page backgrounds, outlines and margin boxes do not support.");
+                options = options with { CutRight = true };
+            }
         }
         bool Overflows() => overflow > options.PageWidth - options.MarginRight + 0.01;
 
