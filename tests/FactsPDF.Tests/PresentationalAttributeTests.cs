@@ -82,6 +82,11 @@ public sealed class PresentationalAttributeTests
     [TestCase("<table><tr><td>Q<table><br><tr><td>A<br>B</td></tr></table></td></tr></table>", "<table><tr><td>Q<br><table><tr><td>A<br>B</td></tr></table></td></tr></table>")]
     public void ALineBreakDirectlyInATableMovesBeforeIt(string html, string moved) => Assert.That(Draw(html), Is.EqualTo(Draw(moved)));
 
+    [TestCase("<table>")]
+    [TestCase("<table><svg></table></svg>", TestName = "an end tag inside svg that closes no table")]
+    public void LineBreaksMovedOutOfATableAreBounded(string table) =>
+        Assert.That(() => Draw(table + string.Concat(Enumerable.Repeat("<br>", 20_000)) + "<tr><td>A</table>"), Throws.InstanceOf<FactsPdfException>());
+
     [Test]
     public void AHiddenImageNeedsNoSource()
     {

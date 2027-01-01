@@ -239,9 +239,8 @@ internal sealed class HtmlImpliedElements
             return;
         }
         if (name == "br" && open.Count > 0 && open[^1].Name is "table" or "thead" or "tbody" or "tfoot" or "tr"
-            && fosteredBreaks < MaxFosteredBreaks && TableStart(tokens) is var table and >= 0)
+            && fosteredBreaks++ < MaxFosteredBreaks && TableStart(tokens) is var table and >= 0)
         {
-            fosteredBreaks++;
             tokens.Insert(table, token);
             return;
         }
@@ -256,7 +255,7 @@ internal sealed class HtmlImpliedElements
         if (name == "form" && !token.SelfClosing) formPointer = open.Count - 1;
     }
 
-    // Each one moved shifts the tokens after it, so a page of nothing else stays linear.
+    // Each one looks back over the tokens and shifts them, so attempts are counted whether or not they find the table.
     private const int MaxFosteredBreaks = 1_000;
     private int fosteredBreaks;
 
