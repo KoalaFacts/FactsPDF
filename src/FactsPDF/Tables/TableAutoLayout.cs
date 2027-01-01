@@ -260,7 +260,11 @@ internal static class TableAutoLayout
         Distribute(shares, covered, width, constrainedTarget: false);
         for (var i = 0; i < covered.Count; i++)
         {
-            if (raiseMaximums) covered.Maximums[i] = Math.Max(covered.Maximums[i], shares[i]);
+            if (raiseMaximums)
+            {
+                // A column with a length keeps it as its maximum, as in Chrome.
+                if (!covered.Constrained[i]) covered.Maximums[i] = Math.Max(covered.Maximums[i], shares[i]);
+            }
             else
             {
                 covered.Minimums[i] = Math.Max(covered.Minimums[i], shares[i]);
