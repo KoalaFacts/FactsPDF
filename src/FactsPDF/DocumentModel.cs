@@ -1233,8 +1233,6 @@ internal sealed class DocumentRoot
     public string? Title { get; set; }
     /// <summary>Whether the document prints on the dark colour scheme (a #121212 canvas unless the root paints its own).</summary>
     public bool Dark { get; set; }
-    /// <summary>Whether a media query read the page area (width, height, aspect-ratio or orientation).</summary>
-    public bool UsesPageAreaMedia { get; set; }
     /// <summary>The page area (width, height in points) the media queries were evaluated against when
     /// one read it; layout must print on a page that leaves the same area.</summary>
     internal (double Width, double Height)? MediaPageArea { get; set; }

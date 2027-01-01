@@ -1251,9 +1251,6 @@ internal sealed class CssStylesheets
     // Where the first media query that read the page area was written, or -1.
     private int pageAreaMediaOffset = -1;
 
-    /// <summary>Whether a media query read the page area (width, height, aspect-ratio or orientation).</summary>
-    internal bool UsesPageAreaMedia => pageAreaMediaOffset >= 0;
-
     private static readonly char[] HtmlSpace = [' ', '\t', '\n', '\f', '\r'];
 
     // The page area media queries read: the one the @page rules leave when a first pass found that they

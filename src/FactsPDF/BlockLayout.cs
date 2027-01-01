@@ -73,6 +73,9 @@ internal sealed record LayoutFlexLine(BlockNode Container, double X, double Cont
     /// <summary>The bottom padding and border of the boxes that end with the container's last row (not a row of floats):
     /// Chrome keeps them on the page of that row, so the row moves to the next page when they do not fit.</summary>
     internal double ClosingEdges { get; init; }
+
+    /// <summary>Whether the container itself has such an edge.</summary>
+    internal bool OwnEdge { get; init; }
 }
 /// <summary>The end of the boxes that floats reach below: what follows starts below those floats.</summary>
 internal sealed record FloatFloor : BlockLayoutStep;
@@ -197,6 +200,7 @@ internal static class BlockLayout
                     {
                         Below = line.Container.FloatsBelow,
                         ClosingEdges = line.Container.BoxStyle.Floats == FloatRole.Row ? 0 : ClosingEdges(frames),
+                        OwnEdge = frame.Bottom > 0,
                     };
                     break;
                 case GridRows rows:

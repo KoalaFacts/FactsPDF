@@ -498,7 +498,7 @@ internal static class TextLayout
         // between pages as a browser fragments its items (MeasuredFlex.Split), when it can be.
         // closingEdges, the padding and border of the boxes that end with the row, stay with it: a row that would
         // end on this page moves whole when they do not fit, unless even a fresh page could not hold both.
-        void PlaceItemRow(MeasuredFlex measured, int sourceOffset, double rowGap, double closingEdges = 0, bool grid = false)
+        void PlaceItemRow(MeasuredFlex measured, int sourceOffset, double rowGap, double closingEdges = 0, bool grid = false, bool ownEdge = false)
         {
             // A container without items has no line; its box keeps any minimum height.
             if (measured.Height == 0 && measured.Runs.Count == 0 && measured.PaintBoxes.Count == 0 &&
@@ -541,14 +541,14 @@ internal static class TextLayout
                         sourceOffset);
                 var commands = budget.DisplayCommands;
                 var slices = split(Math.Max(0, bottom - y - rowLead), bottom - o.MarginTop);
-                // A flex row moves too when only its items' bottom margins cross the page end, and keeps the height it had
-                // with those margins cut off.
+                // A flex row moves too when only its items' bottom margins cross the page end; it keeps the height it had
+                // with those margins cut off, unless the container has a bottom edge of its own.
                 if (!grid && closingEdges > 0 && slices[0].CutsMargins && CurrentPageOccupied())
                 {
                     budget.DisplayCommands = commands;
                     NewPage(sourceOffset);
                     MoveUnconsumedBlocksToNewPage();
-                    PlaceItemSlice(measured with { Height = slices[0].Height }, Gap());
+                    PlaceItemSlice(ownEdge ? measured : measured with { Height = slices[0].Height }, Gap());
                     return;
                 }
                 // A fixed-height box does not fragment here, so a row holding one may still not fit.
@@ -1618,7 +1618,8 @@ internal static class TextLayout
                 {
                     if (i > 0) lead += unitGap;
                     if (FlexLayout.IsEmpty(units[i])) continue;
-                    PlaceItemRow(units[i], flex.Container.SourceOffset, lead, i == units.Count - 1 ? flex.ClosingEdges : 0);
+                    PlaceItemRow(units[i], flex.Container.SourceOffset, lead, i == units.Count - 1 ? flex.ClosingEdges : 0,
+                        ownEdge: flex.OwnEdge);
                     lead = 0;
                 }
                 if (flow.Opened is { } before)

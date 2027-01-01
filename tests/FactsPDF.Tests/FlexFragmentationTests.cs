@@ -105,10 +105,29 @@ public sealed class FlexFragmentationTests
         => Fails("<div style='height:120pt'></div><div style='display:flex'><table><tr><td>T</td></tr></table>"
             + $"<div>{Lines("A", 6)}</div></div>", "FPDF1302", Short);
 
-    [Test]
-    public void ACentredItemInARowThatDoesNotFitFails()
-        => Fails("<div style='height:120pt'></div><div style='display:flex;align-items:center'>"
-            + $"<div>A</div><div>{Lines("B", 6)}</div></div>", "FPDF1201", Short);
+    // 60pt are left on page 1. A keeps its distance from the top of the unbroken row, as Chrome prints it, and
+    // what of that distance does not fit there continues on page 2.
+    [TestCase("center", 6, 0, 120 + 36, TestName = "a centred item that still fits on the first page")]
+    [TestCase("center", 12, 1, 20 + 19.2, TestName = "a centred item below the page end")]
+    [TestCase("flex-end", 8, 1, 20 + 40.8, TestName = "an end-aligned item below the page end")]
+    public void AnItemMovedDownInASplitRowKeepsItsPlaceAcrossThePageEnd(string align, int lines, int page, double top)
+    {
+        var pages = Layout($"<div style='height:100pt'></div><div style='display:flex;align-items:{align}'>"
+            + $"<div>A</div><div>{Lines("B", lines)}</div></div>", Short);
+        Assert.That(pages.Select(p => p.Runs.Count(run => run.Text == "B")), Is.EqualTo(new[] { 4, lines - 4 }));
+        Assert.That(pages[page].Runs.Single(run => run.Text == "A").Baseline, Is.EqualTo(200 - top - 10.8).Within(1e-9));
+    }
+
+    // The 57.6pt row fits the 60pt left; with 5pt of padding below it, its own or an outer box's, it does not.
+    [TestCase("", "", 0)]
+    [TestCase("padding-bottom:5pt", "", 1)]
+    [TestCase("", "padding-bottom:5pt", 1)]
+    public void ARowMovesWholeWhenTheEdgesBelowItDoNotFit(string row, string outer, int page)
+    {
+        var pages = Layout($"<div style='height:100pt'></div><div style='{outer}'><div style='display:flex;{row}'>"
+            + $"<div>{Lines("A", 4)}</div></div></div>", Short);
+        Assert.That(pages[page].Runs.Count(run => run.Text == "A"), Is.EqualTo(4));
+    }
 
     // fx-justify-center-overflow, fx-justify-safe-center-overflow, fx-justify-end-overflow: a
     // 160pt item in a 100pt line at x = 120.

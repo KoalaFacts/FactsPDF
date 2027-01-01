@@ -2241,6 +2241,7 @@ strict and non-strict mode (`scale` now resolves number results). See the [multi
 A flex row whose items do not all fit the rest of the page is now split between
 pages as Chrome splits it, each item continuing at the top of the next page and
 stretched item boxes reaching every slice's end, instead of failing `FPDF1302`;
+centred and end-aligned items keep their place in the row across the page end;
 an item taller than a page is split the same way. Items that cannot shrink
 overflow their line, placed by `justify-content` and `align-items` as in Chrome
 (`safe` positions fall back to start). See the
