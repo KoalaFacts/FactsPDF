@@ -369,8 +369,8 @@ def main():
         sample_pdf.write_bytes(b'keep-existing')
         proc = subprocess.run([str(exe), str(bad), str(sample_pdf), '--overwrite'],
                               capture_output=True, timeout=120)
-        if proc.returncode != 3 or b'FPDF1202' not in proc.stderr or proc.stdout:
-            raise AssertionError('Native CLI did not strictly reject invalid negative margin')
+        if proc.returncode != 3 or b'FPDF1201' not in proc.stderr or proc.stdout:
+            raise AssertionError('Native CLI did not strictly reject an unsupported negative margin')
         if sample_pdf.read_bytes() != b'keep-existing':
             raise AssertionError('Invalid native margin changed existing output')
         # Compare the real, printable customer template against a separate
@@ -691,7 +691,7 @@ def main():
             if phrase not in text:
                 raise AssertionError('Native rem margin report lost text: ' + phrase)
         bad, dest = temp / 'bad.html', temp / 'existing.pdf'
-        for declaration, code in (('margin:-1rem', b'FPDF1202'),
+        for declaration, code in (('margin:-1rem', b'FPDF1201'),
                                   ('margin-left:1rex', b'FPDF1202')):
             bad.write_text("<p style='" + declaration + "'>Keep existing</p>", encoding='utf-8')
             dest.write_bytes(b'keep-existing')

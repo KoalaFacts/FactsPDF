@@ -65,7 +65,6 @@ public sealed class TableCellBlockTreeTests
 
     [TestCase("<table><tr><td style='display:flex'>A</td></tr></table>", "FPDF1201")]
     [TestCase("<table><tr style='display:flex'><td>A</td></tr></table>", "FPDF1201")]
-    [TestCase("<table><tr><td><p style='margin-bottom:1em'>A</p></td></tr></table>", "FPDF1201")]
     [TestCase("<table><tr><td><div style='height:50%'>A</div></td></tr></table>", "FPDF1201")]
     [TestCase("<table><tr><td><p style='height:30pt'>A</p></td></tr></table>", "FPDF1201")]
     public void WhatACellStillCannotLayOutIsRefused(string html, string code)

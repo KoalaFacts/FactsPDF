@@ -247,8 +247,9 @@ a paragraph, `span`, link or list item between words, or fill a table cell.
   the text beside it, a bottom margin raises the image above the baseline, and
   `vertical-align` aligns the margin edges. Percentages are of the containing
   block's width, `auto` is zero, and a line wraps and a table column or flex item
-  sizes itself with the margins counted. Negative margins fail (`FPDF1201`,
-  `FPDF1202`).
+  sizes itself with the margins counted. A negative top or
+  bottom margin on an inline `img` pulls it over its line, as in Chrome, up to
+  the height of the image; other negative margins fail (`FPDF1201`).
 - **Rounded corners.** `border-radius` rounds the border and background and cuts
   the picture along the inner curve of the border and padding, for `img` and
   `svg`, inline and block, in table cells and as flex and grid items, with

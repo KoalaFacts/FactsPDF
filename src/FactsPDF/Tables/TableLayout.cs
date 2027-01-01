@@ -879,7 +879,7 @@ internal static class TableLayout
                 foreach (var cell in rows[i].Cells) (left, right) = (Math.Min(left, cell.X), Math.Max(right, cell.X + cell.Width));
             var from = rows[0].Top + rows[0].Lead;
             return right <= left ? null : new PaintedBox(left, from, right - left, rows[headerRows - 1].Top + rows[headerRows - 1].Height - from,
-                BoxStyle.Initial with { Effects = header.GroupBox.Effects }, header.GroupColor, 0, SourceOffset: header.SourceOffset);
+                BoxStyle.Initial with { Effects = header.GroupBox.Effects, Corners = header.GroupBox.Corners }, header.GroupColor, 0, SourceOffset: header.SourceOffset);
         }
         // Assign stable paint ranges once in source order, without insertion or
         // shifting suffixes. Image decorations always follow all row cells.

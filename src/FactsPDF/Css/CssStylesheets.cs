@@ -2213,13 +2213,13 @@ internal sealed class CssStylesheets
                 throw new FactsPdfException("FPDF1201",
                     "display:block is supported only on paragraphs, headings, pre, report panels and rules.", declaration.Offset);
             // A row, row group or column paints its background cell by cell, so a radius there does nothing, as
-            // in Chrome. Rules, embedded elements and the page's own boxes do not round their corners here.
+            // in Chrome, except that the shadow of a thead follows it. Rules, embedded elements and the page's own boxes do not round their corners here.
             if (declaration.Property is CssProperty.BorderTopLeftRadius or CssProperty.BorderTopRightRadius
                 or CssProperty.BorderBottomRightRadius or CssProperty.BorderBottomLeftRadius)
             {
-                if (subject is "tr" or "thead" or "tbody" or "tfoot" or "col" or "colgroup") return;
+                if (subject is "tr" or "tbody" or "tfoot" or "col" or "colgroup") return;
                 if (!inlineBox && !HtmlDocumentReader.ParagraphTag(subject) && !ReportPanel(subject)
-                    && subject is not ("table" or "td" or "th" or "caption" or "ul" or "ol" or "menu" or "li" or "img" or "svg") && !StyledControl(element.Name))
+                    && subject is not ("table" or "thead" or "td" or "th" or "caption" or "ul" or "ol" or "menu" or "li" or "img" or "svg") && !StyledControl(element.Name))
                     throw new FactsPdfException("FPDF1201",
                         "border-radius is not supported on rules, html, body, canvas, iframe and media elements.", declaration.Offset);
             }
@@ -2556,7 +2556,8 @@ internal sealed class CssStylesheets
                 // html; Compute refuses the others once the whole border is known.
                 && !(declaration.Property is >= CssProperty.BorderTopWidth and <= CssProperty.BorderLeftColor && subject is "html" or "col" or "colgroup")
                 && !(declaration.Property == CssProperty.BackgroundColor && subject is "tr" or "thead" or "tbody" or "tfoot")
-                && !(declaration.Property == CssProperty.BoxShadow && subject == "thead")
+                && !(subject == "thead" && declaration.Property is (CssProperty.BoxShadow or CssProperty.BorderTopLeftRadius
+                    or CssProperty.BorderTopRightRadius or CssProperty.BorderBottomRightRadius or CssProperty.BorderBottomLeftRadius))
                 && !(declaration.Property is >= CssProperty.BorderTopColor and <= CssProperty.BorderLeftColor && subject is "tr" or "thead" or "tbody" or "tfoot")
                 // In the collapsing border model row and row group borders take part in the
                 // border conflict resolution (TableBorderCollapse); the table's computed

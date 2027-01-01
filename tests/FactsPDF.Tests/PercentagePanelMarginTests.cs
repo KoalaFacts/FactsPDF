@@ -167,11 +167,15 @@ public sealed class PercentagePanelMarginTests
             Is.EqualTo(Layout("<p style='margin:26pt 0 0'>BODY</p>").Single().Runs.Single().Baseline).Within(0.000001));
     }
 
-    [TestCase("<style>p{margin-top:-5%}p{margin-top:0!important}</style><p>BAD</p>")]
-    [TestCase("<style>h2{margin-bottom:-8%}h2{margin-bottom:0!important}</style><h2>BAD</h2>")]
-    [TestCase("<p style='margin-top:-5%;margin-top:0'>BAD</p>")]
-    public void InvalidNegativeTextPercentMarginsRejectEvenWhenAnotherRuleWins(string html)
-        => RejectPreservingOutput(html, "FPDF1202");
+    // A negative margin is valid CSS, so only one that applies can fail.
+    [TestCase("<style>p{margin-top:-5%}p{margin-top:0!important}</style><p>GOOD</p>")]
+    [TestCase("<p style='margin-top:-5%;margin-top:0'>GOOD</p>")]
+    public void ANegativeTextMarginThatLosesChangesNothing(string html)
+        => Assert.That(Render(html), Is.EqualTo(Render("<p style='margin-top:0'>GOOD</p>")));
+
+    [Test]
+    public void ANegativeTextPercentMarginThatAppliesIsRefused()
+        => RejectPreservingOutput("<p style='margin-top:-5%'>BAD</p>", "FPDF1202");
 
     [TestCase("20%")]
     [TestCase("52pt")]
@@ -576,7 +580,7 @@ public sealed class PercentagePanelMarginTests
 
     [Test]
     public void PercentMarginFromUnmatchedSelectorStillRejectsInvalidSyntax()
-        => RejectPreservingOutput("<style>.unmatched{margin-top:-1%}</style>" +
+        => RejectPreservingOutput("<style>.unmatched{margin-top:1rex}</style>" +
             "<section style='margin-top:5%'>SAFE</section>", "FPDF1202");
 
     [TestCase("pre")]

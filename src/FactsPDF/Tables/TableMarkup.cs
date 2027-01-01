@@ -135,9 +135,9 @@ internal sealed class TableMarkup(TableNode node)
             // Only the first thead is the header and the first tfoot the footer; a later one is a body group.
             case "thead":
                 if (phase == Phase.NeedColumns) countingColumns = true;
-                if (box.Effects.Shadows is { } shadows && (sawHeader || box.HasRoundedCorners || Array.Exists(shadows, static shadow => shadow.Inset)))
+                if (box.Effects.Shadows is { } shadows && (sawHeader || Array.Exists(shadows, static shadow => shadow.Inset)))
                     throw new FactsPdfException("FPDF1201",
-                        "box-shadow on a table header is supported on the first thead, without inset layers and rounded corners.", offset);
+                        "box-shadow on a table header is supported on the first thead, without inset layers.", offset);
                 OpenGroup(style, box);
                 phase = sawHeader ? Phase.Body : Phase.Header; break;
             case "tbody":

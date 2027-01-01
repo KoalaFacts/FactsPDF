@@ -384,8 +384,8 @@ cell's text alignment. Formatting whitespace between items adds no paragraph;
 Cell paragraphs must be explicitly closed and cannot contain another paragraph,
 an image, a list, heading, block container or table.
 
-Cell paragraphs support text styling, `margin-top`/`margin-bottom` and padding on
-all four sides. An unstyled paragraph has Chrome's 1em top and bottom margins (the [user-agent stylesheet](css-stylesheets.md#user-agent-stylesheet)).
+Cell paragraphs support text styling, margins and padding on all four sides, in
+lengths, `em` and `rem`; a percentage or `auto` side margin fails (`FPDF1201`). An unstyled paragraph has Chrome's 1em top and bottom margins (the [user-agent stylesheet](css-stylesheets.md#user-agent-stylesheet)).
 Between occupied items, the larger adjacent margin is used. The first top and
 final bottom margin remain inside the cell: a cell is its own formatting context,
 so no margin collapses through its edges. Empty paragraphs
