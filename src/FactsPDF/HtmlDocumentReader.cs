@@ -28,6 +28,35 @@ internal static class HtmlDocumentReader
         PseudoText? DetailsContent = null, bool HoldsBlocks = false);
 
     // The paragraph an atomic inline box interrupts while its own content is read (see Frame.Outer).
+    // The atomic inline box of a display:inline-table table in a line with other content: a block that holds the
+    // table, whose baseline is the table's first row's (InlineBlocks). It takes what places the table in the line:
+    // the margins, vertical-align and a percentage width, which the table then fills.
+    private static readonly BoxStyle InlineTableWrapper = BoxStyle.Initial with { Flex = BoxStyle.Initial.Flex with { InlineTable = true } };
+
+    private static BlockNode InlineTableBox(TableNode table, BoxStyle written, TextStyle parent)
+    {
+        var box = new BlockNode("div", parent, InlineTableWrapper with
+        {
+            MarginTop = written.MarginTop, MarginRight = written.MarginRight, MarginBottom = written.MarginBottom, MarginLeft = written.MarginLeft,
+            InlineAlign = written.InlineAlign, Width = written.Width is { IsPercent: true } ? written.Width : null
+        }, table.SourceOffset);
+        box.Add(table);
+        return box;
+    }
+
+    // Inside its atomic box the table is a block table: the line takes the indent and the alignment.
+    private static BoxStyle InLineTableStyle(BoxStyle box, int offset)
+    {
+        if (box.MarginLeftAuto || box.MarginRightAuto || box.MarginTop.IsPercent || box.MarginBottom.IsPercent)
+            throw new FactsPdfException("FPDF1201", "Automatic horizontal margins and percentage vertical margins on an inline-table in a line with other content are not supported.", offset);
+        return box with
+        {
+            Flex = box.Flex with { InlineTable = false, InlineTableIndent = null, InlineTableAlign = TextAlignment.Left },
+            MarginTop = default, MarginRight = default, MarginBottom = default, MarginLeft = default, InlineAlign = default,
+            Width = box.Width is { IsPercent: true } ? new CssLength(100, true) : box.Width
+        };
+    }
+
     private sealed class OuterParagraph(Paragraph? current, bool anonymous, BoxStyle? padding, bool trimLeading, TableCellText? lastCellText)
     {
         internal readonly Paragraph? Current = current;
@@ -495,6 +524,12 @@ internal static class HtmlDocumentReader
         var path = new List<CssElement>(); // Actual elements only; the synthetic document root is not selectable.
         var result = new DocumentRoot { PageRules = sheets.PageRules, Title = sheets.DocumentTitle, Dark = sheets.Dark, UsesPageAreaMedia = sheets.UsesPageAreaMedia };
         Paragraph? current = null;
+        // The display:inline-table table last placed as a block table, the list it is the last child of, its
+        // parent's text style, and whether white space followed it (see CreateAnonymousParagraph).
+        TableNode? lineTable = null;
+        object? lineTableHost = null;
+        TextStyle? lineTableStyle = null;
+        var lineTableSpace = false;
         // The box of the open cell paragraph when it has padding; cell paragraphs have no other box.
         BoxStyle? currentPadding = null;
         TableMarkup? table = null;
@@ -1476,7 +1511,21 @@ internal static class HtmlDocumentReader
             // An element that opens no frame has no descendants for a nested counter to serve.
             if (name is "br" or "img" or "svg" or "hr" or "col") counterScopes.Close(stack.Count - 1);
         }
+        // An inline-table placed as a block table joins the line that inline content after it starts: it leaves
+        // the block flow and becomes the first atomic box of that line, as in Chrome.
         Paragraph CreateAnonymousParagraph(int fallbackOffset = -1)
+        {
+            var paragraph = NewAnonymousParagraph(fallbackOffset);
+            if (lineTable is { } pending && ReferenceEquals(lineTableHost, children) && children.Count > 0 && ReferenceEquals(children[^1], pending))
+            {
+                children.RemoveAt(children.Count - 1);
+                paragraph.Runs.Add(new InlineBlockRun(InlineTableBox(pending with { BoxStyle = InLineTableStyle(pending.BoxStyle, pending.SourceOffset) }, pending.BoxStyle, lineTableStyle!), lineTableStyle!));
+                if (lineTableSpace) paragraph.Runs.Add(new(" ", lineTableStyle!, false, pending.SourceOffset));
+            }
+            lineTable = null;
+            return paragraph;
+        }
+        Paragraph NewAnonymousParagraph(int fallbackOffset)
         {
             if (FlatCell() && table!.Cell is { } cell)
                 return new Paragraph(cell.Style, cell.SourceOffset);
@@ -1531,7 +1580,11 @@ internal static class HtmlDocumentReader
             // report paragraph. Retain them for the same PDF measurement and
             // tab/control validation used by explicitly styled paragraphs.
             if (current is null && !lineBreak && HtmlTokens.AllSpace(text) &&
-                !style.PreserveSpaces && !style.PreserveLineBreaks) return;
+                !style.PreserveSpaces && !style.PreserveLineBreaks)
+            {
+                if (lineTable is not null && text.Length > 0) lineTableSpace = true;
+                return;
+            }
             ResumeInlines();
             if (current is null)
             {
@@ -1997,6 +2050,9 @@ internal static class HtmlDocumentReader
                     if (name == "table")
                     {
                         table.Node.IgnoresPositions = sheets.IgnoredRelative;
+                        if (outerTables is not { Count: > 0 } && table.Node.BoxStyle.Flex.InlineTable && !stack[^1].Detached
+                            && !table.EmptyTable && !InlineTag(stack[^2].Name))
+                            (lineTable, lineTableHost, lineTableStyle, lineTableSpace) = (table.Node, children, stack[^2].Style, false);
                         if (table.EmptyTable && table.FosterHost is { } trimmedHost)
                         {
                             for (var hi = trimmedHost.Count - 1; hi >= 0; hi--)
@@ -2599,8 +2655,34 @@ internal static class HtmlDocumentReader
                     currentPadding = null;
                     anonymous = false;
                 }
-                else Flush();
+                // An inline-table after inline content of its line is an atomic box of that line.
+                var inLine = false;
+                if (!detached && table is null && boxStyle.Flex.InlineTable && !InlineTag(stack[^1].Name))
+                {
+                    if (current is null && lineTable is not null)
+                    {
+                        current = CreateAnonymousParagraph(token.Offset);
+                        anonymous = true;
+                        if (current.Runs.Count == 0) current = null;
+                    }
+                    inLine = current is { Runs.Count: > 0 } && !current.Runs[^1].IsBreak && TextLines.HasTextContent(current, cancellation);
+                }
+                var written = boxStyle;
+                if (inLine)
+                {
+                    boxStyle = InLineTableStyle(boxStyle, token.Offset);
+                    detached = true;
+                }
+                else if (!detached) Flush();
                 var node = new TableNode(style, boxStyle, token.Offset);
+                if (inLine)
+                {
+                    AddInlineBlock(InlineTableBox(node, written, stack[^1].Style), token.Offset);
+                    resume = current;
+                    current = null;
+                    currentPadding = null;
+                    anonymous = false;
+                }
                 if (outOfFlow) PlaceOutOfFlow(name, node, style, boxStyle, token.Offset);
                 if (table is not null)
                 {

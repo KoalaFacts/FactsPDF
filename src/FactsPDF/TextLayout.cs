@@ -43,7 +43,7 @@ internal static class TextLayout
         public AvoidProbe[] Probes = [], Armed = [];
         public BlockLayoutStep? Unit;
         public OpenBlock[] Opened = [];
-        public double Y, Strut, PlainStrut, PendingTop, PendingClosed, RootBlockEnd, FirstLineBaseline, LastLineBaseline;
+        public double Y, Strut, PlainStrut, PendingTop, PendingClosed, RootBlockEnd, FirstLineBaseline, LastLineBaseline, TableBaseline;
         public bool BreakNext, BreakTop, QuirkStart, FollowsKeptHeading, ClosedBoxOccupied, ViolatedOrphansWidows;
     }
 
@@ -1839,6 +1839,7 @@ internal static class TextLayout
                                 foreach (var cut in cuts)
                                     if (!cut.Whole) PlaceUnits(cut.Span.Cell, cut.StartUnit, cut.EndUnit, rowTop + cut.ContentTop, 0, cut.Shift);
                             rowTop += row.Height;
+                            RecordTableBaseline(row);
                         }
                         // The rest of a rowspan cell that an earlier page cut.
                         void PlaceContinuedCell(RowSpanPiece piece)
@@ -1886,6 +1887,13 @@ internal static class TextLayout
                                     Top = image.Top + unitTop - unit.Top - shift });
                             }
                         }
+                        void RecordTableBaseline(MeasuredTableRow row)
+                        {
+                            if (end is null || !double.IsNaN(end.TableBaseline) || row.Cells.Length == 0) return;
+                            var edge = double.MaxValue;
+                            foreach (var cell in row.Cells) edge = Math.Min(edge, cell.BottomEdge);
+                            end.TableBaseline = rowTop - edge;
+                        }
                         void PlaceSlice(MeasuredTableRow row, RowFragment slice)
                         {
                             if (placedAny) rowTop += measured.Spacing;
@@ -1928,6 +1936,7 @@ internal static class TextLayout
                                     sliceRuns, pages[^1].Runs.Count, 0, 0, sliceImages, pages[^1].Images.Count);
                             }
                             rowTop += slice.Height;
+                            RecordTableBaseline(row);
                         }
                         for (var h = 0; h < headerRows; h++) PlaceRow(measured.Rows[h], !first);
                         rowTop += spanLead;
@@ -2033,6 +2042,16 @@ internal static class TextLayout
                 ResolveOpenTops(y + tableGap);
                 y += tableGap;
                 breakTop = quirkStart = false;
+                if (end is not null && double.IsNaN(end.TableBaseline))
+                    foreach (var row in measured.Rows)
+                    {
+                        cancellation.ThrowIfCancellationRequested();
+                        if (row.Cells.Length == 0) continue;
+                        var edge = double.MaxValue;
+                        foreach (var cell in row.Cells) edge = Math.Min(edge, cell.BottomEdge);
+                        end.TableBaseline = y + row.Top + row.Height - edge;
+                        break;
+                    }
                 var tableRunBase = pages[^1].Runs.Count;
                 var tableClipBase = pages[^1].Clips.Count;
                 if (measured.Clips is { } tableClips)
@@ -2346,6 +2365,7 @@ internal static class TextLayout
                 Commands = budget.DisplayCommands, RootBlockEnd = end?.RootBlockEnd ?? -1,
                 FirstLineBaseline = end?.FirstLineBaseline ?? double.NaN,
                 LastLineBaseline = end?.LastLineBaseline ?? double.NaN,
+                TableBaseline = end?.TableBaseline ?? double.NaN,
                 Y = y, Strut = strut, PlainStrut = plainStrut, PendingTop = pendingTopPadding, PendingClosed = pendingClosedPadding,
                 BreakNext = breakNext, BreakTop = breakTop, QuirkStart = quirkStart, FollowsKeptHeading = followsKeptHeading,
                 ClosedBoxOccupied = closedBoxOccupied, ViolatedOrphansWidows = violatedOrphansWidows, ContentEpoch = contentEpoch, PaintOrder = paintOrder,
@@ -2399,6 +2419,7 @@ internal static class TextLayout
                 end.RootBlockEnd = probe.RootBlockEnd;
                 end.FirstLineBaseline = probe.FirstLineBaseline;
                 end.LastLineBaseline = probe.LastLineBaseline;
+                end.TableBaseline = probe.TableBaseline;
             }
             y = probe.Y; strut = probe.Strut; plainStrut = probe.PlainStrut; pendingTopPadding = probe.PendingTop; pendingClosedPadding = probe.PendingClosed;
             breakNext = probe.BreakNext; breakTop = probe.BreakTop; quirkStart = probe.QuirkStart; followsKeptHeading = probe.FollowsKeptHeading;
@@ -2994,6 +3015,9 @@ internal sealed class FragmentEnd
     public double ContentEndY;
     public double FirstLineBaseline = double.NaN;
     public double LastLineBaseline = double.NaN;
+    /// <summary>The baseline of the fragment's first table: its first row's, which without a baseline-aligned
+    /// cell is the lowest bottom content edge of the row's cells (an inline-table's baseline in Chrome).</summary>
+    public double TableBaseline = double.NaN;
     public bool ViolatedOrphansWidows;
     /// <summary>The fragment is a table cell of a quirks-mode document (set by the caller).</summary>
     public bool QuirkContainer;
