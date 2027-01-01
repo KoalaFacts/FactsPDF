@@ -221,7 +221,8 @@ public sealed class AbsolutePositionTests
         var page = Layout($"<div style='display:flex'><div style='flex:none;width:30pt'>A</div><div class=p style='flex:none;overflow:hidden'>{box}</div></div>").Single();
         var clip = page.Clips[Box(page).Clip - 1];
         Assert.That((clip.X, clip.Top, clip.Width, clip.Height), Is.EqualTo((56d, 26d, 120d, 80d)).Within(0.01));
-        Refused($"<div style='display:flex'><div style='overflow:hidden'><div style='position:relative'>A</div>{box}</div></div>", "right or bottom edge", "FPDF1302");
+        // That clip is not around a box whose containing block is the page area: it reaches past the right edge.
+        Assert.That(Layout($"<div style='display:flex'><div style='overflow:hidden'><div style='position:relative'>A</div>{box}</div></div>").Single().LayoutRight, Is.EqualTo(320).Within(0.01));
     }
 
     [Test]
@@ -245,17 +246,15 @@ public sealed class AbsolutePositionTests
 
     [TestCase("<p>B</p><div class=a>A</div>", "without top or bottom")]
     [TestCase("<div class=a style='top:0;z-index:-1'>A</div>", "negative z-index")]
-    [TestCase("<p>A <span class=a style='top:0'>B</span></p>", "not on span")]
+    [TestCase("<p>A <span class=a style='top:0'>B</span></p>", "block inside a paragraph", "FPDF1101")]
     [TestCase("<table><tr><td><div class=a style='top:0'>B</div></table>", "position:absolute")]
     [TestCase("<p>A <span style='position:relative'>B</span></p><span style='position:relative'><div class=a style='top:0'>B</div></span>", "", "FPDF1201")]
     [TestCase("<div style='columns:2'><div class=p><div class=a style='top:0'>B</div></div></div>", "columns")]
     [TestCase("<div class=p><div class=a style='top:0;opacity:.5'><div class=a style='top:0'>B</div></div></div>", "translucent")]
     [TestCase("<div style='height:220pt'></div><div style='display:flex'><div style='position:relative'>A<br>B<br>C<br>D<br>E<br>F<div class=a style='top:0;left:0'>B</div></div></div>", "pages")]
-    [TestCase("<div style='display:flex'><div class=p><div class=a style='top:0;left:190pt;width:20pt;height:9pt'></div></div></div>", "right or bottom edge", "FPDF1302")]
     [TestCase("<div class=p><div class=a style='top:0;left:0'><div class=a style='top:0;left:0'>B</div><div style='position:relative'>C</div></div></div>", "inside another one", "FPDF1201")]
     [TestCase("<div class=p><div style='opacity:.5'><div class=a style='top:0'>B</div></div></div>", "translucent")]
-    [TestCase("<div class=a style='top:0;left:190pt;width:20pt;height:9pt'></div>", "right or bottom edge", "FPDF1302")]
-    [TestCase("<div class=a style='top:255pt;left:0;width:20pt;height:9pt'></div>", "right or bottom edge", "FPDF1302")]
+    [TestCase("<div class=a style='top:255pt;left:0;width:20pt;height:9pt'></div>", "bottom edge", "FPDF1302")]
     [TestCase("<div style='position:relative'><div class=a style='top:0;left:0'>B</div></div><p>A</p>", "empty containing block")]
     [TestCase("<div style='position:relative'><p style='height:200pt'>A</p><p style='height:200pt'>B</p><div class=a style='top:0;left:0'>B</div></div>", "spans pages")]
     public void WhatCannotBePlacedLikeChromeFails(string body, string message, string code = "FPDF1202") => Refused(body, message, code);
@@ -296,4 +295,19 @@ public sealed class AbsolutePositionTests
     [TestCase("<style>.p::after{content:'';position:absolute;top:0;display:inline}</style><div class=p>x</div>", "FPDF1202")]
     public void AGeneratedBoxThatIsNotLaidOutFails(string body, string code) =>
         Assert.That(Assert.Throws<FactsPdfException>(() => Layout(body))!.Code, Is.EqualTo(code));
+
+    // A box past the right edge of the page area is layout overflow like any block's, which shrinks the page as
+    // Chrome does (compared with Chrome on a template whose boxes are wider than the page).
+    [TestCase("<div class=a style='top:0;left:190pt;width:20pt;height:9pt'></div>", 230)]
+    [TestCase("<div style='display:flex'><div class=p><div class=a style='top:0;left:190pt;width:20pt;height:9pt'></div></div></div>", 236)]
+    public void ABoxPastTheRightEdgeOfThePageAreaWidensTheLayout(string body, double right) =>
+        Assert.That(Layout(body).Single().LayoutRight, Is.EqualTo(right).Within(0.01));
+
+    [Test]
+    public void AnInlineElementIsPlacedAsABlock()
+    {
+        var page = Layout("<div class=p>text <span class=a style='bottom:0;right:0;width:20pt;height:10pt'></span></div>").Single();
+        var box = Box(page);
+        Assert.That(new[] { box.X, box.Top, box.Width, box.Height }, Is.EqualTo(new[] { 126d, 96, 20, 10 }).Within(0.001));
+    }
 }

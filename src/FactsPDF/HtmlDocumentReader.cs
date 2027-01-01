@@ -2032,12 +2032,20 @@ internal static class HtmlDocumentReader
                 && (table is null || cellBlocks > 0) && stack[^1].Box is { BoxStyle.HasItems: true };
             if (token.Kind == HtmlTokenKind.Start && !token.SelfClosing && (IsCustomElement(name) || spanItem
                 || (InlineDisplayHost(name) || InlinedBlockHost(name))
-                    && (sheets.HasDisplayRules || CssStylesheets.CouldShowElement((token as StyledHtmlToken)?.InlineDeclarations ?? default))))
+                    && (sheets.HasDisplayRules || CssStylesheets.CouldShowElement((token as StyledHtmlToken)?.InlineDeclarations ?? default))
+                || InlineDisplayHost(name) && !IsCustomElement(name)
+                    && (sheets.HasOutOfFlowRules || CssStylesheets.PlacesOutOfFlow((token as StyledHtmlToken)?.InlineDeclarations ?? default))))
             {
                 preRead = CssElement.From(token, t);
                 path.Add(preRead.Value);
                 var authorDisplay = sheets.AuthorDisplay(path, (token as StyledHtmlToken)?.InlineDeclarations ?? default);
+                // An absolutely positioned inline element is a block box: read as a div, like a flex item.
+                var lifted = InlineDisplayHost(name) && !IsCustomElement(name) && suppressed == 0 && table is null
+                    && authorDisplay is null or "inline" or "block" or "inline-block"
+                    && (sheets.HasOutOfFlowRules || CssStylesheets.PlacesOutOfFlow((token as StyledHtmlToken)?.InlineDeclarations ?? default))
+                    && sheets.AuthorOutOfFlow(path, (token as StyledHtmlToken)?.InlineDeclarations ?? default);
                 path.RemoveAt(path.Count - 1);
+                if (lifted) { spanItem = true; authorDisplay = authorDisplay == "block" ? "block" : null; }
                 if (authorDisplay == "none" && IsCustomElement(name))
                 {
                     // display:none removes the whole subtree, unread, as it does for datalist.

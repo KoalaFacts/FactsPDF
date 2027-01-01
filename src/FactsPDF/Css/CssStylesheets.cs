@@ -1619,6 +1619,11 @@ internal sealed class CssStylesheets
                         || declaration.Property == CssProperty.Display && declaration.Value is "block" or "flex" or "grid"
                             && (selector.Rightmost.Type is not { } type || HtmlDocumentReader.InlineDisplayHost(type.ToLowerInvariant())))
                         HasDisplayRules = true;
+            if (!HasOutOfFlowRules)
+                foreach (var declaration in declarations)
+                    if (declaration.Property == CssProperty.Position && declaration.Value is "absolute" or "fixed"
+                        && (selector.Rightmost.Type is not { } placedType || HtmlDocumentReader.InlineDisplayHost(placedType.ToLowerInvariant())))
+                        HasOutOfFlowRules = true;
             var entry = new Rule(selector, declarations, layer, refused);
             var last = selector.Rightmost;
             if (last.Ids.Length > 0) Add(ids, last.Ids[0], entry);
@@ -1724,6 +1729,54 @@ internal sealed class CssStylesheets
     /// attribute), or null when no declaration sets it. Read before the element is computed, by an
     /// element whose kind of box depends on it: a custom element is inline unless CSS makes it a block.
     /// </summary>
+    /// <summary>Whether a rule could give an inline element position:absolute or fixed.</summary>
+    internal bool HasOutOfFlowRules { get; private set; }
+
+    /// <summary>Whether a style attribute sets position to absolute or fixed.</summary>
+    internal static bool PlacesOutOfFlow(InlineStyle inline)
+    {
+        if (inline.Declarations is not { } declarations) return false;
+        foreach (var declaration in declarations)
+            if (declaration.Property == CssProperty.Position && declaration.Value is "absolute" or "fixed") return true;
+        return false;
+    }
+
+    /// <summary>
+    /// Whether the author rules and the style attribute give the element last on the path position:absolute or
+    /// fixed, read ahead like <see cref="AuthorDisplay"/>: such an inline element is a block box (CSS 2.1 section 9.7).
+    /// </summary>
+    internal bool AuthorOutOfFlow(IReadOnlyList<CssElement> path, InlineStyle inlineDeclarations)
+    {
+        Winner? position = null;
+        var element = path[^1];
+        void Scan(List<Rule> rules)
+        {
+            foreach (var rule in rules)
+            {
+                budget.Work(rule.Selector.Offset);
+                if (rule.Selector.PseudoElement != CssPseudoElement.None || !rule.Selector.Matches(path, budget, Positions)) continue;
+                foreach (var declaration in rule.Declarations)
+                {
+                    if (declaration.Property != CssProperty.Position) continue;
+                    var candidate = new Winner(declaration, false, rule.Selector.Specificity, LayerOrder(rule.Layer, declaration.Important));
+                    if (position is not { } old || candidate.Beats(old)) position = candidate;
+                }
+            }
+        }
+        Scan(universal);
+        if (types.TryGetValue(element.Name, out var typeRules)) Scan(typeRules);
+        if (element.Id is not null && ids.TryGetValue(element.Id, out var idRules)) Scan(idRules);
+        foreach (var name in element.Classes.Names) if (classes.TryGetValue(name, out var classRules)) Scan(classRules);
+        if (inlineDeclarations.Declarations is { } inline)
+            foreach (var declaration in inline)
+            {
+                if (declaration.Property != CssProperty.Position) continue;
+                var candidate = new Winner(declaration, true, default);
+                if (position is not { } old || candidate.Beats(old)) position = candidate;
+            }
+        return position?.Declaration.Value is "absolute" or "fixed";
+    }
+
     internal string? AuthorDisplay(IReadOnlyList<CssElement> path, InlineStyle inlineDeclarations)
     {
         Winner? display = null;
