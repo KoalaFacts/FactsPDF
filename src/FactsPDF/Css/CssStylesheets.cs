@@ -2502,8 +2502,7 @@ internal sealed class CssStylesheets
             // No break-inside, avoid for whole panels or list/table breaks.
             // Lists and list items break like panels (Chrome measured: a list item with break-before:page
             // starts the next page with its marker); panels inside lists too. A table row breaks between
-            // rows. A cell is neither a block in a block flow nor a row, so Chrome ignores its breaks
-            // (measured: td{break-before:page} prints one page); they are validated and dropped.
+            // rows, and a cell's break is its row's.
             var panelPageBreak = declaration.Property is (CssProperty.BreakBefore or CssProperty.BreakAfter)
                 && (BreakBox(subject) && !AnyElement(path, e => e.Name is "table" or "tr"
                         or "td" or "th" or "thead" or "tbody" or "tfoot" or "caption")
@@ -2945,7 +2944,16 @@ internal sealed class CssStylesheets
             }
             else if (subject is "td" or "th" && declaration.Property is (CssProperty.BreakBefore or CssProperty.BreakAfter))
             {
-                // Chrome ignores forced breaks on a cell (validated above, dropped here).
+                // A cell's forced break is its row's, as in Chrome (measured on every cell of a row, both
+                // properties); TableMarkup reads it.
+                var value = declaration.Value switch
+                {
+                    "page" => true,
+                    "inherit" => declaration.Property == CssProperty.BreakBefore ? parentBox.BreakBefore : parentBox.BreakAfter,
+                    _ => false
+                };
+                if (declaration.Property == CssProperty.BreakBefore) Own().BreakBefore = value;
+                else Own().BreakAfter = value;
             }
             else if (declaration.Property == CssProperty.BreakInside)
                 Own().AvoidBreakInside = declaration.Value switch
@@ -3936,7 +3944,7 @@ internal sealed class CssStylesheets
     private static bool WritesBox(string element, CssProperty property) =>
         property is CssProperty.Display or CssProperty.ListStyleType or CssProperty.ListStylePosition
             or CssProperty.VerticalAlign or CssProperty.BreakInside
-        || (BreakBox(element) || element == "tr")
+        || (BreakBox(element) || element is "tr" or "td" or "th")
             && property is (CssProperty.BreakBefore or CssProperty.BreakAfter)
         || CssDeclarations.IsBoxProperty(property)
         || element is ("div" or "section" or "article" or "header" or "footer" or "main" or "nav" or "aside" or "hgroup" or "search" or "blockquote" or "figure" or "figcaption" or "address" or "dl" or "dt" or "dd" or "hr"

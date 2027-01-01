@@ -1684,7 +1684,7 @@ internal static class TextLayout
                     var bodyEnd = measured.BodyEnd;
                     var rowIndex = headerRows;
                     var first = true;
-                    var affected = measured.Rows.Any(row => row.CanSplit);
+                    var affected = measured.Rows.Any(row => row.CanSplit || row.Cut is { Blocked: false });
                     var cursor = new TableCursor(rowIndex);
                     // How much of each rowspan cell cut by a page break the pages so far hold.
                     var rowSpans = measured.RowSpans is null ? null : new Dictionary<MeasuredRowSpan, RowSpanProgress>();
@@ -1916,7 +1916,7 @@ internal static class TextLayout
                                     pages[^1].WritableClips.Add(null!);
                                     sliceClip = pages[^1].Clips.Count;
                                 }
-                                PlaceUnits(cell, selected.StartUnit, selected.EndUnit, rowTop + selected.ContentTop, sliceClip, 0);
+                                PlaceUnits(cell, selected.StartUnit, selected.EndUnit, rowTop + selected.ContentTop, sliceClip, selected.Shift);
                                 if (sliceClip == 0) continue;
                                 var cellBox = cell.BoxStyle;
                                 var clipTopEdge = slice.IsFirst ? cellBox.BorderTop.EffectiveWidth : 0;

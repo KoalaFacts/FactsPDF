@@ -191,14 +191,95 @@ public sealed class PagedMediaBreakTests
         });
     }
 
-    // break-before-td: Chrome ignores forced breaks on a cell.
+    // Compared with Chrome on 39 pages: a row that a height makes taller than its content is cut where the page
+    // ends when the content fits the room left. The content stays at the top of the first piece, and the rest of
+    // the height, at least the cell's bottom padding and border, follows empty on the next page.
     [Test]
-    public void CellBreaksAreValidatedAndDropped()
+    public void ARowTallerThanItsContentIsCutWhereThePageEnds()
     {
-        var plain = Pdf("<table><tr><td>A</td><td>C</td></tr></table>");
-        Assert.That(Pdf("<table><tr><td>A</td><td style='break-before:page'>C</td></tr></table>"), Is.EqualTo(plain));
-        Assert.That(Pdf("<table><tr><td style='page-break-after:always'>A</td><td>C</td></tr></table>"), Is.EqualTo(plain));
+        // The page holds 160pt: three rows of 45pt leave 25pt, which holds the 20pt line of the fourth.
+        var pages = TableLayoutTests.Layout(Doc("td{height:45pt}", "<table><tbody>" + Rows(6) + "</tbody></table>"), Page);
+        Assert.That(string.Join(" | ", pages.Select(page => string.Join(' ', page.Runs.Select(run => run.Text)))), Is.EqualTo("R1 R2 R3 R4 | R5 R6"));
+        double Baseline(int page, string text) => pages[page].Runs.First(run => run.Text == text).Baseline;
+        Assert.Multiple(() =>
+        {
+            // In a whole row the line is in the middle, 12.5pt down; in the first piece of the cut row it is at the top.
+            Assert.That(Math.Abs(Baseline(0, "R3") - Baseline(0, "R2")), Is.EqualTo(45).Within(0.001));
+            Assert.That(Math.Abs(Baseline(0, "R4") - Baseline(0, "R3")), Is.EqualTo(32.5).Within(0.001));
+            // The other 20pt of the row are above the fifth row on the next page.
+            Assert.That(Math.Abs(Baseline(1, "R5") - Baseline(0, "R1")), Is.EqualTo(20).Within(0.001));
+            Assert.That(Math.Abs(Baseline(1, "R6") - Baseline(1, "R5")), Is.EqualTo(45).Within(0.001));
+        });
     }
+
+    [Test]
+    public void ARowIsNotCutWhenItsContentDoesNotFitOrItAvoidsTheBreak()
+    {
+        // Three rows of 50pt leave 10pt, less than a line.
+        Assert.That(Split("<table><tbody>" + Rows(5) + "</tbody></table>", "td{height:50pt}"), Is.EqualTo("R1 R2 R3 | R4 R5"));
+        Assert.That(Split("<table><tbody>" + Rows(5) + "</tbody></table>", "td{height:45pt;break-inside:avoid}"), Is.EqualTo("R1 R2 R3 | R4 R5"));
+        // A row as tall as its content is never cut.
+        Assert.That(Split("<table><tbody>" + Rows(10) + "</tbody></table>"), Is.EqualTo("R1 R2 R3 R4 R5 R6 R7 R8 | R9 R10"));
+    }
+
+    // The rest of a cut row is never shorter than the bottom padding and border of its cells.
+    [Test]
+    public void TheRestOfACutRowKeepsTheBottomPaddingOfItsCells()
+    {
+        // Below 4pt, three rows of 40pt (28 + 12) leave 36pt, which holds the 32pt the fourth row needs. Its other
+        // 4pt are less than the 6pt of padding, so the next page gives it 6pt.
+        var pages = TableLayoutTests.Layout(Doc("td{height:28pt;padding:6pt 0}", Div("height:4pt", "") + "<table><tbody>" + Rows(6) + "</tbody></table>"), Page);
+        double Baseline(int page, string text) => pages[page].Runs.First(run => run.Text == text).Baseline;
+        Assert.That(pages[0].Runs.Select(run => run.Text).ToArray(), Is.EqualTo(new[] { "R1", "R2", "R3", "R4" }));
+        Assert.That(Math.Abs(Baseline(1, "R5") - Baseline(0, "R1")), Is.EqualTo(2).Within(0.001));
+    }
+
+    [Test]
+    public void ARowThatCannotBeLaidOutInTwoPiecesFailsWhereChromeWouldCutIt()
+    {
+        var error = Rejects("<table style='border-collapse:collapse'><tbody>" + Rows(6).Replace("<td>", "<td style='height:45pt;border:1px solid'>", StringComparison.Ordinal) + "</tbody></table>", "FPDF1302");
+        Assert.That(error.Message, Does.Contain("cuts where the page ends"));
+    }
+
+    // Compared with Chrome on 11 tables: a forced break on any cell of a row is the row's. Before the first row
+    // of a table that starts the page it breaks nothing, like the row's own.
+    [Test]
+    public void ACellsForcedBreakIsItsRows()
+    {
+        static string Table(int row, int cell, string declaration) => "<table><tbody>" + string.Concat(Enumerable.Range(1, 4).Select(i =>
+            "<tr>" + string.Concat(Enumerable.Range(1, 3).Select(j => $"<td{(i == row && j == cell ? $" style='{declaration}'" : "")}>R{i}C{j}</td>")) + "</tr>")) + "</tbody></table>";
+        const string Before = "R1C1 R1C2 R1C3 R2C1 R2C2 R2C3 | R3C1 R3C2 R3C3 R4C1 R4C2 R4C3";
+        const string After = "R1C1 R1C2 R1C3 R2C1 R2C2 R2C3 R3C1 R3C2 R3C3 | R4C1 R4C2 R4C3";
+        Assert.Multiple(() =>
+        {
+            for (var cell = 1; cell <= 3; cell++)
+            {
+                Assert.That(Split(Table(3, cell, "break-before:page")), Is.EqualTo(Before));
+                Assert.That(Split(Table(3, cell, "page-break-after:always")), Is.EqualTo(After));
+            }
+            Assert.That(Split(Table(1, 2, "break-before:page")), Does.Not.Contain("|"));
+            Assert.That(Split(Table(4, 1, "break-after:page")), Does.Not.Contain("|"));
+        });
+    }
+
+    // A row without cells has no content to cut or split: where the page ends it travels with its neighbours
+    // (no height) or moves whole (a height), beside rows that are cut.
+    [Test]
+    public void RowsWithoutCellsPaginateWhereThePageEnds()
+    {
+        // The page holds eight 20pt lines.
+        var empty = string.Concat(Enumerable.Range(1, 10).Select(i => $"<tr><td>R{i}</td></tr><tr></tr>"));
+        Assert.That(Split("<table><tbody>" + empty + "</tbody></table>"), Is.EqualTo("R1 R2 R3 R4 R5 R6 R7 R8 | R9 R10"));
+        var tall = string.Concat(Enumerable.Range(1, 6).Select(i => $"<tr><td>R{i}</td></tr><tr style='height:30pt'></tr>"));
+        Assert.That(Split("<table><tbody>" + tall + "</tbody></table>"), Is.EqualTo("R1 R2 R3 | R4 R5 R6"));
+        var cut = string.Concat(Enumerable.Range(1, 6).Select(i => $"<tr><td style='height:45pt'>R{i}</td></tr><tr></tr>"));
+        Assert.That(Split("<table><tbody>" + cut + "</tbody></table>"), Is.EqualTo("R1 R2 R3 R4 | R5 R6"));
+    }
+
+    // A row with a column break value is not cut: it moves whole, as before rows were cut.
+    [Test]
+    public void ARowWithAColumnBreakValueIsNotCut()
+        => Assert.That(Split("<table><tbody>" + Rows(6, 4, "break-before:column") + "</tbody></table>", "td{height:45pt}"), Is.EqualTo("R1 R2 R3 | R4 R5 R6"));
 
     // break-inside-td: avoid on a cell keeps the whole row, like avoid on the tr.
     [Test]

@@ -2130,8 +2130,8 @@ Measured on the Chrome 158 C15 reference pack (headless `--print-to-pdf`):
   marker. A `tr` takes them between rows: the fragment ends there and the next
   page repeats the header; on the first body row the break is before the table
   and on the last row after it (CSS Fragmentation 3 propagates a box's first and
-  last breaks to its parent's edges). Chrome ignores forced breaks on `td` and
-  `th`, so they are validated and dropped.
+  last breaks to its parent's edges). A forced break on a `td` or `th` is its
+  row's, whichever cell of the row carries it, as in Chrome.
 - **avoid.** Between the rows of a table, `break-before:avoid` and
   `break-after:avoid` on a `tr` or on one of its cells move a page break that
   would fall there to the last earlier row boundary of the page that nothing
