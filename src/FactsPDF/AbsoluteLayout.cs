@@ -161,8 +161,8 @@ internal static partial class FlexLayout
         double? left = Inset(source.InsetLeft, width), right = Inset(source.InsetRight, width),
             top = Inset(source.InsetTop, height), bottom = Inset(source.InsetBottom, height);
         if (top is null && bottom is null)
-            top = absolute.StaticTop ?? throw new FactsPdfException("FPDF1202",
-                "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block; set top or bottom.", offset);
+            top = (left is null && right is null ? absolute.StaticTop : null) ?? throw new FactsPdfException("FPDF1202",
+                "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom.", offset);
 
         // Percentages refer to the padding box of the containing block, vertical margins and padding to its width.
         var style = source with

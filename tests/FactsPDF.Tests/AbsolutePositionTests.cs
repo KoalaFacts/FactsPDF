@@ -245,6 +245,7 @@ public sealed class AbsolutePositionTests
     }
 
     [TestCase("<p>B</p><div class=a>A</div>", "without top or bottom")]
+    [TestCase("<div class=p><div class=a style='left:0'>A</div></div>", "without top or bottom")]
     [TestCase("<div class=a style='top:0;z-index:-1'>A</div>", "negative z-index")]
     [TestCase("<p>A <span class=a style='top:0'>B</span></p>", "not on span")]
     [TestCase("<div class=p>A <span class=a style='top:0'>B</span></div>", "not on span")]
@@ -261,8 +262,8 @@ public sealed class AbsolutePositionTests
     public void WhatCannotBePlacedLikeChromeFails(string body, string message, string code = "FPDF1202") => Refused(body, message, code);
 
     // Read from Chrome: with no top and no bottom the first box of its containing block starts at the top of the content box.
-    [TestCase("left:0;width:20pt;height:10pt", 26, 36)]
-    [TestCase("left:0;width:20pt;height:10pt;margin-top:4pt", 26, 40)]
+    [TestCase("width:20pt;height:10pt", 36, 36)]
+    [TestCase("width:20pt;height:10pt;margin-top:4pt", 36, 40)]
     public void ABoxWithoutTopAndBottomThatIsFirstInItsContainingBlockStartsWhereItsContentDoes(string style, double x, double top)
     {
         var box = Box(Layout($"<div class=p><div class=a style='{style}'></div>text</div>").Single());

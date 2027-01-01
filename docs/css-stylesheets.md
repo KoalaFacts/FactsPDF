@@ -2011,8 +2011,8 @@ flow and place it as Chrome does:
   transform. Without one it is the page area of the first page, cut down to whole CSS pixels; a `fixed` box is printed
   on every page. Where that ancestor is a grid and the box has a `grid-row`, `grid-column` or `grid-area`, Chrome
   uses the grid area instead, which fails with `FPDF1202`.
-- `top` or `bottom` is required, except on a box that nothing precedes in its containing block, which starts at the
-  top of that block's content box as the flow would put it. Offsets and percentages, `inset`, `width`, `height` and their limits, opposite offsets
+- `top` or `bottom` is required, except on a box without `left` and `right` that nothing precedes in its containing
+  block, which starts at the top left of that block's content box as the flow would put it. Offsets and percentages, `inset`, `width`, `height` and their limits, opposite offsets
   that stretch the box, auto margins that share the free space, and shrink-to-fit widths follow CSS 2.1 sections 10.3.7
   and 10.6.4. Without `left` and `right` the box starts where the flow would put it. Vertical auto margins need
   `Strict = false`, as on every block.
@@ -2029,7 +2029,7 @@ everything in the element (`::after`); `position:relative`, and `opacity` or a t
 fail `FPDF1201`.
 
 Text beyond the page area is kept, where Chrome cuts it off. Failing with `FPDF1201`, `FPDF1202` or `FPDF1302`: a box
-without `top` and `bottom` that something precedes in its containing block; an inline element whose `display` is
+without `top` and `bottom` that something precedes in its containing block or that sets `left` or `right`; an inline element whose `display` is
 `inline-block`, `inline-flex` or `inline-grid`; a generated box of an inline element or with a `display` other than
 `block`; a negative `z-index`; a box on or inside inline text, a table, an inline-block or columns; a
 containing block that is empty or spans pages, or lies in a row of items or floats split between pages; a translucent
