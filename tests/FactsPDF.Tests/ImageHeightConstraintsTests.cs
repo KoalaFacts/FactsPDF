@@ -34,18 +34,18 @@ public sealed class ImageHeightConstraintsTests
     }
 
     [Test]
-    public void MaximumAndMinimumHeightScaleAutoHeightWithActualGlyphAndImageGeometry()
+    public void HeightLimitsLeaveASpecifiedWidthAndScaleAnAutomaticOne()
     {
         const string actual =
-            "<img src=chart style='width:160pt;max-height:30pt'><p>FIRST</p>" +
+            "<img src=chart style='max-height:30pt'><p>FIRST</p>" +
             "<img src=chart style='width:60pt;min-height:50pt'><p>SECOND</p>";
         const string physical =
             "<img src=chart style='width:60pt'><p>FIRST</p>" +
-            "<img src=chart style='width:100pt'><p>SECOND</p>";
+            "<img src=chart style='width:60pt;height:50pt'><p>SECOND</p>";
         SamePdf(actual, physical);
         var page = TableLayoutTests.Layout(actual, Options()).Single();
         Assert.That(page.Images.Select(i => (i.Width, i.Height)),
-            Is.EqualTo(new[] { (60d, 30d), (100d, 50d) }));
+            Is.EqualTo(new[] { (60d, 30d), (60d, 50d) }));
         Assert.That(page.Runs.Select(x => x.Text), Is.EqualTo(new[] { "FIRST", "SECOND" }));
         Assert.That(Encoding.Latin1.GetString(Pdf(actual)), Does.Contain("60 0 0 30"));
     }
@@ -55,7 +55,7 @@ public sealed class ImageHeightConstraintsTests
     {
         const string actual = "<img src=chart style='display:block;width:180pt;max-height:50pt;" +
             "box-sizing:border-box;padding:2pt;border:1pt solid red;background:white'>";
-        const string physical = "<img src=chart style='display:block;width:89pt;" +
+        const string physical = "<img src=chart style='display:block;width:174.5pt;height:44.5pt;" +
             "padding:2pt;border:1pt solid red;background:white'>";
         SamePdf(actual, physical);
         var page = TableLayoutTests.Layout(actual, Options()).Single();
@@ -67,7 +67,7 @@ public sealed class ImageHeightConstraintsTests
     public void MinimumWinsMaximumAndExplicitPhysicalHeightCanBeClampedWithoutMovingWidth()
     {
         SamePdf("<img src=chart style='width:80pt;max-height:50pt;min-height:60pt'>",
-            "<img src=chart style='width:120pt'>");
+            "<img src=chart style='width:80pt;height:60pt'>");
         SamePdf("<img src=chart style='height:36pt;max-height:20pt'>",
             "<img src=chart style='width:72pt;height:20pt'>");
     }
@@ -77,7 +77,7 @@ public sealed class ImageHeightConstraintsTests
     {
         SamePdf("<style>img.logo{max-height:24pt!important}img{max-height:60pt}</style>" +
             "<img class=logo src=chart style='width:160pt;max-height:20pt'>",
-            "<img src=chart style='width:48pt'>");
+            "<img src=chart style='width:160pt;height:24pt'>");
         SamePdf("<img src=chart style='width:120pt;max-height:20pt;max-height:none'>",
             "<img src=chart style='width:120pt'>");
         SamePdf("<img src=chart style='width:60pt;min-height:60pt;min-height:initial'>",
@@ -85,7 +85,7 @@ public sealed class ImageHeightConstraintsTests
         const string cell =
             "<table style='width:160pt'><colgroup><col style='width:160pt'></colgroup>" +
             "<tbody><tr><td><img src=chart style='width:120pt;max-height:20pt'></td></tr></tbody></table>";
-        SamePdf(cell, cell.Replace("width:120pt;max-height:20pt", "width:40pt", StringComparison.Ordinal));
+        SamePdf(cell, cell.Replace("width:120pt;max-height:20pt", "width:120pt;height:20pt", StringComparison.Ordinal));
     }
 
     [Test]
@@ -93,7 +93,7 @@ public sealed class ImageHeightConstraintsTests
     {
         var options = Options() with { PageHeight = 120, Margin = 10 };
         const string bounded = "<img src=chart style='width:160pt;max-height:30pt'>";
-        const string physical = "<img src=chart style='width:60pt'>";
+        const string physical = "<img src=chart style='width:160pt;height:30pt'>";
         var source = bounded + "<p>ONE</p>" + bounded + "<p>TWO</p>" + bounded;
         var oracle = physical + "<p>ONE</p>" + physical + "<p>TWO</p>" + physical;
         SamePdf(source, oracle, options);
@@ -103,16 +103,22 @@ public sealed class ImageHeightConstraintsTests
         Assert.That(pages.SelectMany(p => p.Runs).Select(r => r.Text), Is.EqualTo(new[] { "ONE", "TWO" }));
     }
 
-    [TestCase("<img src=chart style='max-height:30%'>", "FPDF1202")]
-    [TestCase("<img src=chart style='min-height:20%'>", "FPDF1202")]
+    [TestCase("<div style='display:flex'><div><img src=chart style='max-height:30%'></div></div>", "FPDF1202")]
+    [TestCase("<table><tr><td><img src=chart style='min-height:20%'></td></tr></table>", "FPDF1202")]
     [TestCase("<img src=chart style='max-height:env(x)'>", "FPDF1202")]
     [TestCase("<img src=chart style='max-height:-5pt'>", "FPDF1202")]
-    [TestCase("<img src=chart style='width:140pt;min-width:130pt;max-height:20pt'>", "FPDF1302")]
-    [TestCase("<img src=chart style='width:80pt;max-width:100pt;min-width:130pt;min-height:100pt'>", "FPDF1302")]
+    [TestCase("<img src=chart style='min-width:130pt;max-height:20pt'>", "FPDF1302")]
+    [TestCase("<img src=chart style='max-width:100pt;min-width:130pt;min-height:100pt'>", "FPDF1302")]
     [TestCase("<img src=chart style='min-height:800pt'>", "FPDF1302")]
     [TestCase("<table style='max-height:30pt'>", "FPDF1201")]
     public void UnsupportedOrConflictingConstraintsPreserveExistingPdf(string html, string code)
         => Reject(html, code);
+
+    // Against an automatic height a percentage is auto, and a limit none; against a length it is a length.
+    [TestCase("<div><img src=chart style='width:60pt;height:50%'></div>", "<div><img src=chart style='width:60pt'></div>")]
+    [TestCase("<p><a><img src=chart style='width:60pt;max-height:10%;min-height:90%'></a></p>", "<p><a><img src=chart style='width:60pt'></a></p>")]
+    [TestCase("<div style='height:80pt'><img src=chart style='max-height:50%'></div>", "<div style='height:80pt'><img src=chart style='max-height:40pt'></div>")]
+    public void APercentageHeightIsOfTheContainingBlock(string actual, string physical) => SamePdf(actual, physical);
 
     [Test]
     public void UnmatchedUnsupportedSyntaxDoesNotGetSilentlyAccepted()

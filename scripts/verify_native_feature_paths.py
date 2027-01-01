@@ -1286,7 +1286,7 @@ def verify_native_image_height_limits(executable, output, work, logo):
     invalid = work / 'image-height-limit-invalid.html'
     retained = output / 'image-height-limit-preserved.pdf'
     for markup, code in (
-        ('<img src=logo style="max-height:50%">', b'FPDF1202'),
+        ('<table><tr><td><img src=logo style="max-height:50%"></table>', b'FPDF1202'),
         ('<img src=logo style="min-height:-2rem">', b'FPDF1202'),
         ('<img src=logo style="min-height:999pt">', b'FPDF1302'),
         ('<table style="max-height:30pt"><tr><td>A</td></tr></table>', b'FPDF1201'),
@@ -1336,7 +1336,7 @@ def verify_native_image_heights(executable, output, work, logo):
     invalid = work / 'image-height-invalid.html'
     retained = output / 'image-height-retained.pdf'
     for markup, code in (
-        ('<img src=logo style="height:50%">', b'FPDF1202'),
+        ('<table><tr><td><img src=logo style="height:50%"></table>', b'FPDF1202'),
         ('<img src=logo style="height:-1rem">', b'FPDF1202'),
         ('<img src=logo style="height:999pt">', b'FPDF1302'),
     ):

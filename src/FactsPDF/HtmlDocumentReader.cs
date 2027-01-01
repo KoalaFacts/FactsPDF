@@ -1666,6 +1666,27 @@ internal static class HtmlDocumentReader
             throw new FactsPdfException("FPDF1101", "Unclosed element 'select'.", tokens[index].Offset);
         }
 
+        // A percentage height is of the containing block's height: with an automatic one it is auto, and a limit is
+        // none (CSS 2 section 10.5). Items, positioned boxes and cells may have a height of their own all the same.
+        ImageNode ResolvePercentHeights(ImageNode node, int offset)
+        {
+            var index = stack.Count - 1;
+            while (index > 0 && stack[index].Box is null && InlineTag(stack[index].Name)) index--;
+            var around = stack[index];
+            var box = around.BoxStyle;
+            if (options.QuirksMode || around.Detached || index > 0 && stack[index - 1].BoxStyle.HasItems || box.IsFlexContainer || box.IsGridContainer || box.Height is { IsPercent: true }
+                || box.MinHeight is not null || box.MaxHeight is not null || box.Height is not null && box.BorderBoxSizing
+                || box.AbsolutePosition || !(ParagraphTag(around.Name) || Container(around.Name)))
+                throw new FactsPdfException("FPDF1202",
+                    "A percentage height on an image is supported in a block with an automatic height or a content-box length.", offset);
+            CssLength? Of(CssLength? length) => length is not { IsPercent: true } percent ? length
+                : box.Height is { } height ? new CssLength(height.Value * percent.Value / 100) : null;
+            return node with { BoxStyle = node.BoxStyle with
+            {
+                Height = Of(node.BoxStyle.Height), MinHeight = Of(node.BoxStyle.MinHeight), MaxHeight = Of(node.BoxStyle.MaxHeight)
+            } };
+        }
+
         // An img or svg with display:inline is an atomic inline in the current paragraph, aligned
         // to (and linked by) its parent inline; display:block makes it a block box, which cannot
         // sit inside a paragraph, inline element or list here.
@@ -1674,6 +1695,8 @@ internal static class HtmlDocumentReader
             // display:none (or a hidden ancestor without a box) removes the replaced box; its resource and
             // CSS were validated already.
             if (suppressed > 0 || node.BoxStyle.DisplayNone) return;
+            if (node.BoxStyle.Height is { IsPercent: true } || node.BoxStyle.MinHeight is { IsPercent: true } || node.BoxStyle.MaxHeight is { IsPercent: true })
+                node = ResolvePercentHeights(node, offset);
             // The picture takes the opacity as its constant alpha. Paint under it, or shapes on one another, would need a group.
             if (node.BoxStyle.Effects.Opacity < 1 && (node.Vector is not null || node.BoxStyle.HasPaint))
                 throw new FactsPdfException("FPDF1201",

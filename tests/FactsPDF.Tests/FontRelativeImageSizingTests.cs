@@ -42,8 +42,8 @@ public sealed class FontRelativeImageSizingTests
     [TestCase("width:2em;min-width:4rem", "width:64pt")]
     [TestCase("height:4em", "height:40pt")]
     [TestCase("height:2rem", "height:32pt")]
-    [TestCase("width:120pt;max-height:2em", "width:40pt")]
-    [TestCase("width:40pt;min-height:4rem", "width:128pt")]
+    [TestCase("width:120pt;max-height:2em", "width:120pt;height:20pt")]
+    [TestCase("width:40pt;min-height:4rem", "width:40pt;height:64pt")]
     [TestCase("width:70pt;padding:0.25em 0.5rem", "width:70pt;padding:2.5pt 8pt")]
     [TestCase("width:8em;box-sizing:border-box;padding:0.25em;border:1pt solid red",
         "width:80pt;box-sizing:border-box;padding:2.5pt;border:1pt solid red")]
@@ -98,7 +98,7 @@ public sealed class FontRelativeImageSizingTests
     {
         var options = Options(120);
         const string relative = "<img src=chart style='font-size:10pt;width:12em;max-height:3em'>";
-        const string physical = "<img src=chart style='width:60pt'>";
+        const string physical = "<img src=chart style='width:120pt;height:30pt'>";
         var actual = relative + "<p style='margin:0'>FIRST</p>" +
             relative + "<p style='margin:0'>SECOND</p>" + relative;
         var oracle = physical + "<p style='margin:0'>FIRST</p>" +
@@ -109,14 +109,13 @@ public sealed class FontRelativeImageSizingTests
         Assert.That(pages.Sum(p => p.Images.Count), Is.EqualTo(3));
         Assert.That(pages.SelectMany(p => p.Runs).Select(r => r.Text),
             Is.EqualTo(new[] { "FIRST", "SECOND" }));
-        Assert.That(Encoding.Latin1.GetString(Pdf(actual, options)), Does.Contain("60 0 0 30"));
+        Assert.That(Encoding.Latin1.GetString(Pdf(actual, options)), Does.Contain("120 0 0 30"));
     }
 
-    [TestCase("<img src=chart style='max-height:25%'>", "FPDF1202")]
     [TestCase("<img src=chart style='width:-2em'>", "FPDF1202")]
     [TestCase("<img src=chart style='height:100rem'>", "FPDF1302")]
     [TestCase("<img src=chart style='width:100rem'>", "FPDF1302")]
-    [TestCase("<img src=chart style='width:4em;min-height:4em;max-width:3em'>", "FPDF1302")]
+    [TestCase("<img src=chart style='min-height:4em;max-width:3em'>", "FPDF1302")]
     [TestCase("<table><colgroup><col style='width:40pt'></colgroup><tbody><tr><td style='width:4em;min-width:1em'>A</td></tr></tbody></table>", "FPDF1201")]
     [TestCase("<table><colgroup><col style='width:4rem;padding:1rem'></colgroup><tbody><tr><td>A</td></tr></tbody></table>", "FPDF1201")]
     public void UnsupportedOrUnplaceableLengthsPreserveExistingPdf(string html, string code)

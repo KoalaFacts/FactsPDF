@@ -2234,9 +2234,10 @@ internal sealed class CssStylesheets
                     && CssBoxValues.TryLength(declaration.Value, out var heightLength, out _, 16, allowRem: true, 16, allowEm: true)
                     && heightLength.IsPercent;
                 var imageHeight = subject is "img" or "svg";
-                if (imageHeight && percent)
+                // The reader resolves an img's against its containing block (ResolvePercentHeights).
+                if (subject == "svg" && percent)
                     throw new FactsPdfException("FPDF1202",
-                        "Percentage heights are not supported on images.", declaration.Offset);
+                        "Percentage heights are not supported on an svg.", declaration.Offset);
                 var blockHeight = (HtmlDocumentReader.ParagraphTag(subject) || HtmlDocumentReader.Container(subject))
                     && subject is not ("form" or "details" or "summary" or "fieldset")
                     && (!AnyElement(path, e => e.Name is "table" or "tr" or "td" or "th" or "thead" or "tbody" or "tfoot")

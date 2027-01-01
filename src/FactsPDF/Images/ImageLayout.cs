@@ -95,7 +95,8 @@ internal static class ImageLayout
         var height = style.MinHeight.HasValue || style.MaxHeight.HasValue
             ? Checked(heightMeasure - (style.BorderBoxSizing ? verticalEdges : 0), image.SourceOffset)
             : Checked(unconstrainedHeight, image.SourceOffset);
-        if (fixedHeight is null && (style.MinHeight.HasValue || style.MaxHeight.HasValue)
+        // A width of its own stays what it is: only an automatic one follows the height (CSS 2 section 10.4).
+        if (fixedHeight is null && style.Width is null && (style.MinHeight.HasValue || style.MaxHeight.HasValue)
             && Math.Abs(height - unconstrainedHeight) > 0.00000001)
         {
             // Height:auto preserves pixel aspect even after a CSS width cap.
