@@ -26,6 +26,9 @@ internal sealed record MeasuredFlex(double Height, List<PlacedText> Runs, List<P
     /// </summary>
     internal double FirstBaseline { get; init; } = double.NaN;
 
+    /// <summary>The whole row ends on this slice's page, but for bottom margins of its items that are cut off there.</summary>
+    internal bool CutsMargins { get; init; }
+
     /// <summary>What waits for the unit to land on the page.</summary>
     internal Holds? Holds { get; init; }
 }

@@ -10,9 +10,8 @@ namespace FactsPDF;
 /// is extended to the end of every slice of its row, as Chrome extends it.
 /// </summary>
 /// <remarks>
-/// Only rows of block and text items placed at the start of the row (start, flex-start, a
-/// baseline group at offset zero) or stretched are split; a row with an image or table item, or
-/// with an item that is centred or moved down, fails (FPDF1302, FPDF1201) where Chrome would split it.
+/// Only rows of block and text items are split; a row with an image or table item fails (FPDF1302)
+/// where Chrome would split it.
 /// </remarks>
 internal static partial class FlexLayout
 {
@@ -79,24 +78,27 @@ internal static partial class FlexLayout
                 throw new FactsPdfException("FPDF1302",
                     "A flex or grid row with an image or table item does not fit the rest of the page; Chrome would split the row between pages, which is supported only for rows of block and text items.",
                     item.SourceOffset);
-            if (Math.Abs(item.LineTop + item.CrossOffset) > Epsilon)
+            if (item.LineTop + item.CrossOffset is var moved && (moved < -Epsilon || floats is not null && moved > Epsilon))
                 throw new FactsPdfException("FPDF1201",
-                    "A flex or grid row split between pages supports only items placed at the start of the row or stretched; this item is centred or moved down in its row.",
+                    "A flex or grid row split between pages does not support an item that overflows its row at the top.",
                     item.SourceOffset);
         }
         // The unit is placed as these slices instead, which are charged below.
         budget.DisplayCommands -= charged;
         var offset = Math.Max(0, fresh - first);
-        var laid = new (List<LayoutPage> Pages, double End)[items.Count];
+        var laid = new (List<LayoutPage> Pages, double End, bool OnlyMargins)[items.Count];
         var count = 1;
+        // The slice of the row an item's first page stands on: a float never starts above an earlier one.
+        var skip = new int[items.Count];
         for (var i = 0; i < items.Count; i++)
         {
             cancellation.ThrowIfCancellationRequested();
-            laid[i] = LayoutItemPages(items[i], options, resolved, fresh, offset, cancellation);
-            count = Math.Max(count, laid[i].Pages.Count);
+            // An item moved down in the unbroken row keeps that distance from the row's top, across the page end.
+            var start = offset + Math.Max(0, items[i].LineTop + items[i].CrossOffset);
+            for (; start >= fresh - Epsilon && start > offset; start = Math.Max(0, start - fresh)) skip[i]++;
+            laid[i] = LayoutItemPages(items[i], options, resolved, fresh, start, cancellation);
+            count = Math.Max(count, laid[i].Pages.Count + skip[i]);
         }
-        // The slice of the row an item's first page stands on: a float never starts above an earlier one.
-        var skip = new int[items.Count];
         if (floats is not null)
         {
             var start = 0;
@@ -124,6 +126,19 @@ internal static partial class FlexLayout
         for (var i = 0; i < items.Count; i++)
             if (laid[i].Pages.Count + skip[i] == count) last = Math.Max(last, laid[i].End - (count == 1 ? offset : 0));
         heights[count - 1] = Math.Max(0, last);
+        var cutsMargins = false;
+        if (floats is null && count == 1 && last > first + Epsilon
+            && Enumerable.Range(0, items.Count).All(i => laid[i].End <= fresh + Epsilon || laid[i].OnlyMargins))
+        {
+            // Only bottom margins inside the items cross the page end. A stretched item's box goes on below it for the
+            // rest of the margin; any other item ends with the page.
+            var rest = 0d;
+            for (var i = 0; i < items.Count; i++)
+                if (items[i].Align == FlexAlign.Stretch && CanStretch(items[i])) rest = Math.Max(rest, laid[i].End - fresh);
+            cutsMargins = rest <= Epsilon;
+            heights = cutsMargins ? [first] : [first, rest];
+            count = heights.Length;
+        }
         // Nothing stays on the first page: it takes no room there.
         if (floats is not null && count > 1 && !Enumerable.Range(0, items.Count).Any(i => skip[i] == 0 && Used(laid[i].Pages[0])))
             heights[0] = 0;
@@ -266,15 +281,19 @@ internal static partial class FlexLayout
                 extents[index] = extent with { RunEnd = runs.Count, DiscEnd = discs.Count, ImageEnd = images.Count };
             }
             budget.Charge(commands, items[0].SourceOffset, options);
-            var slice = new MeasuredFlex(heights[s], runs, boxes, images, discs, KeepWhole: false, Clips: clips) { Holds = holds, LayoutRight = layoutRight };
+            var slice = new MeasuredFlex(heights[s], runs, boxes, images, discs, KeepWhole: false, Clips: clips)
+            {
+                Holds = holds, LayoutRight = layoutRight, CutsMargins = cutsMargins,
+            };
             slices.Add(PaintLayers(items, extents, slice, inner, cancellation) is { } regions ? slice with { Regions = regions } : slice);
         }
         return slices;
     }
 
     // Lays an item out (unstretched) across pages of the given height, the first page shortened by
-    // firstOffset from the top; End is where it ends on its last page.
-    private static (List<LayoutPage> Pages, double End) LayoutItemPages(Item item, PdfOptions options,
+    // firstOffset from the top; End is where it ends on its last page, and OnlyMargins whether nothing but its
+    // content's bottom margin reaches past that page.
+    private static (List<LayoutPage> Pages, double End, bool OnlyMargins) LayoutItemPages(Item item, PdfOptions options,
         Dictionary<(FontRole Role, int Scalar), (PdfFont? Font, double Width)> resolved,
         double fresh, double firstOffset, CancellationToken cancellation)
     {
@@ -292,6 +311,6 @@ internal static partial class FlexLayout
         var pages = TextLayout.LayoutFragment(fragment, fragmentOptions, resolved, new LayoutBudget(), end, cancellation,
             index => index == 0 ? firstOffset : 0);
         var finish = node is null || ParagraphTag(node.Name) ? end.EndY : Math.Max(0, end.RootBlockEnd) + item.MarginBottom;
-        return (pages, finish);
+        return (pages, finish, finish > fresh + Epsilon && end.RootMarginTop <= fresh + Epsilon);
     }
 }

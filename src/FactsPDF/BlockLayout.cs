@@ -69,10 +69,21 @@ internal sealed record LayoutFlexLine(BlockNode Container, double X, double Cont
 {
     /// <summary>A row of floats that reaches below the boxes it ends: it takes no room in them.</summary>
     internal bool Below { get; init; }
+
+    /// <summary>The bottom padding and border of the boxes that end with the container's last row (not a row of floats):
+    /// Chrome keeps them on the page of that row, so the row moves to the next page when they do not fit.</summary>
+    internal double ClosingEdges { get; init; }
+
+    /// <summary>Whether the container itself has such an edge.</summary>
+    internal bool OwnEdge { get; init; }
 }
 /// <summary>The end of the boxes that floats reach below: what follows starts below those floats.</summary>
 internal sealed record FloatFloor : BlockLayoutStep;
-internal sealed record LayoutGrid(BlockNode Container, double X, double ContentWidth, double VerticalEdges) : BlockLayoutStep;
+internal sealed record LayoutGrid(BlockNode Container, double X, double ContentWidth, double VerticalEdges) : BlockLayoutStep
+{
+    /// <summary>As for a flex line.</summary>
+    internal double ClosingEdges { get; init; }
+}
 /// <summary>An empty box no margin collapses through: the blank display:table box of a clearfix.</summary>
 internal sealed record LayoutBarrier(int SourceOffset) : BlockLayoutStep;
 internal sealed record LayoutColumns(BlockNode Container, double X, double ContentWidth, double VerticalEdges) : BlockLayoutStep;
@@ -185,10 +196,15 @@ internal static class BlockLayout
                     break;
                 }
                 case FlexLine line:
-                    yield return new LayoutFlexLine(line.Container, frame.X, frame.ContentWidth, line.VerticalEdges) { Below = line.Container.FloatsBelow };
+                    yield return new LayoutFlexLine(line.Container, frame.X, frame.ContentWidth, line.VerticalEdges)
+                    {
+                        Below = line.Container.FloatsBelow,
+                        ClosingEdges = line.Container.BoxStyle.Floats == FloatRole.Row ? 0 : ClosingEdges(frames),
+                        OwnEdge = frame.Bottom > 0,
+                    };
                     break;
                 case GridRows rows:
-                    yield return new LayoutGrid(rows.Container, frame.X, frame.ContentWidth, rows.VerticalEdges);
+                    yield return new LayoutGrid(rows.Container, frame.X, frame.ContentWidth, rows.VerticalEdges) { ClosingEdges = ClosingEdges(frames) };
                     break;
                 case ColumnRows columns:
                     yield return new LayoutColumns(columns.Container, frame.X, frame.ContentWidth, columns.VerticalEdges);

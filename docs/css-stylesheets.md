@@ -518,8 +518,8 @@ media features whose print value FactsPDF does not model (`hover`, `pointer`,
 `color`), unknown feature names, general-enclosed conditions (`foo(bar)`,
 `(foo bar)`), negative or non-finite lengths, viewport units and `calc()` in a
 query, and degenerate ratios. Features that read the page area (`width`,
-`height`, `aspect-ratio`, `orientation`) also fail `FPDF1204` when content wider
-than the page prints scaled down.
+`height`, `aspect-ratio`, `orientation`) keep reading the page as it was before
+content wider than it makes the page print scaled down, as in Chrome.
 
 In non-strict mode an `@media` or `@supports` block outside a style rule whose
 condition stays unknown is carried as if it held, and each style rule in it fails
@@ -3988,11 +3988,14 @@ colour, font properties and `background-color` (other box properties fail `FPDF1
   widows and breaks), the line's slice on the first page reaches the bottom of
   that page, each later slice fills a page, and the last ends with the items
   that reach it; a stretched item's box is extended to the end of every slice.
-  Splitting needs block and text items placed at the start of the line or
-  stretched: a line with an image or table item fails `FPDF1302`, a centred or
-  end-aligned item `FPDF1201`, and a fixed-height item (which never fragments)
-  taller than the space left `FPDF1302`. An item taller than a page is split the
-  same way. Every other container is one unit: a container with a `height` or
+  A centred or end-aligned item keeps its distance from the top of the unbroken
+  line, across the page end. The bottom padding and border of the boxes that end
+  with the line stay on its page: a line that would fit without them moves whole
+  to the next page (unless a page cannot hold both).
+  Splitting needs block and text items: a line with an image or table item fails
+  `FPDF1302`, an item that overflows the line at its top `FPDF1201`, and a
+  fixed-height item (which never fragments) taller than the space left
+  `FPDF1302`. An item taller than a page is split the same way. Every other container is one unit: a container with a `height` or
   a `min-height` that leaves free space, a column container's items when they
   do not fit, and any container whose visual order differs from document order
   (`order`, `wrap-reverse`, `column-reverse`); when it does not fit the rest of

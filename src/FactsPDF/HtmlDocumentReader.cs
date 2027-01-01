@@ -528,7 +528,7 @@ internal static class HtmlDocumentReader
         // The quote depth q elements and open-quote/close-quote content share in document order.
         QuoteMarks? quoteMarks = null;
         var path = new List<CssElement>(); // Actual elements only; the synthetic document root is not selectable.
-        var result = new DocumentRoot { PageRules = sheets.PageRules, Title = sheets.DocumentTitle, Dark = sheets.Dark, UsesPageAreaMedia = sheets.UsesPageAreaMedia };
+        var result = new DocumentRoot { PageRules = sheets.PageRules, Title = sheets.DocumentTitle, Dark = sheets.Dark };
         Paragraph? current = null;
         // The display:inline-table table last placed as a block table, the list it is the last child of, its
         // parent's text style, and whether white space followed it (see CreateAnonymousParagraph).

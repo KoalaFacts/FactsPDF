@@ -203,6 +203,17 @@ public sealed class MediaQueryTests
         Assert.That(warnings!.Items.Select(x => x.Code), Is.EqualTo(new[] { "FPDF1204" }), media);
     }
 
+    [Test]
+    public void AQueryKeepsReadingThePageAsItWasBeforeWideContentShrinksIt()
+    {
+        // The page area is narrower than 700px; the 620pt block makes layout wider than that, and the page prints scaled down.
+        var page = Page with { PageWidth = 560, Margin = 20 };
+        var wide = "<div style='width:620pt;height:10pt;background:#eee'></div>" + Body;
+        Assert.That(Pdf("<style>@media (min-width:700px){p{color:red}}</style>" + wide, page), Is.EqualTo(Pdf(wide, page)));
+        Assert.That(Pdf("<style>@media (max-width:700px){p{color:red}}</style>" + wide, page),
+            Is.EqualTo(Pdf("<style>p{color:red}</style>" + wide, page)));
+    }
+
     // The discrete features Chrome reports as constants when it prints with no user preference: scripting is
     // enabled, a printed page does not update, the colour scheme is light, nothing is reduced, no forced colours.
     [TestCase("(scripting:enabled)", true)]
@@ -269,14 +280,4 @@ public sealed class MediaQueryTests
     public void AFixedFeatureBesideAnAtPageRuleNeedsNoPageArea()
         => Assert.That(Pdf("<style>@page{size:310pt 195pt;margin:18pt}@media print and (color){p{color:red}}</style>" + Body),
             Is.EqualTo(Pdf("<style>@page{size:310pt 195pt;margin:18pt}p{color:red}</style>" + Body)));
-
-    [Test]
-    public void PageAreaFeaturesFailWhenContentWiderThanThePagePrintsScaledDown()
-    {
-        // Painted, so the overflow is visible to the shrink (an unpainted wide box is not yet: see the ledger).
-        const string wide = "<div style='width:400pt;background:#eee'>Wide</div>";
-        Assert.That(Assert.Throws<FactsPdfException>(() => Pdf("<style>@media (min-width:1px){p{color:red}}</style>" + wide))!.Code,
-            Is.EqualTo("FPDF1204"));
-        Assert.DoesNotThrow(() => Pdf("<style>@media (color){p{color:red}}</style>" + wide));
-    }
 }
