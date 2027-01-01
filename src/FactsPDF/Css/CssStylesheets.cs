@@ -2450,12 +2450,6 @@ internal sealed class CssStylesheets
                 && HtmlDocumentReader.InlineTag(subject))
                 throw new FactsPdfException("FPDF1201", "text-align:justify/start/end cannot be declared on inline text.", declaration.Offset);
             // Fail explicitly on unsupported applicability even if another declaration wins later.
-            // A table row takes forced breaks between rows; avoiding the break before or after a row
-            // would need a row-level keep, which the table pagination does not model.
-            if (subject == "tr" && declaration.Property is (CssProperty.BreakBefore or CssProperty.BreakAfter)
-                && declaration.Value == "avoid")
-                throw new FactsPdfException("FPDF1202",
-                    "break-before/break-after:avoid is not supported on table rows; use auto or page.", declaration.Offset);
             // Report panels have real outside-the-border vertical margins.
             // Validate all matching declarations, even losing ones. Vertical
             // percentages and auto are not quietly reinterpreted as points;
@@ -3073,7 +3067,6 @@ internal sealed class CssStylesheets
         var columnBreak = winners[(int)CssProperty.BreakBefore]?.Declaration.Value is "column" or "avoid-column"
             || winners[(int)CssProperty.BreakAfter]?.Declaration.Value is "column" or "avoid-column"
             || winners[(int)CssProperty.BreakInside]?.Declaration.Value is "avoid-column" or "avoid-page";
-        if (subject is "tr" or "td" or "th") avoidBefore = avoidAfter = false;
         if (box.AvoidBreakBefore != avoidBefore || box.AvoidBreakAfter != avoidAfter || box.HasColumnBreak != columnBreak)
         {
             box = box with { };

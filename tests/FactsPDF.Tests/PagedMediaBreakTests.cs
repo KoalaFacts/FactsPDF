@@ -164,7 +164,31 @@ public sealed class PagedMediaBreakTests
         // At the table's edges the break is the table's own (CSS Fragmentation 3 propagation).
         Assert.That(Split(P("A", 1) + "<table><tbody>" + Rows(2, 1, "break-before:page") + "</tbody></table>"), Is.EqualTo("A1 | R1 R2"));
         Assert.That(Split("<table><tbody>" + Rows(2, 2, "break-after:page") + "</tbody></table>" + P("B", 1)), Is.EqualTo("R1 R2 | B1"));
-        Rejects("<table><tr style='break-before:avoid'><td>R</td></tr></table>", "FPDF1202");
+    }
+
+    // break-before-tr-avoid: the page breaks at the last earlier row boundary that nothing avoids, as in Chrome.
+    [Test]
+    public void ABreakBetweenRowsThatIsAvoidedMovesToTheBoundaryBefore()
+    {
+        static string Table(string rows) => "<table><tbody>" + rows + "</tbody></table>";
+        var plain = Split(Table(Rows(12)));
+        var fit = plain.Split(" | ")[0].Split(' ').Length;
+        Assert.That(fit, Is.InRange(3, 10), plain);
+        string Moved(int last) => plain.Replace($"R{last} | R{last + 1}", $"| R{last} R{last + 1}", StringComparison.Ordinal);
+        Assert.Multiple(() =>
+        {
+            // On the row, before or after the boundary, and on a cell of the row.
+            Assert.That(Split(Table(Rows(12, fit + 1, "break-before:avoid"))).Split(" | ")[0], Is.EqualTo(Moved(fit).Split(" | ")[0]));
+            Assert.That(Split(Table(Rows(12, fit, "page-break-after:avoid"))).Split(" | ")[0], Is.EqualTo(Moved(fit).Split(" | ")[0]));
+            Assert.That(Split(Table(Rows(12).Replace($"<td>R{fit + 1}<", $"<td style='break-before:avoid'>R{fit + 1}<", StringComparison.Ordinal))).Split(" | ")[0],
+                Is.EqualTo(Moved(fit).Split(" | ")[0]));
+            // A boundary elsewhere changes nothing, and neither does an avoid on every row: no earlier break is better.
+            Assert.That(Split(Table(Rows(12, fit, "break-before:avoid"))), Is.EqualTo(plain));
+            Assert.That(Split(Table(Rows(12).Replace("<tr>", "<tr style='break-before:avoid'>", StringComparison.Ordinal))), Is.EqualTo(plain));
+            // A forced break wins over an avoid at the same boundary.
+            Assert.That(Split(Table(Rows(4, 3, "break-before:page").Replace("<tr><td>R2<", "<tr style='break-after:avoid'><td>R2<", StringComparison.Ordinal))),
+                Is.EqualTo("R1 R2 | R3 R4"));
+        });
     }
 
     // break-before-td: Chrome ignores forced breaks on a cell.
