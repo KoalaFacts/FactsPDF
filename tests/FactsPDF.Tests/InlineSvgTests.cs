@@ -445,8 +445,6 @@ public sealed class InlineSvgTests
         Assert.That(Svg(Page(percent)), Is.EqualTo(Svg(Page(absolute))));
     }
 
-    [TestCase("<p>Logo <svg width='4' height='4' style='display:block'></svg></p>")]
-    [TestCase("<p><span><svg style='display:block'></svg></span></p>")]
     [TestCase("<ul><li><svg style='display:block'></svg></li></ul>")]
     [TestCase("<svg><g></svg>")]
     [TestCase("<svg><g></g></g></svg>")]

@@ -203,8 +203,8 @@
     },
     "wpt/css/compositing/root-element-background-image-transparency-002.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "opacity is painted only on report panels, paragraphs and headings outside lists and tables (inline text needs the inline box model); elsewhere only its initial value is accepted."
+      "code": "FPDF1202",
+      "message": "'fixed' is not supported in the background shorthand."
     },
     "wpt/css/compositing/root-element-background-image-transparency-003.html": {
       "outcome": "refused",
@@ -213,8 +213,8 @@
     },
     "wpt/css/compositing/root-element-background-image-transparency-004.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "opacity is painted only on report panels, paragraphs and headings outside lists and tables (inline text needs the inline box model); elsewhere only its initial value is accepted."
+      "code": "FPDF1202",
+      "message": "'fixed' is not supported in the background shorthand."
     },
     "wpt/css/compositing/root-element-background-margin-opacity.html": {
       "outcome": "refused",
@@ -12637,7 +12637,7 @@
     "wpt/css/css-conditional/container-queries/size-container-with-quotes.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "display:block is supported only on paragraphs, headings, pre, report panels and rules.",
+      "message": "display:block is supported only on paragraphs, headings, pre, report panels, list items and rules.",
       "inert": true
     },
     "wpt/css/css-conditional/container-queries/style-negation-with-container-name.html": {

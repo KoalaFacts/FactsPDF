@@ -38,7 +38,7 @@ public sealed class TimeDataElementTests
     }
 
     [TestCase("<p><time style='text-align:justify'>A</time></p>", "FPDF1201")]
-    [TestCase("<h2><time><div>A</div></time></h2>", "FPDF1101")]
+    [TestCase("<pre><time><div>A</div></time></pre>", "FPDF1101")]
     public void UnsupportedUsesStillFail(string html, string code)
     {
         using var output = new MemoryStream();

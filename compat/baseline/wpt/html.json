@@ -86,8 +86,8 @@
     },
     "wpt/html/rendering/non-replaced-elements/lists/dir-type.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'type' is not supported.",
+      "code": "FPDF1101",
+      "message": "li must be a direct child of ol/ul, whose only element children are li.",
       "inert": true
     },
     "wpt/html/rendering/non-replaced-elements/lists/li-type-supported-xhtml.xhtml": {
@@ -250,20 +250,18 @@
       "outcome": "same"
     },
     "wpt/html/rendering/non-replaced-elements/phrasing-content-0/font-element-text-decoration-color/001-x.xhtml": {
-      "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'color' is not supported."
+      "outcome": "differs"
     },
     "wpt/html/rendering/non-replaced-elements/tables/colgroup_valign_bottom.xhtml": {
       "outcome": "refused",
       "code": "FPDF1103",
-      "message": "Attribute 'valign' is not supported.",
+      "message": "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported.",
       "inert": true
     },
     "wpt/html/rendering/non-replaced-elements/tables/colgroup_valign_top.xhtml": {
       "outcome": "refused",
       "code": "FPDF1103",
-      "message": "Attribute 'valign' is not supported.",
+      "message": "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported.",
       "inert": true
     },
     "wpt/html/rendering/non-replaced-elements/tables/table-align-float.xhtml": {
@@ -301,14 +299,10 @@
       "message": "Attribute 'rules' is not supported."
     },
     "wpt/html/rendering/non-replaced-elements/tables/table-bordercolor-001.html": {
-      "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'bordercolor' is not supported."
+      "outcome": "same"
     },
     "wpt/html/rendering/non-replaced-elements/tables/table-cell-nowrap-with-fixed-width.html": {
-      "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'nowrap' is not supported."
+      "outcome": "same"
     },
     "wpt/html/rendering/non-replaced-elements/tables/table-cell-width-s.html": {
       "outcome": "differs"
@@ -336,8 +330,8 @@
     },
     "wpt/html/rendering/non-replaced-elements/tables/table-row-height.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "display:block is supported only on paragraphs, headings, pre, report panels and rules."
+      "code": "FPDF1103",
+      "message": "Attribute 'height' is not supported."
     },
     "wpt/html/rendering/non-replaced-elements/tables/table-row-pagination-001-print.html": {
       "outcome": "refused",
@@ -1419,9 +1413,7 @@
       "inert": true
     },
     "wpt/html/semantics/grouping-content/the-li-element/grouping-li-reftest-001.html": {
-      "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'type' is not supported.",
+      "outcome": "differs",
       "inert": true
     },
     "wpt/html/semantics/grouping-content/the-li-element/grouping-li-reftest-002.html": {

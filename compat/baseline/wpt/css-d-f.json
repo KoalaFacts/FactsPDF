@@ -2035,7 +2035,7 @@
     "wpt/css/css-flexbox/flex-box-wrap.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "display:flex and display:grid are supported only on report panels, list items and body (flex also on html) outside tables, except on items of a list in a table cell."
+      "message": "display:flex and display:grid are supported only on report panels, paragraphs, headings, list items and body (flex also on html), not on table parts, a paragraph directly in a table cell or this element."
     },
     "wpt/css/css-flexbox/flex-column-reverse-multiline-item-position.html": {
       "outcome": "refused",
@@ -3502,7 +3502,7 @@
     "wpt/css/css-flexbox/flexbox_direction-row-reverse.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "display:flex and display:grid are supported only on report panels, list items and body (flex also on html) outside tables, except on items of a list in a table cell."
+      "message": "display:flex and display:grid are supported only on report panels, paragraphs, headings, list items and body (flex also on html), not on table parts, a paragraph directly in a table cell or this element."
     },
     "wpt/css/css-flexbox/flexbox_display.html": {
       "outcome": "same"
@@ -3520,7 +3520,7 @@
     "wpt/css/css-flexbox/flexbox_first-line.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "display:flex and display:grid are supported only on report panels, list items and body (flex also on html) outside tables, except on items of a list in a table cell."
+      "message": "display:flex and display:grid are supported only on report panels, paragraphs, headings, list items and body (flex also on html), not on table parts, a paragraph directly in a table cell or this element."
     },
     "wpt/css/css-flexbox/flexbox_flex-0-0-0-unitless.html": {
       "outcome": "same"
@@ -3958,9 +3958,7 @@
       "outcome": "same"
     },
     "wpt/css/css-flexbox/flexbox_nested-flex.html": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "display:flex and display:grid are supported only on report panels, list items and body (flex also on html) outside tables, except on items of a list in a table cell."
+      "outcome": "same"
     },
     "wpt/css/css-flexbox/flexbox_order-abspos-space-around.html": {
       "outcome": "refused",

@@ -17,6 +17,9 @@ internal sealed record MeasuredFlex(double Height, List<PlacedText> Runs, List<P
     /// <summary>Items painted whole, one after the other, where they overlap (see FlexLayout.PaintLayers).</summary>
     internal List<EffectRegion>? Regions { get; init; }
 
+    /// <summary>The right-most border-box edge of the items and the blocks in them, painted or not (print shrink).</summary>
+    internal double LayoutRight { get; init; } = double.NegativeInfinity;
+
     /// <summary>
     /// The first baseline of a flex container below the unit's top (CSS Flexible Box Layout 1 section
     /// 8.5), on the unit that holds its first line; NaN on any other unit and on grid rows.
@@ -821,6 +824,7 @@ internal static partial class FlexLayout
         var extents = new Extent[items.Count];
         List<EffectRegion>?[]? inner = null;
         Holds? holds = null;
+        var layoutRight = double.NegativeInfinity;
         for (var i = 0; i < content.Count; i++)
         {
             cancellation.ThrowIfCancellationRequested();
@@ -861,13 +865,14 @@ internal static partial class FlexLayout
                 }
                 if (InnerRegions(page, extent) is { } own) (inner ??= new List<EffectRegion>?[items.Count])[itemIndex] = own;
                 if (page.Holds is { } held) (holds ??= new()).Add(held, dx, top);
+                layoutRight = Math.Max(layoutRight, page.LayoutRight + dx);
             }
             extents[itemIndex] = extent with { RunEnd = runs.Count, DiscEnd = discs.Count, ImageEnd = images.Count };
         }
         var unit = new MeasuredFlex(height, runs, boxes, images, discs, keepWhole ?? whole, Charged: charged, Clips: clips)
         {
             FirstBaseline = baseline is null ? double.NaN : baseline.LineTop + baseline.CrossOffset + baseline.Baseline,
-            Holds = holds
+            Holds = holds, LayoutRight = layoutRight
         };
         return PaintLayers(items, extents, unit, inner, cancellation) is { } regions ? unit with { Regions = regions } : unit;
     }
