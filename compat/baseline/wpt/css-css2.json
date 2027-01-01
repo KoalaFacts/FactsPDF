@@ -6019,9 +6019,7 @@
       "message": "Only a doctype a browser reads in no-quirks mode is supported (the HTML5 doctype, HTML 4.01 Strict, XHTML 1.0 Strict, XHTML 1.1); this one selects quirks or limited-quirks mode."
     },
     "wpt/css/CSS2/cascade/html-attribute-013.xht": {
-      "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'valign' is not supported."
+      "outcome": "same"
     },
     "wpt/css/CSS2/cascade/html-attribute-014.xht": {
       "outcome": "refused",
@@ -8602,8 +8600,8 @@
     },
     "wpt/css/CSS2/floats/float-table-align-left-quirk.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'align' is not supported."
+      "code": "FPDF1201",
+      "message": "float is supported on report panels (div, section, ...), paragraphs and headings, not on inline elements, images, form controls, tables and their parts, lists, list items, body, html or pseudo-elements."
     },
     "wpt/css/CSS2/floats/float-under-flatten-under-preserve-3d.html": {
       "outcome": "refused",
@@ -9212,8 +9210,8 @@
     },
     "wpt/css/CSS2/generated-content/before-after-display-types-001.xht": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'valign' is not supported."
+      "code": "FPDF1202",
+      "message": "content supports only none, normal, strings, counter(), counters(), attr() and open-quote, close-quote, no-open-quote and no-close-quote; url() and other values are not supported."
     },
     "wpt/css/CSS2/generated-content/before-after-floated-001.xht": {
       "outcome": "refused",
@@ -9247,8 +9245,8 @@
     },
     "wpt/css/CSS2/generated-content/before-after-table-parts-001.xht": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'valign' is not supported."
+      "code": "FPDF1202",
+      "message": "content supports only none, normal, strings, counter(), counters(), attr() and open-quote, close-quote, no-open-quote and no-close-quote; url() and other values are not supported."
     },
     "wpt/css/CSS2/generated-content/before-after-table-whitespace-001.xht": {
       "outcome": "refused",
@@ -9485,9 +9483,7 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/generated-content/content-037.xht": {
-      "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'abbr' is not supported."
+      "outcome": "same"
     },
     "wpt/css/CSS2/generated-content/content-038.xht": {
       "outcome": "same"
@@ -9514,9 +9510,7 @@
       "message": "Only a doctype a browser reads in no-quirks mode is supported (the HTML5 doctype, HTML 4.01 Strict, XHTML 1.0 Strict, XHTML 1.1); this one selects quirks or limited-quirks mode."
     },
     "wpt/css/CSS2/generated-content/content-046.xht": {
-      "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'axis' is not supported."
+      "outcome": "same"
     },
     "wpt/css/CSS2/generated-content/content-047.xht": {
       "outcome": "refused",
@@ -9544,19 +9538,13 @@
       "message": "::before and ::after content is supported only on report blocks, list items, paragraphs, inline text and table cells."
     },
     "wpt/css/CSS2/generated-content/content-052.xht": {
-      "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'char' is not supported."
+      "outcome": "same"
     },
     "wpt/css/CSS2/generated-content/content-053.xht": {
-      "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'charoff' is not supported."
+      "outcome": "same"
     },
     "wpt/css/CSS2/generated-content/content-054.xht": {
-      "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'charset' is not supported."
+      "outcome": "same"
     },
     "wpt/css/CSS2/generated-content/content-056.xht": {
       "outcome": "refused",
@@ -9583,14 +9571,10 @@
       "outcome": "differs"
     },
     "wpt/css/CSS2/generated-content/content-068.xht": {
-      "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'coords' is not supported."
+      "outcome": "same"
     },
     "wpt/css/CSS2/generated-content/content-070.xht": {
-      "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'datetime' is not supported."
+      "outcome": "same"
     },
     "wpt/css/CSS2/generated-content/content-073.xht": {
       "outcome": "same"
@@ -9612,9 +9596,7 @@
       "message": "Attribute 'frame' is not supported."
     },
     "wpt/css/CSS2/generated-content/content-080.xht": {
-      "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'headers' is not supported."
+      "outcome": "same"
     },
     "wpt/css/CSS2/generated-content/content-081.xht": {
       "outcome": "refused",
@@ -9679,9 +9661,7 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/generated-content/content-127.xht": {
-      "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'rev' is not supported."
+      "outcome": "same"
     },
     "wpt/css/CSS2/generated-content/content-129.xht": {
       "outcome": "same"
@@ -9697,14 +9677,10 @@
       "message": "Attribute 'scheme' is not supported."
     },
     "wpt/css/CSS2/generated-content/content-132.xht": {
-      "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'scope' is not supported."
+      "outcome": "same"
     },
     "wpt/css/CSS2/generated-content/content-135.xht": {
-      "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'shape' is not supported."
+      "outcome": "same"
     },
     "wpt/css/CSS2/generated-content/content-136.xht": {
       "outcome": "refused",
@@ -9723,8 +9699,8 @@
     },
     "wpt/css/CSS2/generated-content/content-142.xht": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'summary' is not supported."
+      "code": "FPDF1201",
+      "message": "display:block is supported only on paragraphs, headings, pre, report panels and rules."
     },
     "wpt/css/CSS2/generated-content/content-143.xht": {
       "outcome": "same"
@@ -9743,14 +9719,12 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/generated-content/content-147.xht": {
-      "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'type' is not supported."
+      "outcome": "same"
     },
     "wpt/css/CSS2/generated-content/content-149.xht": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'valign' is not supported."
+      "code": "FPDF1202",
+      "message": "Table-cell vertical-align supports only top, middle and bottom."
     },
     "wpt/css/CSS2/generated-content/content-150.xht": {
       "outcome": "refused",
@@ -15960,8 +15934,8 @@
     },
     "wpt/css/CSS2/normal-flow/inline-block-valign-001.xht": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'valign' is not supported."
+      "code": "FPDF1101",
+      "message": "Unsupported table structure, placement or cell content."
     },
     "wpt/css/CSS2/normal-flow/inline-block-valign-002.xht": {
       "outcome": "refused",
@@ -17989,15 +17963,11 @@
       "message": "U+FFFD needs text processing outside this simple horizontal Unicode subset (shaping/bidi/sequence support is not implemented)."
     },
     "wpt/css/CSS2/other-formats/xml-lang-selectors-001.html": {
-      "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'xml:lang' is not supported.",
+      "outcome": "same",
       "inert": true
     },
     "wpt/css/CSS2/other-formats/xml-lang-selectors-002.html": {
-      "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'xml:lang' is not supported.",
+      "outcome": "same",
       "inert": true
     },
     "wpt/css/CSS2/page-box/at-page-rule-001.xht": {
@@ -22984,9 +22954,7 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/selectors/lang-pseudoclass-002.xht": {
-      "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'xml:lang' is not supported."
+      "outcome": "differs"
     },
     "wpt/css/CSS2/selectors/lang-selector-001.xht": {
       "outcome": "refused",
@@ -23231,9 +23199,7 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/syntax/case-sensitive-004.xht": {
-      "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'xml:lang' is not supported."
+      "outcome": "differs"
     },
     "wpt/css/CSS2/syntax/case-sensitive-005.xht": {
       "outcome": "same"
