@@ -20715,8 +20715,8 @@
     },
     "css.scale/list-item__number-percentage": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "scale is painted only on report panels, paragraphs and headings outside lists and tables (inline text needs the inline box model); elsewhere only its initial value is accepted.",
+      "code": "FPDF1202",
+      "message": "Invalid or unsupported transform function scale() or arguments.",
       "blocked": "FPDF1202"
     },
     "css.scale/overridden__generic": {
@@ -20774,8 +20774,8 @@
     },
     "css.scale/replaced__number-percentage": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "scale is painted only on report panels, paragraphs and headings outside lists and tables (inline text needs the inline box model); elsewhere only its initial value is accepted.",
+      "code": "FPDF1202",
+      "message": "Invalid or unsupported transform function scale() or arguments.",
       "blocked": "FPDF1202"
     },
     "css.scale/table-cell__generic": {
@@ -20788,8 +20788,8 @@
     },
     "css.scale/table-cell__number-percentage": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "scale is painted only on report panels, paragraphs and headings outside lists and tables (inline text needs the inline box model); elsewhere only its initial value is accepted.",
+      "code": "FPDF1202",
+      "message": "Invalid or unsupported transform function scale() or arguments.",
       "blocked": "FPDF1202"
     },
     "css.scroll-axis-lock/block__auto__auto": {

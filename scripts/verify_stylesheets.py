@@ -1478,12 +1478,12 @@ def main():
         if any(p < 0 for p in hits) or hits != sorted(hits) or len(set(hits)) != 44:
             raise AssertionError('Native semantic edit report lost/reordered searchable rows')
         bad = temp / 'invalid.html'
-        bad.write_text("<p><del datetime='2026-11-01'>Not supported</del></p>", encoding='utf-8')
+        bad.write_text("<p><del dir='auto'>Not supported</del></p>", encoding='utf-8')
         protected = temp / 'existing.pdf'
         protected.write_bytes(b'original-report')
         try:
             run(exe, bad, protected, '--overwrite')
-            raise AssertionError('Unsupported del datetime attribute was silently accepted')
+            raise AssertionError('Unsupported del dir=auto attribute was silently accepted')
         except RuntimeError as error:
             if 'FPDF1103' not in str(error):
                 raise

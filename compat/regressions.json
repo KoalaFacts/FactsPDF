@@ -644,19 +644,54 @@
     "to": "differs",
     "reason": "The case sets outline:auto on a box whose inline content overflows it, and Chrome draws that outline around the overflowing content. The content is a div with display:inline, which is now laid out as an inline box; the same case with a span in its place was accepted before and differs in the same way."
   },
+  "css.opacity/inline__generic": {
+    "from": "refused",
+    "to": "differs",
+    "reason": "The page is the same as Chrome's; only the control page of this case is still refused."
+  },
+  "css.opacity/list-item__generic": {
+    "from": "refused",
+    "to": "differs",
+    "reason": "The page is the same as Chrome's; only the control page of this case is still refused."
+  },
+  "css.opacity/table-cell__generic": {
+    "from": "refused",
+    "to": "differs",
+    "reason": "The page is the same as Chrome's; only the control page of this case is still refused."
+  },
+  "wpt/css/CSS2/selectors/lang-pseudoclass-002.xht": {
+    "from": "refused",
+    "to": "differs",
+    "reason": "Chrome reads the case as XML, where xml:lang sets the language; in HTML, which FactsPDF reads, it does not. Read as HTML by both, the page is the same as Chrome's; the case was refused only for the xml:lang attribute."
+  },
+  "wpt/css/CSS2/syntax/case-sensitive-004.xht": {
+    "from": "refused",
+    "to": "differs",
+    "reason": "Chrome reads the case as XML, where xml:lang sets the language; in HTML, which FactsPDF reads, it does not. Read as HTML by both, the page is the same as Chrome's; the case was refused only for the xml:lang attribute."
+  },
+  "wpt/html/semantics/grouping-content/the-li-element/grouping-li-reftest-001.html": {
+    "from": "refused",
+    "to": "differs",
+    "reason": "The lists, which were refused for the type attribute of a menu, are the same as Chrome's. A paragraph above them breaks one word earlier than Chrome's, where the word ends at the edge of the line (an open mismatch)."
+  },
+  "wpt/html/rendering/non-replaced-elements/phrasing-content-0/font-element-text-decoration-color/001-x.xhtml": {
+    "from": "refused",
+    "to": "differs",
+    "reason": "The color attribute of a font is now accepted. Read as HTML by both, the text, its colours and its lines are the same as Chrome's but for a few pixels of an underline where the text colour changes (an open mismatch)."
+  },
   "css.position/replaced__static": {
     "from": "refused",
     "to": "differs",
-    "reason": "position is now read on an img, so position:static, which changes nothing, is accepted. The case then differs like the other inert declarations on the replaced fixture (css.float/replaced__none), whose difference is in the fixture's image line, not in positioning."
+    "reason": "position is now read on an img, so position:static, which changes nothing, is accepted and the case is compared for the first time. Why it differs has not been examined; other inert declarations on the same replaced fixture (css.float/replaced__none) are recorded the same way."
   },
   "wpt/css/css-backgrounds/box-shadow-radius-001.html": {
     "from": "refused",
     "to": "differs",
-    "reason": "The case was refused only because one reference box is absolutely positioned without top, left, bottom or right, which is now placed where the flow puts it. What differs is the corner radius of an inset box-shadow with a negative spread, which the boxes with top and left in the same file show as well."
+    "reason": "The case was refused only because some of its reference boxes are absolutely positioned without offsets, which are now placed where the flow puts them. Seen in a local comparison with Chrome: the corners of the inset box-shadow with a negative spread are drawn with a different radius, so the red reference border shows; that is in boxes that set top and left."
   },
   "wpt/css/css-sizing/aspect-ratio/abspos-008.html": {
     "from": "refused",
     "to": "differs",
-    "reason": "The case was refused only because its absolutely positioned box has no offsets, which is now placed where the flow puts it. What differs is the width aspect-ratio gives an absolutely positioned box whose max-height is a percentage, which is the same with top:0 set."
+    "reason": "The case was refused only because its absolutely positioned box has no offsets, which is now placed where the flow puts it. Seen in a local comparison with Chrome: the box is wider than in Chrome, so the width that aspect-ratio with a percentage max-height gives an absolutely positioned box is not matched."
   }
 }

@@ -13983,7 +13983,7 @@
     "wpt/css/css-transforms/transform-generated-001.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "transform is painted only on report panels, paragraphs and headings outside lists and tables (inline text needs the inline box model); elsewhere only its initial value is accepted."
+      "message": "float is supported on report panels (div, section, ...), paragraphs and headings, not on inline elements, images, form controls, tables and their parts, lists, list items, body, html or pseudo-elements."
     },
     "wpt/css/css-transforms/transform-generated-002.html": {
       "outcome": "refused",
