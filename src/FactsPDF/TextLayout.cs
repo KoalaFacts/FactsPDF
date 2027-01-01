@@ -282,7 +282,7 @@ internal static class TextLayout
         var dipped = 0;
         // Where a negative margin was joined: the page, how many boxes and images it held, the cursor and the margin.
         // Content pulled above that cursor must paint nothing but text, which is on top in any paint order.
-        List<(int Page, int Boxes, int Images, double Y, double Dip)>? pulls = null;
+        List<(int Page, int Boxes, int Images, int Runs, double Y, double Dip)>? pulls = null;
         // The cursor is at the top of a page an unforced break started and nothing, not even padding,
         // has been placed yet: the margins that would collapse there adjoin the break and are truncated.
         var breakTop = false;
@@ -406,7 +406,7 @@ internal static class TextLayout
                 dipped++;
                 if (pages.Count > 1 && end is null)
                     throw new FactsPdfException("FPDF1302", "A negative vertical margin after a page break is not supported.");
-                (pulls ??= []).Add((pages.Count - 1, pages[^1].PaintBoxes.Count, pages[^1].Images.Count, y, margin));
+                (pulls ??= []).Add((pages.Count - 1, pages[^1].PaintBoxes.Count, pages[^1].Images.Count, pages[^1].Runs.Count, y, margin));
                 var deeper = Math.Min(dip, margin);
                 strut += deeper - dip; plainStrut += deeper - dip; dip = deeper;
             }
@@ -2676,15 +2676,28 @@ internal static class TextLayout
         }
         if (regions is not null) CheckPositioned(pages, regions, fragments!, o, cancellation);
         if (pulls is not null)
+        {
+            // The lowest edge of what was painted before each pull: boxes, images and text baselines, kept as the
+            // scan moves forward so that it stays linear.
+            var (at, boxAt, imageAt, runAt, inked) = (-1, 0, 0, 0, double.NegativeInfinity);
             for (var k = 0; k < pulls.Count; k++)
             {
                 cancellation.ThrowIfCancellationRequested();
                 var pull = pulls[k];
                 if (pull.Page >= pages.Count) continue;
                 var page = pages[pull.Page];
-                // What the next pull on this page placed is checked against that pull, which keeps the scan linear.
-                var next = k + 1 < pulls.Count && pulls[k + 1].Page == pull.Page ? pulls[k + 1] : (pull.Page, page.PaintBoxes.Count, page.Images.Count, 0d, 0d);
-                bool Pulled(double top) => top < pull.Y - 0.01 && top >= pull.Y + pull.Dip - 0.01;
+                if (pull.Page != at || pull.Boxes < boxAt || pull.Images < imageAt || pull.Runs < runAt)
+                    (at, boxAt, imageAt, runAt, inked) = (pull.Page, 0, 0, 0, double.NegativeInfinity);
+                for (; boxAt < Math.Min(pull.Boxes, page.PaintBoxes.Count); boxAt++)
+                    inked = Math.Max(inked, page.PaintBoxes[boxAt].Top + page.PaintBoxes[boxAt].Height);
+                for (; imageAt < Math.Min(pull.Images, page.Images.Count); imageAt++)
+                    inked = Math.Max(inked, page.Images[imageAt].Top + page.Images[imageAt].Height);
+                for (; runAt < Math.Min(pull.Runs, page.Runs.Count); runAt++)
+                    inked = Math.Max(inked, o.PageHeight - page.Runs[runAt].Baseline);
+                // What the next pull on this page placed is checked against that pull.
+                var next = k + 1 < pulls.Count && pulls[k + 1].Page == pull.Page ? pulls[k + 1] : (pull.Page, page.PaintBoxes.Count, page.Images.Count, page.Runs.Count, 0d, 0d);
+                // A box of this pull starts no higher than the margin reaches above what was painted.
+                bool Pulled(double top) => top < inked - 0.01 && top >= inked + pull.Dip - 0.01;
                 for (var i = pull.Boxes; i < Math.Min(next.Item2, page.PaintBoxes.Count); i++)
                     if (Pulled(page.PaintBoxes[i].Top))
                         throw new FactsPdfException("FPDF1302",
@@ -2693,7 +2706,11 @@ internal static class TextLayout
                     if (Pulled(page.Images[i].Top))
                         throw new FactsPdfException("FPDF1302",
                             "A negative margin that pulls a background, a border or an image over the content before it is not supported.");
+                for (var i = pull.Runs; i < Math.Min(next.Item4, page.Runs.Count); i++)
+                    if (o.PageHeight - page.Runs[i].Baseline < inked + 0.01)
+                        throw new FactsPdfException("FPDF1302", "A negative margin that pulls text over the content before it is not supported.");
             }
+        }
         return pages;
     }
 
