@@ -157,7 +157,7 @@ internal sealed class TableMarkup(TableNode node)
                 {
                     Box = box, Color = style.Color, Group = groupIndex, GroupBox = groupBox, GroupColor = groupColor,
                     IsFooter = phase == Phase.Footer, BreakBefore = box.BreakBefore, BreakAfter = box.BreakAfter,
-                    AvoidBefore = box.AvoidBreakBefore, AvoidAfter = box.AvoidBreakAfter
+                    AvoidBefore = box.AvoidBreakBefore, AvoidAfter = box.AvoidBreakAfter, ColumnBreak = box.HasColumnBreak
                 };
                 if (row.IsHeader) headerRows++;
                 else if (phase == Phase.Footer) footerRows++;
@@ -189,6 +189,9 @@ internal sealed class TableMarkup(TableNode node)
                     for (var i = coveredColumns; i < coveredColumns + columnSpan; i++) spannedRows[i] = lastRow;
                 }
                 row!.Cells.Add(Cell);
+                if (box.BreakBefore) row.BreakBefore = true;
+                if (box.BreakAfter) row.BreakAfter = true;
+                if (box.HasColumnBreak) row.ColumnBreak = true;
                 if (box.AvoidBreakBefore) row.AvoidBefore = true;
                 if (box.AvoidBreakAfter) row.AvoidAfter = true;
                 coveredColumns += columnSpan;

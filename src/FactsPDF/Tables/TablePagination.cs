@@ -54,6 +54,9 @@ internal static class TablePagination
             var trailing = footer + (groupEnd == bodyEnd ? Terminal(table) : 0);
             if (next + trailing > available + 0.000001)
             {
+                // Only rows that cannot be cut come here (see FitWithContinuations for the others).
+                for (var i = end; i < groupEnd; i++)
+                    if (table.Rows[i].Height > 0) { CutsRow(table.Rows[i], available - footer - (next - table.Rows[i].Height - table.Spacing * (groupEnd - i - 1))); break; }
                 if (groupEnd == bodyEnd) CheckCaptionBelow(table, next + footer + table.Bottom, available);
                 break;
             }
@@ -134,6 +137,18 @@ internal static class TablePagination
             if (retreat <= cursor.RowIndex) return new(fragment, plan, null, false, spanLead);
             limit = retreat;
         }
+    }
+
+    // Whether Chrome cuts a row where the page ends (RowCut): the row does not fit the room, but its content does.
+    // A row that cannot be laid out in two pieces fails.
+    private static bool CutsRow(MeasuredTableRow row, double room)
+    {
+        if (row.Cut is not { } cut || row.AvoidBreakInside || room >= row.Height - .000001 || row.Height - cut.Free > room + .000001) return false;
+        if (cut.Blocked)
+            throw new FactsPdfException("FPDF1302",
+                "A table row with a height greater than its content, which Chrome cuts where the page ends, is not supported in a table with collapsed borders, beside a cell that spans rows, or with block or clipped content: remove the height, or set break-inside:avoid on the row.",
+                row.SourceOffset);
+        return true;
     }
 
     // Whether the break above a row is one to avoid: a forced break there wins.
@@ -227,8 +242,45 @@ internal static class TablePagination
             var after = table.Spacing * (groupEnd - occupied - 1);
             if (!row.CanSplit)
             {
+                if (nextCursor.Continuation is { Remainder: > 0 } rest)
+                {
+                    // The rest of a cut row: its height, with nothing in it.
+                    var empty = new CellUnitSlice[row.Cells.Length];
+                    for (var i = 0; i < empty.Length; i++) empty[i] = new(i, row.Cells[i].Units.Length, row.Cells[i].Units.Length, 0, 0);
+                    parts.Add(new(occupied, new(empty, rest.Remainder, false, true, 0)));
+                    for (var i = occupied + 1; i < groupEnd; i++) parts.Add(new(i, null));
+                    height += before + lead + rest.Remainder + after + terminal;
+                    var forcedBelow = BreaksAfter(table, index, groupEnd);
+                    index = groupEnd;
+                    nextCursor = new(index);
+                    placed = true;
+                    if (forcedBelow && index < bodyEnd) break;
+                    continue;
+                }
                 if (height + before + lead + row.Height + after + terminal + footer > available + .000001)
                 {
+                    var room = available - height - before - lead - footer;
+                    // Only below something on this page or column: a row that does not fit an empty one is not cut.
+                    if ((parts.Count > 0 || !freshStart) && CutsRow(row, room))
+                    {
+                        var cut = row.Cut!;
+                        var slices = new CellUnitSlice[row.Cells.Length];
+                        for (var i = 0; i < slices.Length; i++)
+                        {
+                            var cell = row.Cells[i];
+                            // Chrome leaves the content at the top of the piece, whatever vertical-align says.
+                            var top = cell.TopEdge + (cell.Units.Length == 0 ? 0 : cell.Units[0].LeadingGap);
+                            slices[i] = new(i, 0, cell.Units.Length, top, room, cut.Shift[i]);
+                        }
+                        for (var i = index; i < occupied; i++) parts.Add(new(i, null));
+                        parts.Add(new(occupied, new(slices, room, true, false, 0)));
+                        height += before + lead + room;
+                        nextCursor = new(occupied, new(slices.Select(slice => slice.EndUnit).ToArray(), false) {
+                            // The rest holds at least the cells' bottom padding and border, as in Chrome.
+                            Remainder = Math.Max(row.Height - room, row.Cells.Max(cell => cell.BottomEdge))
+                        });
+                        break;
+                    }
                     if (groupEnd == bodyEnd)
                         CheckCaptionBelow(table, height + before + lead + row.Height + after + table.Bottom + footer, available);
                     break;

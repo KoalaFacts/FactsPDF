@@ -67,6 +67,17 @@ internal sealed record MeasuredTable(double Width, double Height,
     }
 }
 
+/// <summary>A row that a height makes taller than its content. Where the page ends inside it and the content
+/// fits the room left, Chrome cuts the row there: the first piece is as tall as the room, with each cell's
+/// content aligned in it, and the rest of the height follows empty on the next page.</summary>
+/// <param name="Free">The height above the tallest cell's own.</param>
+/// <param name="Blocked">The row cannot be laid out in two pieces here (collapsed borders, block content,
+/// a cell spanning rows, clipped content).</param>
+/// <param name="Natural">Each cell's own height, with its padding and border.</param>
+/// <param name="Alignment">Each cell's vertical-align.</param>
+/// <param name="Shift">How far vertical-align moved each cell's content in the whole row.</param>
+internal sealed record RowCut(double Free, bool Blocked, double[] Natural, CellVerticalAlign[] Alignment, double[] Shift);
+
 // A row's paint range is known only after every row is measured; it is assigned once to the
 // row itself (SetBoxRange) instead of a second record copy per row.
 internal sealed record MeasuredTableRow(double Top, double Height, bool IsHeader, int SourceOffset,
@@ -81,6 +92,8 @@ internal sealed record MeasuredTableRow(double Top, double Height, bool IsHeader
     // break-before/break-after:avoid on the row or on one of its cells.
     internal bool AvoidBefore { get; init; }
     internal bool AvoidAfter { get; init; }
+    // Set on a body row that is taller than its content (see RowCut).
+    internal RowCut? Cut { get; init; }
 
     internal int BoxStart { get; private set; }
     internal int BoxCount { get; private set; }
@@ -793,8 +806,24 @@ internal static class TableLayout
             // content within the shared painted row height. A fragmented body
             // row has independent cell cursors and cannot yet give middle/bottom
             // their CSS meaning. Reject it rather than silently top-aligning.
-            foreach (var placement in placements)
+            RowCut? cut = null;
+            // A row with a column break value keeps moving whole: those values are not laid out in columns yet.
+            if (!row.IsHeader && !repeatedFooter && !canSplit && placements.Count > 0 && !row.ColumnBreak)
             {
+                var least = double.MaxValue;
+                foreach (var placement in placements) least = Math.Min(least, rowHeight - placement.NaturalHeight);
+                if (least > .01)
+                {
+                    var blocked = grid is not null || rowHasBlock || uncertain || placements.Count != cells.Length || TableRowSpans.Covers(rowSpans, rowNumber);
+                    foreach (var placement in placements)
+                        blocked |= placement.DiscStart != placement.DiscEnd || placement.ClipStart != placement.ClipEnd;
+                    cut = new(least, blocked, new double[placements.Count], new CellVerticalAlign[placements.Count], new double[placements.Count]);
+                }
+            }
+            for (var p = 0; p < placements.Count; p++)
+            {
+                var placement = placements[p];
+                if (cut is not null) (cut.Natural[p], cut.Alignment[p]) = (placement.NaturalHeight, placement.Alignment);
                 cancellation.ThrowIfCancellationRequested();
                 if (placement.Alignment == CellVerticalAlign.Top) continue;
                 var defaulted = placement.Alignment == CellVerticalAlign.DefaultMiddle;
@@ -809,6 +838,7 @@ internal static class TableLayout
                 var shift = AlignmentShift(placement.Alignment, free);
                 // A cell that fills its row (the user-agent middle of nearly every cell) moves nothing, so its runs stay as they are.
                 if (shift != 0) ShiftContent(placement, shift);
+                if (cut is not null) cut.Shift[p] = shift;
             }
             rows.Add(new(top - lead, rowHeight + lead, row.IsHeader, row.SourceOffset,
                 runStart, runs.Count - runStart, imageStart, images.Count - imageStart, cells, canSplit, isFirstBodyGroup,
@@ -818,7 +848,8 @@ internal static class TableLayout
                 BreakBefore = !row.IsHeader && !repeatedFooter && row.BreakBefore,
                 BreakAfter = !row.IsHeader && !repeatedFooter && row.BreakAfter,
                 AvoidBefore = !row.IsHeader && !repeatedFooter && row.AvoidBefore,
-                AvoidAfter = !row.IsHeader && !repeatedFooter && row.AvoidAfter
+                AvoidAfter = !row.IsHeader && !repeatedFooter && row.AvoidAfter,
+                Cut = cut
             });
             rowBoxes.Add(null);
             rowImageBoxes.Add(imageBoxes.Count == 0 ? [] : imageBoxes.ToArray());
@@ -929,7 +960,7 @@ internal static class TableLayout
     }
 
     // How far a cell's vertical-align moves its content down in a box with this much free height.
-    private static double AlignmentShift(CellVerticalAlign alignment, double free) => alignment == CellVerticalAlign.Top ? 0
+    internal static double AlignmentShift(CellVerticalAlign alignment, double free) => alignment == CellVerticalAlign.Top ? 0
         : Math.Max(0, free) * (alignment == CellVerticalAlign.Bottom ? 1 : .5);
 
     /// <summary>Whether a cell clips its content to its padding box. A cell never scrolls, so Chrome prints auto
