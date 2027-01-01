@@ -507,8 +507,9 @@ internal static class CssDeclarations
         // Vertical auto margins compute to zero in normal block flow.
         var auto = declaration.Value == "auto";
         var inherited = declaration.Value == "inherit" ? parent : BoxStyle.Initial;
+        // The cascade has refused a negative one where it is not laid out.
         var length = wide || auto ? default : CssBoxValues.Length(declaration.Value, declaration.Offset,
-            rootFontSize, allowRem: true, elementFontSize: elementFontSize, allowEm: true);
+            rootFontSize, allowRem: true, elementFontSize: elementFontSize, allowEm: true, allowNegative: true);
         // Preserve percentage units until the box layout knows the actual
         // containing content width; rem/em have already resolved to points.
         switch (declaration.Property)

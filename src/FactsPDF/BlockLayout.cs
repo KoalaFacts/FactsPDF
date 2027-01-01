@@ -269,8 +269,10 @@ internal static class BlockLayout
                     if (node.Name == "li") lists?.EnterItem(node, x);
                     // Margins live outside the painted box. They advance the
                     // vertical cursor once, unlike continuation-page padding.
-                    var marginTop = Checked(style.MarginTop.Resolve(containing), node.SourceOffset);
-                    var marginBottom = Checked(style.MarginBottom.Resolve(containing), node.SourceOffset);
+                    // A negative one is laid out on a rule or a panel in block flow (TextLayout joins it with the margins it adjoins).
+                    var pulls = !style.MarginTop.IsPercent && !style.MarginBottom.IsPercent && style.Float == BoxFloat.None;
+                    var marginTop = pulls ? CheckedMargin(style.MarginTop.Value, node.SourceOffset) : Checked(style.MarginTop.Resolve(containing), node.SourceOffset);
+                    var marginBottom = pulls ? CheckedMargin(style.MarginBottom.Value, node.SourceOffset) : Checked(style.MarginBottom.Resolve(containing), node.SourceOffset);
                     // A percentage outside margin is indivisible: even a
                     // multi-page panel cannot place one margin taller than
                     // a fresh page. Reject before deferred empty spacing can

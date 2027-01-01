@@ -1805,7 +1805,7 @@ internal sealed class CssStylesheets
     /// </summary>
     internal (string? Display, string? Content) PseudoKeys(IReadOnlyList<CssElement> path, CssPseudoElement pseudo)
     {
-        Winner? display = null, content = null;
+        Winner? display = null, content = null, position = null;
         var element = path[^1];
         // var() in the pseudo-element's own display or content, and the custom properties it
         // declares, are resolved here against the originating element's computed custom properties,
@@ -1825,6 +1825,8 @@ internal sealed class CssStylesheets
                     { if (display is not { } old || candidate.Beats(old)) display = candidate; }
                     else if (declaration.Property == CssProperty.Content)
                     { if (content is not { } old || candidate.Beats(old)) content = candidate; }
+                    else if (declaration.Property == CssProperty.Position)
+                    { if (position is not { } old || candidate.Beats(old)) position = candidate; }
                     else if (declaration.Property == CssProperty.Custom)
                         (customs ??= []).Add(new(declaration.Shared, declaration.Order, declaration.Offset, false, rule.Selector.Specificity));
                     else if (declaration.Property == CssProperty.Pending
@@ -1864,8 +1866,13 @@ internal sealed class CssStylesheets
         var displayValue = display?.Declaration is { Name: "all" } fromAll
             ? fromAll.Value is "initial" or "unset" or "revert" or "revert-layer" ? "inline" : "inherit"
             : display?.Declaration.Value;
+        PseudoOutOfFlow = position?.Declaration.Value is "absolute" or "fixed";
         return (displayValue, content?.Declaration.Value);
     }
+
+    /// <summary>Whether the ::before or ::after last read by PseudoKeys has position:absolute or fixed, which makes
+    /// its box a block whatever its display (CSS 2.1 section 9.7).</summary>
+    internal bool PseudoOutOfFlow { get; private set; }
 
     internal (TextStyle Text, BoxStyle Box) Compute(TextStyle defaults, bool defaultsOwned, TextStyle parent, TextStyle initial,
         double rootFontSize, BoxStyle parentBox, IReadOnlyList<CssElement> path,
@@ -2060,7 +2067,10 @@ internal sealed class CssStylesheets
             // nothing and is dropped; inherit is dropped only when the parent's value is the initial one.
             if (declaration.Property is CssProperty.Opacity or CssProperty.Transform or CssProperty.TransformOrigin or CssProperty.BoxShadow
                 or CssProperty.Translate or CssProperty.Rotate or CssProperty.Scale
-                && (pseudo != CssPseudoElement.None || !ClipHost(subject, path) && !(StyledControl(element.Name) && ClipHost("div", path)))
+                // The block box of a ::before or ::after takes them too; the reader keeps them on an absolutely positioned one.
+                && (pseudo != CssPseudoElement.None && !(pseudo is CssPseudoElement.Before or CssPseudoElement.After && subject == "div"
+                        && declaration.Property != CssProperty.BoxShadow && ClipHost(subject, path))
+                    || pseudo == CssPseudoElement.None && !ClipHost(subject, path) && !(StyledControl(element.Name) && ClipHost("div", path)))
                 && !(pseudo == CssPseudoElement.None && (declaration.Property == CssProperty.BoxShadow && subject is "img" or "svg"
                     || declaration.Property == CssProperty.Opacity && subject == "img")))
             {
@@ -2482,8 +2492,11 @@ internal sealed class CssStylesheets
                 && declaration.Value is not ("inherit" or "initial" or "unset")
                 && !(declaration.Value == "auto" && !options.Strict))
             {
+                // A negative one pulls what follows (or the box itself) up: on a rule or a report panel in block flow.
                 _ = CssBoxValues.Length(declaration.Value, declaration.Offset,
-                    allowRem: true, allowEm: true);
+                    allowRem: true, allowEm: true,
+                    allowNegative: pseudo == CssPseudoElement.None && !parentBox.HasItems && !declaration.Value.EndsWith('%')
+                        && (subject == "hr" || subject != "dl" && subject != "dt" && subject != "dd" && ClipHost(subject, path) && !HtmlDocumentReader.ParagraphTag(subject)));
             }
             // Auto vertical margins compute to zero in block flow only: on a flex or grid item they absorb free space.
             if (declaration.Property is (CssProperty.MarginTop or CssProperty.MarginBottom)
@@ -3384,9 +3397,13 @@ internal sealed class CssStylesheets
 
     // The boxes position:relative is laid out on: paragraphs, headings and report panels outside lists
     // and tables (the boxes the block flow paints and clips) and body. A pseudo-element's generated box
-    // is not one of them.
+    // is not one of them, except the block box of a ::before or ::after, which the reader takes out of the flow
+    // when it is absolute or fixed and refuses when it is relative.
     private static bool PositionHost(string subject, IReadOnlyList<CssElement> path, CssPseudoElement pseudo) =>
-        pseudo == CssPseudoElement.None && (subject == "body" || ClipHost(subject, path) || OutOfFlowHost(subject, path)
+        pseudo is CssPseudoElement.Before or CssPseudoElement.After && subject == "div" && ClipHost(subject, path)
+        // An img can be absolute or fixed; the reader refuses a relative one.
+        || pseudo == CssPseudoElement.None && subject == "img" && !AnyElement(path, e => e.Name is "ol" or "ul" or "menu" or "li" or "table")
+        || pseudo == CssPseudoElement.None && (subject == "body" || ClipHost(subject, path) || OutOfFlowHost(subject, path)
             // Inline boxes support relative top/bottom shifts (Workiva uses them for footnote markers).
             || (HtmlDocumentReader.InlineTag(subject) || subject == "font")
                 && !AnyElement(path, e => e.Name is "ol" or "ul" or "menu" or "li"));

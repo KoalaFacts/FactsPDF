@@ -4071,7 +4071,8 @@ internal static class CssSyntaxAdapter
         else if (name is "margin-top" or "margin-bottom")
         {
             // auto computes to zero in block flow; quirks-mode bare numbers defer to layout.
-            if (token != "auto" && !DeferUnitlessLength(token)) _ = CssBoxValues.Length(token, offset, allowRem: true, allowEm: true);
+            // Negative on a rule or a panel in block flow (CssStylesheets decides where the box is).
+            if (token != "auto" && !DeferUnitlessLength(token)) _ = CssBoxValues.Length(token, offset, allowRem: true, allowEm: true, allowNegative: !token.EndsWith('%'));
         }
         else if (name is "padding" or "padding-top" or "padding-right" or "padding-bottom" or "padding-left")
         {

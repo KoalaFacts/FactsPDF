@@ -243,7 +243,7 @@ public sealed class AbsolutePositionTests
         else Assert.DoesNotThrow(() => Layout(body));
     }
 
-    [TestCase("<div class=a>A</div>", "without top or bottom")]
+    [TestCase("<p>B</p><div class=a>A</div>", "without top or bottom")]
     [TestCase("<div class=a style='top:0;z-index:-1'>A</div>", "negative z-index")]
     [TestCase("<p>A <span class=a style='top:0'>B</span></p>", "not on span")]
     [TestCase("<table><tr><td><div class=a style='top:0'>B</div></table>", "position:absolute")]
@@ -259,4 +259,41 @@ public sealed class AbsolutePositionTests
     [TestCase("<div style='position:relative'><div class=a style='top:0;left:0'>B</div></div><p>A</p>", "empty containing block")]
     [TestCase("<div style='position:relative'><p style='height:200pt'>A</p><p style='height:200pt'>B</p><div class=a style='top:0;left:0'>B</div></div>", "spans pages")]
     public void WhatCannotBePlacedLikeChromeFails(string body, string message, string code = "FPDF1202") => Refused(body, message, code);
+
+    // Read from Chrome: with no top and no bottom the first box of its containing block starts at the top of the content
+    // box, below its own top margin.
+    [TestCase("left:0;width:20pt;height:10pt", 26, 36)]
+    [TestCase("left:0;width:20pt;height:10pt;margin-top:4pt", 26, 40)]
+    [TestCase("width:20pt;height:10pt", 36, 36)]
+    public void ABoxWithoutTopAndBottomThatIsFirstInItsContainingBlockStartsWhereItsContentDoes(string style, double x, double top)
+    {
+        var box = Box(Layout($"<div class=p><div class=a style='{style}'></div>text</div>").Single());
+        Assert.That(new[] { box.X, box.Top }, Is.EqualTo(new[] { x, top }).Within(0.001));
+    }
+
+    // ::before and ::after with position:absolute are block boxes placed like any other (compared with Chrome).
+    [TestCase("before", "content:'';top:5pt;left:7pt;width:20pt;height:10pt", 33, 31, 20, 10)]
+    [TestCase("after", "content:'';bottom:5pt;right:7pt;width:20pt;height:10pt", 119, 91, 20, 10)]
+    [TestCase("before", "content:'';top:0;left:15pt;right:0;height:10pt", 41, 26, 105, 10, TestName = "a generated box stretched by left and right")]
+    public void AGeneratedBoxIsPlacedInThePaddingBoxOfItsElement(string pseudo, string style, double x, double top, double width, double height)
+    {
+        var box = Box(Layout($"<style>.p::{pseudo}{{position:absolute;background:#abc;{style}}}</style><div class=p>text</div>").Single());
+        Assert.That(new[] { box.X, box.Top, box.Width, box.Height }, Is.EqualTo(new[] { x, top, width, height }).Within(0.001));
+    }
+
+    [Test]
+    public void AGeneratedBoxTakesItsTextAndLeavesTheFlowAsItWas()
+    {
+        var with = Layout("<style>.p::after{content:'note';position:absolute;right:0;bottom:0}</style><div class=p>text</div><p>after</p>").Single();
+        var without = Layout("<div class=p>text</div><p>after</p>").Single();
+        Assert.That(with.Runs.Select(run => run.Text), Is.EquivalentTo(new[] { "text", "after", "note" }));
+        Assert.That(with.Runs.Single(run => run.Text == "after").Baseline, Is.EqualTo(without.Runs.Single(run => run.Text == "after").Baseline));
+    }
+
+    [TestCase("<style>.p::before{content:'';position:relative;top:2pt;display:block}</style><div class=p>x</div>", "FPDF1201")]
+    [TestCase("<style>.p::before{content:'';display:block;opacity:.5;height:5pt}</style><div class=p>x</div>", "FPDF1201")]
+    [TestCase("<style>span::before{content:'';position:absolute;top:0}</style><div class=p><span>x</span></div>", "FPDF1201")]
+    [TestCase("<style>.p::after{content:'';position:absolute;top:0;display:inline}</style><div class=p>x</div>", "FPDF1202")]
+    public void AGeneratedBoxThatIsNotLaidOutFails(string body, string code) =>
+        Assert.That(Assert.Throws<FactsPdfException>(() => Layout(body))!.Code, Is.EqualTo(code));
 }

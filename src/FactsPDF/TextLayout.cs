@@ -43,7 +43,7 @@ internal static class TextLayout
         public AvoidProbe[] Probes = [], Armed = [];
         public BlockLayoutStep? Unit;
         public OpenBlock[] Opened = [];
-        public double Y, Strut, PlainStrut, PendingTop, PendingClosed, RootBlockEnd, FirstLineBaseline, LastLineBaseline, TableBaseline;
+        public double Y, Strut, Dip, PlainStrut, PendingTop, PendingClosed, RootBlockEnd, FirstLineBaseline, LastLineBaseline, TableBaseline;
         public bool BreakNext, BreakTop, QuirkStart, FollowsKeptHeading, ClosedBoxOccupied, ViolatedOrphansWidows;
     }
 
@@ -275,6 +275,11 @@ internal static class TextLayout
         // The top of the content on page i (the top margin unless pageOffset shortens the page).
         double PageTop(int index) => pageOffset is null ? o.MarginTop : o.MarginTop + Math.Max(0, pageOffset(index));
         var y = PageTop(0); var strut = 0d; var breakNext = false;
+        // dip is the most negative of the adjoining margins (zero without one), which strut includes: adjoining
+        // margins collapse to the largest positive one plus the most negative one (CSS 2.1 section 8.3.1).
+        var dip = 0d;
+        // How many negative margins have been joined.
+        var dipped = 0;
         // The cursor is at the top of a page an unforced break started and nothing, not even padding,
         // has been placed yet: the margins that would collapse there adjoin the break and are truncated.
         var breakTop = false;
@@ -363,7 +368,7 @@ internal static class TextLayout
                 throw new FactsPdfException("FPDF1303", "Page limit exceeded.", sourceOffset);
             }
             breakForced?.Add(forced);
-            pages.Add(new()); y = PageTop(pages.Count - 1); strut = 0; closedBoxOccupied = false;
+            pages.Add(new()); y = PageTop(pages.Count - 1); strut = dip = 0; closedBoxOccupied = false;
         }
         // Deferred margins on still-open ancestors must not count as page
         // content for a second explicit break on an otherwise empty page.
@@ -389,8 +394,17 @@ internal static class TextLayout
 
         void AddMargin(double margin)
         {
-            if (!AdjoinsBreak()) { strut = Math.Max(strut, margin); plainStrut = Math.Max(plainStrut, margin); }
+            if (AdjoinsBreak()) return;
+            if (margin < 0)
+            {
+                dipped++;
+                var deeper = Math.Min(dip, margin);
+                strut += deeper - dip; plainStrut += deeper - dip; dip = deeper;
+            }
+            else { strut = Joined(margin); plainStrut = Math.Max(plainStrut - dip, margin) + dip; }
         }
+        // The pending margin joined with a margin that is not negative.
+        double Joined(double margin) => Math.Max(strut - dip, margin) + dip;
 
         bool AtQuirkStart() => quirkStart && pendingTopPadding <= quirkPadding + 0.000001 && pendingClosedPadding == 0;
 
@@ -487,7 +501,7 @@ internal static class TextLayout
             {
                 pendingTopPadding = leading;
                 pendingClosedPadding = 0;
-                strut = plainStrut = keptStrut;
+                strut = plainStrut = keptStrut; dip = 0;
                 breakTop = !forced && !insideRoot;
             }
             return leading + keptStrut;
@@ -624,7 +638,7 @@ internal static class TextLayout
                 }
             }
             y += measured.Height;
-            pendingTopPadding = pendingClosedPadding = strut = 0;
+            pendingTopPadding = pendingClosedPadding = strut = dip = 0;
             contentEpoch++;
             for (var i = 0; i < opened.Count; i++)
                 opened[i] = opened[i] with { HasOccupiedDescendant = true };
@@ -1177,7 +1191,7 @@ internal static class TextLayout
                             requiredHeight, begin.Style, begin.TextColor, paintOrder);
                         EnsureDisplayCommands(preview.CommandCount, begin.SourceOffset);
                     }
-                    var ruleGap = pendingTopPadding + pendingClosedPadding + Math.Max(strut, begin.MarginTop);
+                    var ruleGap = pendingTopPadding + pendingClosedPadding + Joined(begin.MarginTop);
                     if (y + ruleGap + completeEmptyFootprint > bottom + 0.000001 &&
                         CurrentPageOccupied())
                     {
@@ -1240,7 +1254,7 @@ internal static class TextLayout
                     // the margin stays with the open box until its first content is placed.
                     ResolveOpenTops(start);
                     pendingTopPadding += strut;
-                    strut = 0;
+                    strut = dip = 0;
                 }
                 if (closesEdges) breakTop = false;
                 pendingTopPadding += begin.PaddingTop;
@@ -1293,7 +1307,7 @@ internal static class TextLayout
                     ResolveOpenTops(edgeTop);
                     // The end of a quirks-mode cell drops a paragraph's user-agent bottom margin.
                     pendingClosedPadding += end is { QuirkContainer: true } && opened.Count == 0 ? Math.Min(strut, plainStrut) : strut;
-                    strut = 0;
+                    strut = dip = 0;
                 }
                 // Preflight moves a short minimum-height panel to a fresh
                 // page before opening. A panel that actually spans pages has
@@ -1390,7 +1404,8 @@ internal static class TextLayout
                             CheckFragment(o.MarginTop, bottom, false, false);
                     }
                     if (!double.IsFinite(finish) || finish > physicalPaintBottom + 0.000001 ||
-                        scope.StartY < o.MarginTop - 0.000001 || scope.Width < 0 ||
+                        // In a part laid out on its own a negative margin may pull a box above the part's top edge.
+                        scope.StartY < o.MarginTop - 0.000001 && (end is null || dipped == 0) || scope.Width < 0 ||
                         scope.StartPage > finalPage || scope.StartY > bottom + 0.000001)
                         throw new FactsPdfException("FPDF1302",
                             "Decorated box fragment exceeds the usable page area.", scope.SourceOffset);
@@ -1410,7 +1425,7 @@ internal static class TextLayout
                         var height = Math.Max(0, fragmentEnd - fragmentTop);
                         var fragmentPaintBottom = physicalPaintBottom;
                         if (fragmentEnd < fragmentTop - 0.000001 ||
-                            fragmentTop < o.MarginTop - 0.000001 ||
+                            fragmentTop < o.MarginTop - 0.000001 && (end is null || dipped == 0) ||
                             fragmentEnd > fragmentPaintBottom + 0.000001)
                             throw new FactsPdfException("FPDF1302",
                                 "Page fragment geometry exceeds the page margins.", scope.SourceOffset);
@@ -1534,7 +1549,7 @@ internal static class TextLayout
                 }
                 y += image.OuterHeight;
                 pendingTopPadding = pendingClosedPadding = 0;
-                strut = plainStrut = image.MarginBottom;
+                strut = plainStrut = image.MarginBottom; dip = 0;
                 contentEpoch++;
                 followsKeptHeading = false;
                 for (var i = 0; i < opened.Count; i++)
@@ -1556,7 +1571,7 @@ internal static class TextLayout
                 y += barrierGap;
                 breakTop = quirkStart = false;
                 pendingTopPadding = pendingClosedPadding = 0;
-                strut = plainStrut = 0;
+                strut = plainStrut = dip = 0;
                 contentEpoch++;
                 for (var i = 0; i < opened.Count; i++)
                     opened[i] = opened[i] with { HasOccupiedDescendant = true };
@@ -1569,7 +1584,7 @@ internal static class TextLayout
                 if (floatFloor is { } floor && floor.Page == pages.Count && floor.Y > y + Gap())
                 {
                     y = floor.Y;
-                    pendingTopPadding = pendingClosedPadding = strut = plainStrut = 0;
+                    pendingTopPadding = pendingClosedPadding = strut = plainStrut = dip = 0;
                     breakTop = quirkStart = false;
                 }
                 floatFloor = null;
@@ -1584,7 +1599,7 @@ internal static class TextLayout
                 var lead = 0d;
                 // Floats that reach below the boxes they end take no room in them: the boxes end as if the floats
                 // were not there, and FloatFloor tells where the floats end.
-                var flow = (Y: y, Strut: strut, Plain: plainStrut, Top: pendingTopPadding, Closed: pendingClosedPadding, BreakTop: breakTop, Quirk: quirkStart,
+                var flow = (Y: y, Strut: strut, Dip: dip, Plain: plainStrut, Top: pendingTopPadding, Closed: pendingClosedPadding, BreakTop: breakTop, Quirk: quirkStart,
                     Epoch: contentEpoch, Page: pages.Count, Opened: flex.Below ? opened.ToArray() : null);
                 for (var i = 0; i < units.Count; i++)
                 {
@@ -1599,8 +1614,8 @@ internal static class TextLayout
                         throw new FactsPdfException("FPDF1302",
                             "Floats that reach below the box they end do not fit the rest of the page.", flex.Container.SourceOffset);
                     floatFloor = (y, pages.Count);
-                    (y, strut, plainStrut, pendingTopPadding, pendingClosedPadding, breakTop, quirkStart, contentEpoch) =
-                        (flow.Y, flow.Strut, flow.Plain, flow.Top, flow.Closed, flow.BreakTop, flow.Quirk, flow.Epoch);
+                    (y, strut, dip, plainStrut, pendingTopPadding, pendingClosedPadding, breakTop, quirkStart, contentEpoch) =
+                        (flow.Y, flow.Strut, flow.Dip, flow.Plain, flow.Top, flow.Closed, flow.BreakTop, flow.Quirk, flow.Epoch);
                     for (var i = 0; i < before.Length && i < opened.Count; i++)
                         opened[i] = opened[i] with { HasOccupiedDescendant = before[i].HasOccupiedDescendant };
                 }
@@ -2004,7 +2019,7 @@ internal static class TextLayout
                                 if (half.CommandCount > 0) pages[^1].PaintBoxes.Add(half);
                             }
                         y += fragment.Height;
-                        pendingTopPadding = pendingClosedPadding = strut = 0;
+                        pendingTopPadding = pendingClosedPadding = strut = dip = 0;
                         contentEpoch++;
                         followsKeptHeading = false;
                         for (var i = 0; i < opened.Count; i++)
@@ -2020,7 +2035,7 @@ internal static class TextLayout
                             tableGap = Gap();
                         }
                     }
-                    strut = plainStrut = table.MarginBottom;
+                    strut = plainStrut = table.MarginBottom; dip = 0;
                     if (lastRowBreak) breakNext = true;
                     return;
                 }
@@ -2087,7 +2102,7 @@ internal static class TextLayout
                     }
                 y += measured.Height;
                 pendingTopPadding = pendingClosedPadding = 0;
-                strut = plainStrut = table.MarginBottom;
+                strut = plainStrut = table.MarginBottom; dip = 0;
                 contentEpoch++;
                 followsKeptHeading = false;
                 for (var i = 0; i < opened.Count; i++)
@@ -2122,7 +2137,7 @@ internal static class TextLayout
                 // The box is the paragraph's own, or that of the element whose direct text this is.
                 var own = opened.Count > 0 && opened[^1].ContentEpoch == contentEpoch && !opened[^1].TopPending
                     && (opened[^1].IsParagraph || opened[^1].SourceOffset == paragraph.SourceOffset);
-                var room = own ? opened[^1].Top - opened[^1].Style.BorderTop.EffectiveWidth + Math.Max(opened[^1].CommittedStrut, margin) : Math.Max(strut, margin);
+                var room = own ? opened[^1].Top - opened[^1].Style.BorderTop.EffectiveWidth + Math.Max(opened[^1].CommittedStrut, margin) : Joined(margin);
                 var extra = Math.Max(0, overflow - room);
                 if (item.Marker is { } marker && marker.Text is not { Length: 0 } && marker.Style.Emphasis?.Mark is not null
                     && marker.Style.Visibility == TextVisibility.Visible)
@@ -2197,7 +2212,7 @@ internal static class TextLayout
                 && !opened[^1].TopPending;
             var gap = ownBox
                 ? Gap() + Math.Max(0, marginBefore - opened[^1].CommittedStrut)
-                : pendingTopPadding + pendingClosedPadding + Math.Max(strut, marginBefore);
+                : pendingTopPadding + pendingClosedPadding + Joined(marginBefore);
             // A paragraph that cannot leave its orphans here moves whole, as when its first line
             // does not fit, unless the break before it would separate a kept heading.
             // The padding and border of the boxes that end with the paragraph stay with its last line, as in Chrome:
@@ -2221,7 +2236,7 @@ internal static class TextLayout
                 marginBefore = BeforeMargin(paragraph.Style.MarginBefore);
                 gap = ownBox
                     ? Gap() + Math.Max(0, marginBefore - opened[^1].CommittedStrut)
-                    : pendingTopPadding + pendingClosedPadding + Math.Max(strut, marginBefore);
+                    : pendingTopPadding + pendingClosedPadding + Joined(marginBefore);
                 // The break may have dropped the margin that held the marks.
                 heights[0] -= firstExtra;
                 firstExtra = EmphasisRoom(firstOverflow, marginBefore);
@@ -2314,7 +2329,7 @@ internal static class TextLayout
                 lineIndex++;
             }
             while (lines.MoveNext());
-            strut = paragraph.Style.MarginAfter; breakNext = paragraph.Style.BreakAfter;
+            strut = paragraph.Style.MarginAfter; dip = 0; breakNext = paragraph.Style.BreakAfter;
             plainStrut = paragraph.Style.QuirkyMarginAfter ? 0 : strut;
             lastParagraphLines = lineIndex;
             followsKeptHeading = paragraph.Style.KeepWithNext;
@@ -2362,7 +2377,7 @@ internal static class TextLayout
                 FirstLineBaseline = end?.FirstLineBaseline ?? double.NaN,
                 LastLineBaseline = end?.LastLineBaseline ?? double.NaN,
                 TableBaseline = end?.TableBaseline ?? double.NaN,
-                Y = y, Strut = strut, PlainStrut = plainStrut, PendingTop = pendingTopPadding, PendingClosed = pendingClosedPadding,
+                Y = y, Strut = strut, Dip = dip, PlainStrut = plainStrut, PendingTop = pendingTopPadding, PendingClosed = pendingClosedPadding,
                 BreakNext = breakNext, BreakTop = breakTop, QuirkStart = quirkStart, FollowsKeptHeading = followsKeptHeading,
                 ClosedBoxOccupied = closedBoxOccupied, ViolatedOrphansWidows = violatedOrphansWidows, ContentEpoch = contentEpoch, PaintOrder = paintOrder,
                 Regions = regions?.Count ?? 0, Fragments = fragments?.Count ?? 0, Layers = layers?.Count ?? 0,
@@ -2417,7 +2432,7 @@ internal static class TextLayout
                 end.LastLineBaseline = probe.LastLineBaseline;
                 end.TableBaseline = probe.TableBaseline;
             }
-            y = probe.Y; strut = probe.Strut; plainStrut = probe.PlainStrut; pendingTopPadding = probe.PendingTop; pendingClosedPadding = probe.PendingClosed;
+            y = probe.Y; strut = probe.Strut; dip = probe.Dip; plainStrut = probe.PlainStrut; pendingTopPadding = probe.PendingTop; pendingClosedPadding = probe.PendingClosed;
             breakNext = probe.BreakNext; breakTop = probe.BreakTop; quirkStart = probe.QuirkStart; followsKeptHeading = probe.FollowsKeptHeading;
             closedBoxOccupied = probe.ClosedBoxOccupied; violatedOrphansWidows = probe.ViolatedOrphansWidows; contentEpoch = probe.ContentEpoch; paintOrder = probe.PaintOrder;
             regions?.RemoveRange(probe.Regions, regions.Count - probe.Regions);

@@ -150,7 +150,7 @@ public sealed class ElementRelativeBoxLengthTests
     [TestCase("<p style='width:-1em'>A</p>", "FPDF1202")]
     [TestCase("<p style='padding:20000em'>A</p>", "FPDF1202")]
     [TestCase("<html style='font-size:144pt'><body><p style='width:101em'>A</p></body></html>", "FPDF1202")]
-    [TestCase("<style>.unused{margin:-1em}</style><p>A</p>", "FPDF1202")]
+    [TestCase("<style>.unused{padding:-1em}</style><p>A</p>", "FPDF1202")]
     [TestCase("<p style='margin:env(x)'>A</p>", "FPDF1202")]
     [TestCase("<p style='text-indent:-20000em'>A</p>", "FPDF1202")]
     [TestCase("<p style='border-width:env(x)'>A</p>", "FPDF1202")]

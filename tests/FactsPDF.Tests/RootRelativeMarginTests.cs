@@ -118,10 +118,10 @@ public sealed class RootRelativeMarginTests
             .All(p => Math.Abs(p.X - 27.5) < 0.00001), Is.True);
     }
 
-    [TestCase("<p style='margin:-1rem'>A</p>", "FPDF1202")]
+    [TestCase("<p style='margin:-1rem'>A</p>", "FPDF1201")]
     [TestCase("<p style='margin-top:10000rem'>A</p>", "FPDF1202")]
     [TestCase("<html style='font-size:144pt'><body><p style='margin:101rem'>A</p></body></html>", "FPDF1202")]
-    [TestCase("<style>.unused{margin-top:-1rem}</style><p>A</p>", "FPDF1202")]
+    [TestCase("<style>.unused{padding-top:-1rem}</style><p>A</p>", "FPDF1202")]
     [TestCase("<p style='margin-top:1rex'>A</p>", "FPDF1202")]
     [TestCase("<p style='margin-top:-10%'>A</p>", "FPDF1202")]
     [TestCase("<p style='margin:1rem auto auto'>A</p>", "FPDF1202")]
