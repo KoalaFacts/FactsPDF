@@ -11,7 +11,7 @@ public sealed class SkipUnsupportedTests
 {
     private static readonly PdfWriter Writer = Pdf.Write().WithPage(p => p.Size(300, 400).Margin(20));
 
-    private static string Document(string css, string body = "<div class='panel'><p class='lead'>Paid in full</p></div><p>Thanks</p>") =>
+    private static string Document(string css, string body = "<div class='panel'><p class='lead'>Paid in full</p></div><p>Thanks, <span>Dana</span></p>") =>
         $"<!doctype html><html><head><style>{css}</style></head><body>{body}</body></html>";
 
     private static (byte[] Pdf, PdfWarnings Warnings) Skip(string html)
@@ -24,6 +24,7 @@ public sealed class SkipUnsupportedTests
     [TestCase(".lead{text-shadow:0 0 4pt red;color:#c00}", ".lead{color:#c00}", 1, Description = "one declaration of a rule")]
     [TestCase(".lead{position:sticky;text-shadow:0 0 4pt red;writing-mode:vertical-rl}", "", 3, Description = "every declaration of a rule is reported")]
     [TestCase("p{text-shadow:0 0 4pt red}.panel{position:sticky}", "", 2, Description = "several rules")]
+    [TestCase("p{color:#c00}span{opacity:.5;color:#00c}", "p{color:#c00}span{color:#00c}", 1, Description = "a paint effect, refused after the cascade")]
     [TestCase(".lead::before{content:\"x\";text-shadow:0 0 4pt red}", ".lead::before{content:\"x\"}", 1, Description = "a pseudo-element")]
     public void UnsupportedCssInARuleIsLeftOutAndReported(string css, string same, int count)
     {
@@ -62,7 +63,7 @@ public sealed class SkipUnsupportedTests
     [Test]
     public void AnUnsupportedAttributeIsLeftOutAndReported()
     {
-        const string body = "<table><tr><td AXIS>Item</td></tr></table>";
+        const string body = "<form AXIS><p>Item</p></form>";
         var strict = Assert.Throws<FactsPdfException>(() => Writer.ToBytes(Document("", body.Replace("AXIS", "axis='a'"))))!;
         var (pdf, warnings) = Skip(Document("", body.Replace("AXIS", "axis='a'")));
         Assert.That(pdf, Is.EqualTo(Writer.ToBytes(Document("", body.Replace(" AXIS", "")))));

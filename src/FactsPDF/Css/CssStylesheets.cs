@@ -979,7 +979,6 @@ internal sealed class CssStylesheets
         finally { undecidedScope = outerScope; }
     }
 
-    // The innermost failure of an enclosing conditional block whose condition could not be decided.
     // A declaration that is valid CSS the renderer does not implement, on an element that is drawn: fails,
     // or with PdfOptions.SkipUnsupported is left out and reported, and the page may differ from a browser's.
     private void Refuse(FactsPdfException error)
@@ -990,8 +989,10 @@ internal sealed class CssStylesheets
         if (refusedTogether is not null && refusedTogether.Remove(error, out var others))
             foreach (var other in others) budget.Warnings.Add(other, skipped: true);
     }
+
     // The other declarations a style rule left out with the one it is known by (Rule.Refused).
     private Dictionary<FactsPdfException, FactsPdfException[]>? refusedTogether;
+    // The innermost failure of an enclosing conditional block whose condition could not be decided.
     private FactsPdfException? undecidedScope;
     /// <summary>Set by the reader, in non-strict mode, while the element it computes lies inside a display:none
     /// element: nothing there is drawn, so its declarations are neither applied nor checked, and a rule with a
@@ -2628,9 +2629,9 @@ internal sealed class CssStylesheets
             {
                 if (winners[(int)property] is not { } effect || EffectHost(property)) continue;
                 if (!hidden && !EffectNoOp(effect.Declaration, parentBox))
-                    throw new FactsPdfException("FPDF1201",
+                    Refuse(new FactsPdfException("FPDF1201",
                         $"{effect.Declaration.Name} is painted only on report panels, paragraphs and headings outside lists and tables (inline text needs the inline box model); elsewhere only its initial value is accepted.",
-                        effect.Declaration.Offset);
+                        effect.Declaration.Offset));
                 winners[(int)property] = null;
             }
         }
