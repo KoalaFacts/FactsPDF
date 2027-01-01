@@ -32,9 +32,14 @@ internal sealed record MeasuredTableCell(double X, double Width, double ContentX
     double TopEdge, double BottomEdge, double InitialGap, double TerminalGap,
     BoxStyle BoxStyle, Rgb TextColor, int SourceOffset, MeasuredCellUnit[] Units);
 internal readonly record struct TableFreshSpace(double UsableHeight, double FirstLeading);
-internal sealed record RowContinuation(int[] NextUnits, bool IsFirstFragment);
+internal sealed record RowContinuation(int[] NextUnits, bool IsFirstFragment)
+{
+    // The height a cut row (RowCut) still has to take, empty, on the next page.
+    internal double Remainder { get; init; }
+}
+// Shift: how far the cell's content was moved in the whole row, which the slice's own ContentTop replaces.
 internal readonly record struct CellUnitSlice(int CellIndex, int StartUnit, int EndUnit,
-    double ContentTop, double OccupiedEnd);
+    double ContentTop, double OccupiedEnd, double Shift = 0);
 internal sealed record RowFragment(CellUnitSlice[] Cells, double Height, bool IsFirst,
     bool IsLast, int AdvancedUnits);
 internal enum RowFitStatus { Progress, NoProgress }

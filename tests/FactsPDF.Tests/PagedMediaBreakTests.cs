@@ -191,6 +191,56 @@ public sealed class PagedMediaBreakTests
         });
     }
 
+    // Compared with Chrome on 39 pages: a row that a height makes taller than its content is cut where the page
+    // ends when the content fits the room left. The content stays at the top of the first piece, and the rest of
+    // the height, at least the cell's bottom padding and border, follows empty on the next page.
+    [Test]
+    public void ARowTallerThanItsContentIsCutWhereThePageEnds()
+    {
+        // The page holds 160pt: three rows of 45pt leave 25pt, which holds the 20pt line of the fourth.
+        var pages = TableLayoutTests.Layout(Doc("td{height:45pt}", "<table><tbody>" + Rows(6) + "</tbody></table>"), Page);
+        Assert.That(string.Join(" | ", pages.Select(page => string.Join(' ', page.Runs.Select(run => run.Text)))), Is.EqualTo("R1 R2 R3 R4 | R5 R6"));
+        double Baseline(int page, string text) => pages[page].Runs.First(run => run.Text == text).Baseline;
+        Assert.Multiple(() =>
+        {
+            // In a whole row the line is in the middle, 12.5pt down; in the first piece of the cut row it is at the top.
+            Assert.That(Math.Abs(Baseline(0, "R3") - Baseline(0, "R2")), Is.EqualTo(45).Within(0.001));
+            Assert.That(Math.Abs(Baseline(0, "R4") - Baseline(0, "R3")), Is.EqualTo(32.5).Within(0.001));
+            // The other 20pt of the row are above the fifth row on the next page.
+            Assert.That(Math.Abs(Baseline(1, "R5") - Baseline(0, "R1")), Is.EqualTo(20).Within(0.001));
+            Assert.That(Math.Abs(Baseline(1, "R6") - Baseline(1, "R5")), Is.EqualTo(45).Within(0.001));
+        });
+    }
+
+    [Test]
+    public void ARowIsNotCutWhenItsContentDoesNotFitOrItAvoidsTheBreak()
+    {
+        // Three rows of 50pt leave 10pt, less than a line.
+        Assert.That(Split("<table><tbody>" + Rows(5) + "</tbody></table>", "td{height:50pt}"), Is.EqualTo("R1 R2 R3 | R4 R5"));
+        Assert.That(Split("<table><tbody>" + Rows(5) + "</tbody></table>", "td{height:45pt;break-inside:avoid}"), Is.EqualTo("R1 R2 R3 | R4 R5"));
+        // A row as tall as its content is never cut.
+        Assert.That(Split("<table><tbody>" + Rows(10) + "</tbody></table>"), Is.EqualTo("R1 R2 R3 R4 R5 R6 R7 R8 | R9 R10"));
+    }
+
+    // The rest of a cut row is never shorter than the bottom padding and border of its cells.
+    [Test]
+    public void TheRestOfACutRowKeepsTheBottomPaddingOfItsCells()
+    {
+        // Below 4pt, three rows of 40pt (28 + 12) leave 36pt, which holds the 32pt the fourth row needs. Its other
+        // 4pt are less than the 6pt of padding, so the next page gives it 6pt.
+        var pages = TableLayoutTests.Layout(Doc("td{height:28pt;padding:6pt 0}", Div("height:4pt", "") + "<table><tbody>" + Rows(6) + "</tbody></table>"), Page);
+        double Baseline(int page, string text) => pages[page].Runs.First(run => run.Text == text).Baseline;
+        Assert.That(pages[0].Runs.Select(run => run.Text).ToArray(), Is.EqualTo(new[] { "R1", "R2", "R3", "R4" }));
+        Assert.That(Math.Abs(Baseline(1, "R5") - Baseline(0, "R1")), Is.EqualTo(2).Within(0.001));
+    }
+
+    [Test]
+    public void ARowThatCannotBeLaidOutInTwoPiecesFailsWhereChromeWouldCutIt()
+    {
+        var error = Rejects("<table style='border-collapse:collapse'><tbody>" + Rows(6).Replace("<td>", "<td style='height:45pt;border:1px solid'>", StringComparison.Ordinal) + "</tbody></table>", "FPDF1302");
+        Assert.That(error.Message, Does.Contain("cuts where the page ends"));
+    }
+
     // break-before-td: Chrome ignores forced breaks on a cell.
     [Test]
     public void CellBreaksAreValidatedAndDropped()
