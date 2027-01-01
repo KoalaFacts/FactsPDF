@@ -509,8 +509,8 @@
     },
     "wpt/html/rendering/non-replaced-elements/the-fieldset-and-legend-elements/legend-block-margins-2.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1102",
+      "message": "Element 'f' is not supported in this development slice."
     },
     "wpt/html/rendering/non-replaced-elements/the-fieldset-and-legend-elements/legend-block-margins.html": {
       "outcome": "refused",

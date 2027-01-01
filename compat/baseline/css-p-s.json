@@ -8036,12 +8036,12 @@
     "css.position/block__absolute__absolute": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "css.position/block__fixed__fixed": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "css.position/block__generic__inherit": {
       "outcome": "same",
@@ -8092,12 +8092,12 @@
     "css.position/flex-item__absolute": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "css.position/flex-item__fixed": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "css.position/flex-item__generic": {
       "outcome": "same",
@@ -8128,12 +8128,12 @@
     "css.position/grid-item__absolute": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "css.position/grid-item__fixed": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "css.position/grid-item__generic": {
       "outcome": "same",
@@ -8164,12 +8164,12 @@
     "css.position/inherited__absolute": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "css.position/inherited__fixed": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "css.position/inherited__generic": {
       "outcome": "same",
@@ -8200,12 +8200,12 @@
     "css.position/inline__absolute": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute is supported on blocks, paragraphs, lists and tables, not on span; wrap it in a div."
+      "message": "position:absolute is supported on blocks, paragraphs, lists, tables and images, not on span; wrap it in a div."
     },
     "css.position/inline__fixed": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:fixed is supported on blocks, paragraphs, lists and tables, not on span; wrap it in a div."
+      "message": "position:fixed is supported on blocks, paragraphs, lists, tables and images, not on span; wrap it in a div."
     },
     "css.position/inline__generic": {
       "outcome": "same",
@@ -8277,12 +8277,12 @@
     "css.position/overridden__absolute": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "css.position/overridden__fixed": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "css.position/overridden__generic": {
       "outcome": "same",
@@ -8313,13 +8313,13 @@
     "css.position/page-break__absolute": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom.",
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom.",
       "inert": true
     },
     "css.position/page-break__fixed": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "css.position/page-break__generic": {
       "outcome": "same",
@@ -8400,13 +8400,13 @@
     "css.position/replaced__absolute": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported on this box.",
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom.",
       "inert": true
     },
     "css.position/replaced__fixed": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:fixed takes the box out of the flow and places it in its containing block, which is not supported on this box.",
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom.",
       "inert": true
     },
     "css.position/replaced__generic": {
@@ -8416,7 +8416,7 @@
     "css.position/replaced__relative": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "position:relative is supported on paragraphs, headings, report panels and body outside lists, tables and flex or grid items (and on html without offsets); this box stays static.",
+      "message": "position:relative on an img is not supported; put it on a div around the image.",
       "inert": true
     },
     "css.position/replaced__running": {
@@ -8428,9 +8428,7 @@
       "inert": true
     },
     "css.position/replaced__static": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "position:relative is supported on paragraphs, headings, report panels and body outside lists, tables and flex or grid items (and on html without offsets); this box stays static.",
+      "outcome": "differs",
       "inert": true,
       "blocked": "FPDF1201"
     },
@@ -8484,13 +8482,13 @@
     "css.position/table__absolute": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom.",
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom.",
       "inert": true
     },
     "css.position/table__fixed": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom.",
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom.",
       "inert": true
     },
     "css.position/table__generic": {

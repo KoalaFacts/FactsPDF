@@ -2810,42 +2810,42 @@
     "wpt/css/css-grid/abspos/grid-abspos-staticpos-align-items-center-large-border-padding.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "wpt/css/css-grid/abspos/grid-abspos-staticpos-align-items-center.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "wpt/css/css-grid/abspos/grid-abspos-staticpos-align-items-end-large-border-padding.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "wpt/css/css-grid/abspos/grid-abspos-staticpos-align-items-end.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "wpt/css/css-grid/abspos/grid-abspos-staticpos-align-items-flex-end-large-border-padding.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "wpt/css/css-grid/abspos/grid-abspos-staticpos-align-items-flex-end.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "wpt/css/css-grid/abspos/grid-abspos-staticpos-align-items-self-end-large-border-padding.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "wpt/css/css-grid/abspos/grid-abspos-staticpos-align-items-self-end.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "wpt/css/css-grid/abspos/grid-abspos-staticpos-align-self-001.html": {
       "outcome": "refused",
@@ -2860,32 +2860,32 @@
     "wpt/css/css-grid/abspos/grid-abspos-staticpos-align-self-center-large-border-padding.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "wpt/css/css-grid/abspos/grid-abspos-staticpos-align-self-center.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "wpt/css/css-grid/abspos/grid-abspos-staticpos-align-self-end-large-border-padding.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "wpt/css/css-grid/abspos/grid-abspos-staticpos-align-self-end.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "wpt/css/css-grid/abspos/grid-abspos-staticpos-align-self-flex-end-large-border-padding.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "wpt/css/css-grid/abspos/grid-abspos-staticpos-align-self-flex-end.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "wpt/css/css-grid/abspos/grid-abspos-staticpos-align-self-img-001.html": {
       "outcome": "refused",
@@ -2899,13 +2899,13 @@
     },
     "wpt/css/css-grid/abspos/grid-abspos-staticpos-align-self-img-last-baseline-001.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported on this box."
+      "code": "FPDF1103",
+      "message": "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported."
     },
     "wpt/css/css-grid/abspos/grid-abspos-staticpos-align-self-img-last-baseline-002.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported on this box."
+      "code": "FPDF1103",
+      "message": "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported."
     },
     "wpt/css/css-grid/abspos/grid-abspos-staticpos-align-self-last-baseline-001.html": {
       "outcome": "refused",
@@ -2915,7 +2915,7 @@
     "wpt/css/css-grid/abspos/grid-abspos-staticpos-align-self-last-baseline-002.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "wpt/css/css-grid/abspos/grid-abspos-staticpos-align-self-rtl-001.html": {
       "outcome": "refused",
@@ -2980,12 +2980,12 @@
     "wpt/css/css-grid/abspos/grid-abspos-staticpos-align-self-self-end-large-border-padding.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "wpt/css/css-grid/abspos/grid-abspos-staticpos-align-self-self-end.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "wpt/css/css-grid/abspos/grid-abspos-staticpos-align-self-vertWM-001.html": {
       "outcome": "refused",
@@ -3150,7 +3150,7 @@
     "wpt/css/css-grid/abspos/grid-fixedpos-static-position-not-containing-block.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "wpt/css/css-grid/abspos/grid-paint-positioned-children-001.html": {
       "outcome": "refused",
@@ -3270,17 +3270,17 @@
     "wpt/css/css-grid/abspos/positioned-grid-descendant-containing-block-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "wpt/css/css-grid/abspos/positioned-grid-descendant-containing-block-002.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "wpt/css/css-grid/abspos/positioned-grid-descendant-containing-block-003.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "wpt/css/css-grid/abspos/positioned-grid-descendant-containing-block-004.html": {
       "outcome": "same"
@@ -3301,7 +3301,7 @@
     "wpt/css/css-grid/abspos/positioned-grid-descendant-containing-block-008.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "wpt/css/css-grid/abspos/positioned-grid-descendant-containing-block-009.html": {
       "outcome": "refused",
@@ -3316,12 +3316,12 @@
     "wpt/css/css-grid/abspos/positioned-grid-descendant-containing-block-011.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "wpt/css/css-grid/abspos/positioned-grid-descendant-containing-block-012.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "wpt/css/css-grid/abspos/positioned-grid-descendant-containing-block-013.html": {
       "outcome": "refused",
@@ -3829,7 +3829,7 @@
     "wpt/css/css-grid/alignment/grid-gutters-013.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "A linear-gradient background fills the box; background-size supports auto, cover, contain and 100% with it."
     },
     "wpt/css/css-grid/alignment/grid-gutters-014.html": {
       "outcome": "same"
@@ -4449,7 +4449,7 @@
     "wpt/css/css-grid/grid-items/anonymous-grid-item-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "wpt/css/css-grid/grid-items/aspect-ratio-001.html": {
       "outcome": "refused",
@@ -4787,7 +4787,7 @@
     "wpt/css/css-grid/grid-items/grid-items-relative-positioned-containing-block-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "wpt/css/css-grid/grid-items/grid-items-relative-positioned-containing-block-002.html": {
       "outcome": "refused",
@@ -4797,12 +4797,12 @@
     "wpt/css/css-grid/grid-items/grid-items-relative-positioned-containing-block-003.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "wpt/css/css-grid/grid-items/grid-items-relative-positioned-containing-block-004.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "wpt/css/css-grid/grid-items/grid-items-relative-positioned-containing-block-005.html": {
       "outcome": "refused",
@@ -4812,7 +4812,7 @@
     "wpt/css/css-grid/grid-items/grid-items-relative-positioned-containing-block-006.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "wpt/css/css-grid/grid-items/grid-items-sizing-alignment-001.html": {
       "outcome": "refused",
@@ -6018,7 +6018,7 @@
     "wpt/css/css-grid/grid-lanes/baseline/column-grid-lanes-container-baseline-008.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "Report display supports only block, flex, grid and none."
     },
     "wpt/css/css-grid/grid-lanes/baseline/column-grid-lanes-item-baseline-001.html": {
       "outcome": "refused",
@@ -6596,22 +6596,22 @@
     "wpt/css/css-grid/grid-lanes/item-placement/column-negative-margin-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "Report display supports only block, flex, grid and none."
     },
     "wpt/css/css-grid/grid-lanes/item-placement/column-negative-margin-002.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "Report display supports only block, flex, grid and none."
     },
     "wpt/css/css-grid/grid-lanes/item-placement/column-negative-margin-003.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "Box lengths require pt, px, mm, cm, in, pc, q, %, scoped rem/em/ex/ch/lh/rlh, or unitless zero."
     },
     "wpt/css/css-grid/grid-lanes/item-placement/column-negative-margin-004.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "Report display supports only block, flex, grid and none."
     },
     "wpt/css/css-grid/grid-lanes/item-placement/dense-packing/column-dense-packing-001.html": {
       "outcome": "refused",
@@ -8627,7 +8627,7 @@
     "wpt/css/css-grid/grid-lanes/tentative/intrinsic-sizing/grid-lanes-baseline-alignment-affects-intrinsic-size-007.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "Report display supports only block, flex, grid and none."
     },
     "wpt/css/css-grid/grid-lanes/tentative/intrinsic-sizing/grid-lanes-baseline-alignment-affects-intrinsic-size-008.html": {
       "outcome": "refused",
@@ -8642,17 +8642,17 @@
     "wpt/css/css-grid/grid-lanes/tentative/item-placement/column-fill-reverse-definite-size-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "Report display supports only block, flex, grid and none."
     },
     "wpt/css/css-grid/grid-lanes/tentative/item-placement/column-fill-reverse-definite-size-002.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "Report display supports only block, flex, grid and none."
     },
     "wpt/css/css-grid/grid-lanes/tentative/item-placement/column-fill-reverse-indefinite-size-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "Report display supports only block, flex, grid and none."
     },
     "wpt/css/css-grid/grid-lanes/tentative/item-placement/column-fill-reverse-orthogonal-container-001.html": {
       "outcome": "refused",
@@ -8677,12 +8677,12 @@
     "wpt/css/css-grid/grid-lanes/tentative/item-placement/column-fill-reverse-track-reverse-definite-size-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "Report display supports only block, flex, grid and none."
     },
     "wpt/css/css-grid/grid-lanes/tentative/item-placement/column-fill-reverse-track-reverse-indefinite-size-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "Report display supports only block, flex, grid and none."
     },
     "wpt/css/css-grid/grid-lanes/tentative/item-placement/column-reverse-001.html": {
       "outcome": "refused",
@@ -9739,13 +9739,13 @@
     },
     "wpt/css/css-grid/grid-model/grid-item-first-line-001.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1302",
+      "message": "Resolved box length exceeds supported bounds."
     },
     "wpt/css/css-grid/grid-model/grid-item-first-line-002.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1302",
+      "message": "Resolved box length exceeds supported bounds."
     },
     "wpt/css/css-grid/grid-model/grid-margins-no-collapse-001.html": {
       "outcome": "same"
@@ -9779,8 +9779,8 @@
     },
     "wpt/css/css-grid/grid-overflowing-item-content-is-painted.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1201",
+      "message": "A negative margin that moves the box out of the area it is laid out in is not supported."
     },
     "wpt/css/css-grid/grid-overflowing-item-in-both-axes-is-painted.html": {
       "outcome": "same"
@@ -9997,8 +9997,8 @@
     },
     "wpt/css/css-grid/placement/grid-placement-using-named-grid-lines-006.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1201",
+      "message": "A negative margin that moves the box out of the area it is laid out in is not supported."
     },
     "wpt/css/css-grid/placement/grid-placement-using-named-grid-lines-008.html": {
       "outcome": "same"
@@ -11620,9 +11620,7 @@
       "message": "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported."
     },
     "wpt/css/css-images/object-fit-fill-svg-with-natural-size-and-viewbox.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported on this box."
+      "outcome": "same"
     },
     "wpt/css/css-images/object-fit-none-png-001i.html": {
       "outcome": "refused",
@@ -11842,8 +11840,8 @@
     },
     "wpt/css/css-images/svg-images-are-ignored.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported on this box."
+      "code": "FPDF1103",
+      "message": "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported."
     },
     "wpt/css/css-images/svg-script-is-ignored.html": {
       "outcome": "refused",
@@ -11977,7 +11975,7 @@
     "wpt/css/css-inline/firefox-bug-2073465.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "wpt/css/css-inline/initial-letter/Initial-letter-breaking-rtl.html": {
       "outcome": "refused",
@@ -12318,17 +12316,17 @@
     "wpt/css/css-inline/model/phantom-line-boxes-004.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "Report display supports only block, flex, grid and none."
     },
     "wpt/css/css-inline/model/phantom-line-boxes-005.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "Report display supports only block, flex, grid and none."
     },
     "wpt/css/css-inline/model/phantom-line-boxes-006.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "Report display supports only block, flex, grid and none."
     },
     "wpt/css/css-inline/text-box-trim/border-padding-001.html": {
       "outcome": "refused",

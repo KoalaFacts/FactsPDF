@@ -1089,12 +1089,12 @@
     "wpt/css/css-ui/box-sizing-003.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "wpt/css/css-ui/box-sizing-005.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "wpt/css/css-ui/box-sizing-007.html": {
       "outcome": "refused",
@@ -1266,8 +1266,8 @@
     },
     "wpt/css/css-ui/outline-015.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1302",
+      "message": "A negative margin that pulls a background, a border or an image over the content before it is not supported."
     },
     "wpt/css/css-ui/outline-016.html": {
       "outcome": "refused",
@@ -1291,9 +1291,7 @@
       "outcome": "same"
     },
     "wpt/css/css-ui/outline-023.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "outcome": "same"
     },
     "wpt/css/css-ui/outline-024.html": {
       "outcome": "differs"
@@ -1708,23 +1706,23 @@
     },
     "wpt/css/css-values/calc-offsets-absolute-bottom-1.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1302",
+      "message": "Resolved flex length exceeds supported bounds."
     },
     "wpt/css/css-values/calc-offsets-absolute-left-1.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "wpt/css/css-values/calc-offsets-absolute-right-1.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "wpt/css/css-values/calc-offsets-absolute-top-1.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "wpt/css/css-values/calc-offsets-relative-bottom-1.html": {
       "outcome": "refused",
@@ -1753,7 +1751,7 @@
     "wpt/css/css-values/calc-positive-fraction-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "wpt/css/css-values/calc-rem-lang.html": {
       "outcome": "same"
@@ -1917,7 +1915,7 @@
     "wpt/css/css-values/ch-unit-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute is supported on blocks, paragraphs, lists and tables, not on span; wrap it in a div."
+      "message": "position:absolute is supported on blocks, paragraphs, lists, tables and images, not on span; wrap it in a div."
     },
     "wpt/css/css-values/ch-unit-002.html": {
       "outcome": "refused",
@@ -3048,7 +3046,7 @@
     "wpt/css/css-viewport/zoom/margin.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "zoom supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-viewport/zoom/mask-border-outset.html": {
       "outcome": "refused",
@@ -3341,7 +3339,7 @@
     "wpt/css/css-will-change/will-change-stacking-context-backdrop-filter-1.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "wpt/css/css-will-change/will-change-stacking-context-clip-path-1.html": {
       "outcome": "refused",
@@ -3431,17 +3429,17 @@
     "wpt/css/css-will-change/will-change-stacking-context-z-index-2.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "A negative z-index with position:relative is not supported inside a list or table or on generated content."
+      "message": "position:relative on a ::before or ::after box is not supported."
     },
     "wpt/css/css-will-change/will-change-stacking-context-z-index-3.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "A negative z-index with position:relative is not supported inside a list or table or on generated content."
+      "message": "position:relative on a ::before or ::after box is not supported."
     },
     "wpt/css/css-will-change/will-change-stacking-context-z-index-4.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "A negative z-index with position:relative is not supported inside a list or table or on generated content."
+      "message": "position:relative on a ::before or ::after box is not supported."
     },
     "wpt/css/css-will-change/will-change-transform-image.html": {
       "outcome": "refused",
@@ -8809,18 +8807,18 @@
     },
     "wpt/css/css-writing-modes/text-underline-position-alphabetic-001.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "position:absolute is supported on blocks, paragraphs, lists and tables, not on span; wrap it in a div."
+      "code": "FPDF1101",
+      "message": "Unclosed element 'div'."
     },
     "wpt/css/css-writing-modes/text-underline-position-auto-001.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "position:absolute is supported on blocks, paragraphs, lists and tables, not on span; wrap it in a div."
+      "code": "FPDF1101",
+      "message": "Unclosed element 'div'."
     },
     "wpt/css/css-writing-modes/text-underline-position-left-001.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "position:absolute is supported on blocks, paragraphs, lists and tables, not on span; wrap it in a div."
+      "code": "FPDF1101",
+      "message": "Unclosed element 'div'."
     },
     "wpt/css/css-writing-modes/text-underline-position-left-002.xht": {
       "outcome": "refused",
@@ -8829,8 +8827,8 @@
     },
     "wpt/css/css-writing-modes/text-underline-position-right-001.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "position:absolute is supported on blocks, paragraphs, lists and tables, not on span; wrap it in a div."
+      "code": "FPDF1101",
+      "message": "Unclosed element 'div'."
     },
     "wpt/css/css-writing-modes/text-underline-position-right-002.xht": {
       "outcome": "refused",
@@ -8839,8 +8837,8 @@
     },
     "wpt/css/css-writing-modes/text-underline-position-under-001.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "position:absolute is supported on blocks, paragraphs, lists and tables, not on span; wrap it in a div."
+      "code": "FPDF1101",
+      "message": "Unclosed element 'div'."
     },
     "wpt/css/css-writing-modes/three-levels-of-orthogonal-flows.html": {
       "outcome": "refused",

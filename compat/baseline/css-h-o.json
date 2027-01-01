@@ -12313,8 +12313,8 @@
     },
     "css.margin-block-end/block__margin-top__4px": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1302",
+      "message": "A negative margin that pulls a background, a border or an image over the content before it is not supported."
     },
     "css.margin-block-end/flex-item__generic": {
       "outcome": "same",
@@ -12437,9 +12437,7 @@
       "outcome": "same"
     },
     "css.margin-block-start/block__margin-top__4px": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "outcome": "same"
     },
     "css.margin-block-start/flex-item__generic": {
       "outcome": "same",
@@ -12558,8 +12556,8 @@
     },
     "css.margin-block/block__margin-top-1-2__4px": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1302",
+      "message": "A negative margin that pulls a background, a border or an image over the content before it is not supported."
     },
     "css.margin-block/flex-item__generic": {
       "outcome": "same",
@@ -12744,8 +12742,8 @@
     },
     "css.margin-bottom/block__length-percentage__4px": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1302",
+      "message": "A negative margin that pulls a background, a border or an image over the content before it is not supported."
     },
     "css.margin-bottom/block__length-percentage__50": {
       "outcome": "same"
@@ -14286,9 +14284,7 @@
       "message": "Box length is outside the bounded nonnegative range."
     },
     "css.margin-top/block__length-percentage__4px": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "outcome": "same"
     },
     "css.margin-top/block__length-percentage__50": {
       "outcome": "same"
@@ -14854,8 +14850,8 @@
     },
     "css.margin/block__margin-top-1-4__4px": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1302",
+      "message": "A negative margin that pulls a background, a border or an image over the content before it is not supported."
     },
     "css.margin/flex-item__generic": {
       "outcome": "same",

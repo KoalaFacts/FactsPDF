@@ -352,7 +352,7 @@
     "wpt/css/css-shapes/shape-outside/shape-box/shape-outside-box-009.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "shape-outside supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-shapes/shape-outside/shape-box/shape-outside-content-box-001.html": {
       "outcome": "refused",
@@ -616,18 +616,18 @@
     },
     "wpt/css/css-shapes/shape-outside/shape-image/shape-image-009.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported on this box."
+      "code": "FPDF1103",
+      "message": "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported."
     },
     "wpt/css/css-shapes/shape-outside/shape-image/shape-image-010.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported on this box."
+      "message": "position:absolute with a negative z-index, which paints below the page's content is not supported."
     },
     "wpt/css/css-shapes/shape-outside/shape-image/shape-image-011.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported on this box."
+      "code": "FPDF1103",
+      "message": "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported."
     },
     "wpt/css/css-shapes/shape-outside/shape-image/shape-image-012.html": {
       "outcome": "refused",
@@ -1351,23 +1351,17 @@
     },
     "wpt/css/css-sizing/abspos-auto-sizing-fit-content-percentage-001.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "code": "FPDF1201",
+      "message": "A negative margin that moves the box out of the area it is laid out in is not supported."
     },
     "wpt/css/css-sizing/abspos-auto-sizing-fit-content-percentage-002.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "outcome": "same"
     },
     "wpt/css/css-sizing/abspos-auto-sizing-fit-content-percentage-003.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "outcome": "same"
     },
     "wpt/css/css-sizing/abspos-auto-sizing-fit-content-percentage-004.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "outcome": "same"
     },
     "wpt/css/css-sizing/abspos-auto-sizing-fit-content-percentage-005.html": {
       "outcome": "refused",
@@ -1402,12 +1396,12 @@
     "wpt/css/css-sizing/aspect-ratio/abspos-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "wpt/css/css-sizing/aspect-ratio/abspos-002.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "wpt/css/css-sizing/aspect-ratio/abspos-003.html": {
       "outcome": "same"
@@ -1424,14 +1418,10 @@
       "outcome": "same"
     },
     "wpt/css/css-sizing/aspect-ratio/abspos-007.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "outcome": "same"
     },
     "wpt/css/css-sizing/aspect-ratio/abspos-008.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "outcome": "differs"
     },
     "wpt/css/css-sizing/aspect-ratio/abspos-009.html": {
       "outcome": "same"
@@ -1439,22 +1429,22 @@
     "wpt/css/css-sizing/aspect-ratio/abspos-010.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "wpt/css/css-sizing/aspect-ratio/abspos-011.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "wpt/css/css-sizing/aspect-ratio/abspos-012.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "wpt/css/css-sizing/aspect-ratio/abspos-013.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "wpt/css/css-sizing/aspect-ratio/abspos-014.html": {
       "outcome": "refused",
@@ -1468,8 +1458,8 @@
     },
     "wpt/css/css-sizing/aspect-ratio/abspos-016.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported on this box."
+      "code": "FPDF1103",
+      "message": "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported."
     },
     "wpt/css/css-sizing/aspect-ratio/abspos-017.html": {
       "outcome": "refused",
@@ -1677,14 +1667,10 @@
       "message": "position:absolute with a negative z-index, which paints below the page's content is not supported."
     },
     "wpt/css/css-sizing/aspect-ratio/block-aspect-ratio-with-margin-collapsing-001.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "outcome": "same"
     },
     "wpt/css/css-sizing/aspect-ratio/block-aspect-ratio-with-margin-collapsing-002.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "outcome": "same"
     },
     "wpt/css/css-sizing/aspect-ratio/fieldset-element-001.html": {
       "outcome": "refused",
@@ -2411,7 +2397,7 @@
     "wpt/css/css-sizing/auto-scrollbar-inside-stf-abspos.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "wpt/css/css-sizing/block-fit-content-as-initial.html": {
       "outcome": "refused",
@@ -2954,8 +2940,8 @@
     },
     "wpt/css/css-sizing/fit-content-negative-margin-inline.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1201",
+      "message": "A negative margin-right is supported only on a block box in block flow, not on text, a table, an inline box or a flex or grid item."
     },
     "wpt/css/css-sizing/float-clearance-with-margin-collapse-and-fit-content-and-padding-percentage-001.html": {
       "outcome": "refused",
@@ -3331,7 +3317,7 @@
     "wpt/css/css-sizing/stretch-function-block-size-margins-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "position:absolute with a negative z-index, which paints below the page's content is not supported."
     },
     "wpt/css/css-sizing/stretch-function-block-size-orthogonal-child-001.html": {
       "outcome": "refused",
@@ -3677,17 +3663,17 @@
     "wpt/css/css-tables/absolute-tables-008.tentative.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "wpt/css/css-tables/absolute-tables-009.tentative.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "wpt/css/css-tables/absolute-tables-010.tentative.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "wpt/css/css-tables/absolute-tables-011.tentative.html": {
       "outcome": "refused",
@@ -3700,19 +3686,17 @@
       "message": "table requires an optional caption, an optional colgroup, then thead, tbody and tfoot row groups holding at least one row."
     },
     "wpt/css/css-tables/absolute-tables-013.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "outcome": "same"
     },
     "wpt/css/css-tables/absolute-tables-014.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "code": "FPDF1302",
+      "message": "Automatic table columns need at least 75pt, but only 15pt is available."
     },
     "wpt/css/css-tables/absolute-tables-015.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "code": "FPDF1302",
+      "message": "Automatic table columns need at least 75pt, but only 0pt is available."
     },
     "wpt/css/css-tables/absolute-tables-016.html": {
       "outcome": "refused",
@@ -4166,8 +4150,8 @@
     },
     "wpt/css/css-tables/tentative/collapsed-borders-painting-order-002.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1201",
+      "message": "position:relative is supported on paragraphs, headings, report panels and body outside lists, tables and flex or grid items (and on html without offsets); this box stays static."
     },
     "wpt/css/css-tables/tentative/collapsed-borders-painting-order-003.html": {
       "outcome": "refused",
@@ -4176,18 +4160,18 @@
     },
     "wpt/css/css-tables/tentative/collapsed-borders-painting-order-004.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1302",
+      "message": "A negative margin that pulls a background, a border or an image over the content before it is not supported."
     },
     "wpt/css/css-tables/tentative/collapsed-borders-painting-order-005.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1201",
+      "message": "position:relative is supported on paragraphs, headings, report panels and body outside lists, tables and flex or grid items (and on html without offsets); this box stays static."
     },
     "wpt/css/css-tables/tentative/collapsed-borders-painting-order-006.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1302",
+      "message": "A negative margin that pulls a background, a border or an image over the content before it is not supported."
     },
     "wpt/css/css-tables/tentative/collapsed-borders-painting-order-007.html": {
       "outcome": "refused",
@@ -4196,8 +4180,8 @@
     },
     "wpt/css/css-tables/tentative/collapsed-borders-painting-order-008.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1201",
+      "message": "position:relative is supported on paragraphs, headings, report panels and body outside lists, tables and flex or grid items (and on html without offsets); this box stays static."
     },
     "wpt/css/css-tables/tentative/collapsed-borders-painting-order-009.html": {
       "outcome": "refused",
@@ -4206,8 +4190,8 @@
     },
     "wpt/css/css-tables/tentative/collapsed-borders-painting-order-010.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1201",
+      "message": "position:relative is supported on paragraphs, headings, report panels and body outside lists, tables and flex or grid items (and on html without offsets); this box stays static."
     },
     "wpt/css/css-tables/tentative/collapsed-borders-painting-order-011.html": {
       "outcome": "refused",
@@ -4756,7 +4740,7 @@
     "wpt/css/css-text-decor/text-decoration-style-multiple.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute is supported on blocks, paragraphs, lists and tables, not on span; wrap it in a div."
+      "message": "position:absolute whose containing block is an inline element, or is or lies in an inline-block or columns is not supported."
     },
     "wpt/css/css-text-decor/text-decoration-subelements-001.html": {
       "outcome": "differs"
@@ -6067,7 +6051,7 @@
     "wpt/css/css-text/hyphens/hyphens-out-of-flow-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute is supported on blocks, paragraphs, lists and tables, not on span; wrap it in a div."
+      "message": "position:absolute is supported on blocks, paragraphs, lists, tables and images, not on span; wrap it in a div."
     },
     "wpt/css/css-text/hyphens/hyphens-out-of-flow-002.html": {
       "outcome": "refused",
@@ -6806,8 +6790,8 @@
     },
     "wpt/css/css-text/letter-spacing/letter-spacing-bengali-yaphala-001.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "code": "FPDF1305",
+      "message": "U+0985 needs text processing outside this simple horizontal Unicode subset (shaping/bidi/sequence support is not implemented)."
     },
     "wpt/css/css-text/letter-spacing/letter-spacing-bidi-001.html": {
       "outcome": "refused",
@@ -7405,7 +7389,7 @@
     "wpt/css/css-text/line-breaking/line-breaking-016.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute is supported on blocks, paragraphs, lists and tables, not on b; wrap it in a div."
+      "message": "position:absolute is supported on blocks, paragraphs, lists, tables and images, not on b; wrap it in a div."
     },
     "wpt/css/css-text/line-breaking/line-breaking-017.html": {
       "outcome": "refused",
@@ -7414,13 +7398,13 @@
     },
     "wpt/css/css-text/line-breaking/line-breaking-018.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported on this box."
+      "code": "FPDF1201",
+      "message": "An empty block ::before or ::after box in an inline element is supported without margins, padding, borders, background, height, float or position, in an element without padding, margins, borders or background, and without text-indent."
     },
     "wpt/css/css-text/line-breaking/line-breaking-019.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported on this box."
+      "code": "FPDF1201",
+      "message": "A block ::before or ::after box is supported only in report panels, list items and body outside tables."
     },
     "wpt/css/css-text/line-breaking/line-breaking-021.html": {
       "outcome": "refused",
@@ -7928,9 +7912,7 @@
       "outcome": "differs"
     },
     "wpt/css/css-text/overflow-wrap/overflow-wrap-anywhere-001.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported on this box."
+      "outcome": "same"
     },
     "wpt/css/css-text/overflow-wrap/overflow-wrap-anywhere-002.html": {
       "outcome": "same"
@@ -8001,9 +7983,7 @@
       "outcome": "same"
     },
     "wpt/css/css-text/overflow-wrap/overflow-wrap-break-word-001.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported on this box."
+      "outcome": "same"
     },
     "wpt/css/css-text/overflow-wrap/overflow-wrap-break-word-002.html": {
       "outcome": "same"
@@ -8034,7 +8014,7 @@
     "wpt/css/css-text/overflow-wrap/overflow-wrap-break-word-008.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "wpt/css/css-text/overflow-wrap/overflow-wrap-break-word-009.html": {
       "outcome": "refused",
@@ -8107,7 +8087,7 @@
     "wpt/css/css-text/overflow-wrap/overflow-wrap-min-content-size-009.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "wpt/css/css-text/overflow-wrap/overflow-wrap-normal-keep-all-001.html": {
       "outcome": "refused",
@@ -8285,17 +8265,17 @@
     "wpt/css/css-text/tab-size/tab-size-integer-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "wpt/css/css-text/tab-size/tab-size-integer-002.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "wpt/css/css-text/tab-size/tab-size-integer-003.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "wpt/css/css-text/tab-size/tab-size-integer-004.html": {
       "outcome": "differs"
@@ -8306,17 +8286,17 @@
     "wpt/css/css-text/tab-size/tab-size-length-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "wpt/css/css-text/tab-size/tab-size-length-002.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "wpt/css/css-text/tab-size/tab-size-percent-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "wpt/css/css-text/tab-size/tab-size-spacing-001.html": {
       "outcome": "refused",
@@ -9036,17 +9016,17 @@
     "wpt/css/css-text/text-indent/text-indent-percentage-002.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "wpt/css/css-text/text-indent/text-indent-percentage-003.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "wpt/css/css-text/text-indent/text-indent-percentage-004.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "wpt/css/css-text/text-indent/text-indent-tab-positions-001.html": {
       "outcome": "refused",
@@ -9674,7 +9654,7 @@
     "wpt/css/css-text/white-space/break-spaces-009.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "wpt/css/css-text/white-space/break-spaces-010.html": {
       "outcome": "refused",
@@ -9963,7 +9943,7 @@
     "wpt/css/css-text/white-space/break-spaces-with-ideographic-space-009.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "wpt/css/css-text/white-space/break-spaces-with-ideographic-space-010.html": {
       "outcome": "refused",
@@ -10013,12 +9993,12 @@
     "wpt/css/css-text/white-space/break-spaces-with-overflow-wrap-009.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "wpt/css/css-text/white-space/break-spaces-with-overflow-wrap-010.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "wpt/css/css-text/white-space/break-spaces-with-word-break-001.html": {
       "outcome": "same"
@@ -10995,12 +10975,12 @@
     "wpt/css/css-text/white-space/trailing-ideographic-space-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "wpt/css/css-text/white-space/trailing-ideographic-space-002.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "wpt/css/css-text/white-space/trailing-ideographic-space-003.html": {
       "outcome": "refused",
@@ -11153,7 +11133,7 @@
     "wpt/css/css-text/white-space/trailing-ideographic-space-break-spaces-007.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "wpt/css/css-text/white-space/trailing-ideographic-space-break-spaces-008.html": {
       "outcome": "refused",
@@ -11178,7 +11158,7 @@
     "wpt/css/css-text/white-space/trailing-other-space-separators-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "wpt/css/css-text/white-space/trailing-other-space-separators-002.html": {
       "outcome": "refused",
@@ -11188,12 +11168,12 @@
     "wpt/css/css-text/white-space/trailing-other-space-separators-003.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "wpt/css/css-text/white-space/trailing-other-space-separators-004.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "wpt/css/css-text/white-space/trailing-other-space-separators-break-spaces-001.html": {
       "outcome": "refused",
@@ -11354,7 +11334,7 @@
     "wpt/css/css-text/white-space/white-space-intrinsic-size-003.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "wpt/css/css-text/white-space/white-space-intrinsic-size-004.html": {
       "outcome": "same"
@@ -11368,12 +11348,12 @@
     "wpt/css/css-text/white-space/white-space-intrinsic-size-013.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "wpt/css/css-text/white-space/white-space-intrinsic-size-014.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "wpt/css/css-text/white-space/white-space-intrinsic-size-015.html": {
       "outcome": "refused",
@@ -12002,7 +11982,7 @@
     "wpt/css/css-text/word-break/word-break-min-content-007.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "wpt/css/css-text/word-break/word-break-normal-002.html": {
       "outcome": "refused",
@@ -12482,7 +12462,7 @@
     "wpt/css/css-transforms/css-transform-scale-002.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "wpt/css/css-transforms/css-transforms-3d-on-anonymous-block-001.html": {
       "outcome": "refused",
@@ -12660,7 +12640,7 @@
     "wpt/css/css-transforms/fractional-scale-gradient-bg-obscure-red-bg.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "wpt/css/css-transforms/gradientTransform/svg-gradientTransform-001.html": {
       "outcome": "refused",
@@ -13461,12 +13441,12 @@
     "wpt/css/css-transforms/perspective-zero-point-five.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "A transform whose perspective acts on a 3D rotation is not supported; Chrome prints it as a projection that PDF cannot express exactly."
     },
     "wpt/css/css-transforms/perspective-zero.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "A transform whose perspective acts on a 3D rotation is not supported; Chrome prints it as a projection that PDF cannot express exactly."
     },
     "wpt/css/css-transforms/preserve-3d-flat-grouping-properties-containing-block-inline.tentative.html": {
       "outcome": "refused",
@@ -13561,12 +13541,12 @@
     "wpt/css/css-transforms/rotate-180-degrees-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "wpt/css/css-transforms/rotate-270-degrees-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "wpt/css/css-transforms/rotate-3d-parameters-noramlized.html": {
       "outcome": "refused",
@@ -13576,7 +13556,7 @@
     "wpt/css/css-transforms/rotate-90-degrees-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "wpt/css/css-transforms/rotate/svg-rotate-3args-002.html": {
       "outcome": "same",
@@ -13656,7 +13636,7 @@
     "wpt/css/css-transforms/rotated-clip-under-opacity.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "wpt/css/css-transforms/scale-optional-second-001.html": {
       "outcome": "same"
@@ -13725,12 +13705,12 @@
     "wpt/css/css-transforms/scalex.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "wpt/css/css-transforms/scaley.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "wpt/css/css-transforms/scrollable-hidden-3d-transform-z.html": {
       "outcome": "refused",
@@ -14230,23 +14210,23 @@
     },
     "wpt/css/css-transforms/transform-origin-006.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1302",
+      "message": "A transform moves content off the PDF page."
     },
     "wpt/css/css-transforms/transform-origin-007.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "wpt/css/css-transforms/transform-origin-008.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "wpt/css/css-transforms/transform-origin-009.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "wpt/css/css-transforms/transform-origin-01.html": {
       "outcome": "refused",
@@ -14256,17 +14236,17 @@
     "wpt/css/css-transforms/transform-origin-010.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "wpt/css/css-transforms/transform-origin-011.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "wpt/css/css-transforms/transform-origin-012.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "wpt/css/css-transforms/transform-origin-013.html": {
       "outcome": "same"
@@ -15046,7 +15026,7 @@
     "wpt/css/css-transforms/transform-translatex-006.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "wpt/css/css-transforms/transform-translatey-001.html": {
       "outcome": "same"
@@ -15432,7 +15412,7 @@
     "wpt/css/css-transforms/ttwf-css-3d-polygon-cycle-mismatch.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "wpt/css/css-transforms/ttwf-css-3d-polygon-cycle.html": {
       "outcome": "refused",

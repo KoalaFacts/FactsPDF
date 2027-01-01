@@ -643,5 +643,20 @@
     "from": "refused",
     "to": "differs",
     "reason": "The case sets outline:auto on a box whose inline content overflows it, and Chrome draws that outline around the overflowing content. The content is a div with display:inline, which is now laid out as an inline box; the same case with a span in its place was accepted before and differs in the same way."
+  },
+  "css.position/replaced__static": {
+    "from": "refused",
+    "to": "differs",
+    "reason": "position is now read on an img, so position:static, which changes nothing, is accepted. The case then differs like the other inert declarations on the replaced fixture (css.float/replaced__none), whose difference is in the fixture's image line, not in positioning."
+  },
+  "wpt/css/css-backgrounds/box-shadow-radius-001.html": {
+    "from": "refused",
+    "to": "differs",
+    "reason": "The case was refused only because one reference box is absolutely positioned without top, left, bottom or right, which is now placed where the flow puts it. What differs is the corner radius of an inset box-shadow with a negative spread, which the boxes with top and left in the same file show as well."
+  },
+  "wpt/css/css-sizing/aspect-ratio/abspos-008.html": {
+    "from": "refused",
+    "to": "differs",
+    "reason": "The case was refused only because its absolutely positioned box has no offsets, which is now placed where the flow puts it. What differs is the width aspect-ratio gives an absolutely positioned box whose max-height is a percentage, which is the same with top:0 set."
   }
 }
