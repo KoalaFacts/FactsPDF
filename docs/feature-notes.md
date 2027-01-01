@@ -2624,7 +2624,7 @@ of the older retained private preview or a public binary.
 the column values break nothing outside multi-column. `break-before:avoid` and `break-after:avoid` work between any
 blocks outside tables: when the page would break at the boundary, the unit before it moves to the next page, as Chrome
 takes the last earlier break. Lists, list items and table rows take forced breaks (the next page repeats the header);
-cell breaks are dropped and `break-inside:avoid` on a cell keeps its row; flex and grid containers take
+a cell's forced break is its row's and `break-inside:avoid` on a cell keeps its row; flex and grid containers take
 `break-inside:avoid`. `@page :first`, `:left` and `:right` choose the margin boxes of a page; `:blank` never matches.
 Unpainted blocks wider than the page now shrink it like painted ones. Details:
 [Break values, lists, rows and avoid](css-stylesheets.md#break-values-lists-rows-and-avoid) and

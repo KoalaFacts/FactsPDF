@@ -260,7 +260,8 @@ internal static class TablePagination
                 if (height + before + lead + row.Height + after + terminal + footer > available + .000001)
                 {
                     var room = available - height - before - lead - footer;
-                    if (CutsRow(row, room))
+                    // Only below something on this page or column: a row that does not fit an empty one is not cut.
+                    if ((parts.Count > 0 || !freshStart) && CutsRow(row, room))
                     {
                         var cut = row.Cut!;
                         var slices = new CellUnitSlice[row.Cells.Length];

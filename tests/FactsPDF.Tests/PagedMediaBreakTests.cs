@@ -241,14 +241,31 @@ public sealed class PagedMediaBreakTests
         Assert.That(error.Message, Does.Contain("cuts where the page ends"));
     }
 
-    // break-before-td: Chrome ignores forced breaks on a cell.
+    // Compared with Chrome on 11 tables: a forced break on any cell of a row is the row's. Before the first row
+    // of a table that starts the page it breaks nothing, like the row's own.
     [Test]
-    public void CellBreaksAreValidatedAndDropped()
+    public void ACellsForcedBreakIsItsRows()
     {
-        var plain = Pdf("<table><tr><td>A</td><td>C</td></tr></table>");
-        Assert.That(Pdf("<table><tr><td>A</td><td style='break-before:page'>C</td></tr></table>"), Is.EqualTo(plain));
-        Assert.That(Pdf("<table><tr><td style='page-break-after:always'>A</td><td>C</td></tr></table>"), Is.EqualTo(plain));
+        static string Table(int row, int cell, string declaration) => "<table><tbody>" + string.Concat(Enumerable.Range(1, 4).Select(i =>
+            "<tr>" + string.Concat(Enumerable.Range(1, 3).Select(j => $"<td{(i == row && j == cell ? $" style='{declaration}'" : "")}>R{i}C{j}</td>")) + "</tr>")) + "</tbody></table>";
+        const string Before = "R1C1 R1C2 R1C3 R2C1 R2C2 R2C3 | R3C1 R3C2 R3C3 R4C1 R4C2 R4C3";
+        const string After = "R1C1 R1C2 R1C3 R2C1 R2C2 R2C3 R3C1 R3C2 R3C3 | R4C1 R4C2 R4C3";
+        Assert.Multiple(() =>
+        {
+            for (var cell = 1; cell <= 3; cell++)
+            {
+                Assert.That(Split(Table(3, cell, "break-before:page")), Is.EqualTo(Before));
+                Assert.That(Split(Table(3, cell, "page-break-after:always")), Is.EqualTo(After));
+            }
+            Assert.That(Split(Table(1, 2, "break-before:page")), Does.Not.Contain("|"));
+            Assert.That(Split(Table(4, 1, "break-after:page")), Does.Not.Contain("|"));
+        });
     }
+
+    // A row with a column break value is not cut: it moves whole, as before rows were cut.
+    [Test]
+    public void ARowWithAColumnBreakValueIsNotCut()
+        => Assert.That(Split("<table><tbody>" + Rows(6, 4, "break-before:column") + "</tbody></table>", "td{height:45pt}"), Is.EqualTo("R1 R2 R3 | R4 R5 R6"));
 
     // break-inside-td: avoid on a cell keeps the whole row, like avoid on the tr.
     [Test]

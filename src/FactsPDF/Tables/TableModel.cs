@@ -38,8 +38,11 @@ internal sealed record TableColumn(CssLength? Width, int SourceOffset);
 internal sealed record TableRow(bool IsHeader, int SourceOffset, bool AvoidBreakInside = false)
 {
     // break-before/break-after:page on the tr: a forced break between rows.
-    internal bool BreakBefore { get; init; }
-    internal bool BreakAfter { get; init; }
+    // A forced break on one of the row's cells is the row's too, as in Chrome.
+    internal bool BreakBefore { get; set; }
+    internal bool BreakAfter { get; set; }
+    // A column break or avoid-column value on the row or one of its cells.
+    internal bool ColumnBreak { get; set; }
     // break-before/break-after:avoid on the tr or on one of its cells, whose breaks are the row's.
     internal bool AvoidBefore { get; set; }
     internal bool AvoidAfter { get; set; }

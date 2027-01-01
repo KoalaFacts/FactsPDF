@@ -804,7 +804,8 @@ internal static class TableLayout
             // row has independent cell cursors and cannot yet give middle/bottom
             // their CSS meaning. Reject it rather than silently top-aligning.
             RowCut? cut = null;
-            if (!row.IsHeader && !repeatedFooter && !canSplit && placements.Count > 0)
+            // A row with a column break value keeps moving whole: those values are not laid out in columns yet.
+            if (!row.IsHeader && !repeatedFooter && !canSplit && placements.Count > 0 && !row.ColumnBreak)
             {
                 var least = double.MaxValue;
                 foreach (var placement in placements) least = Math.Min(least, rowHeight - placement.NaturalHeight);
