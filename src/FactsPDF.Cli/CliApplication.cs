@@ -8,7 +8,7 @@ namespace FactsPDF.CommandLine;
 /// <summary>CLI boundary: explicit file access, bounded input decoded as Chrome decodes it (BOM, meta charset, UTF-8) and atomic file replacement.</summary>
 public static class CliApplication
 {
-    private const string Usage = "Usage: FactsPDF.Cli <input.html|-> <output.pdf|-> [--overwrite] [--page-size a4|letter] [--landscape] [--page-width length --page-height length] [--margin 0|length] [--title text] [--author text] [--subject text] [--keywords text] [--subset-fonts] [--chrome-platform linux|windows|macos] [--page-numbers] [--header-text text] [--footer-text text] [--page-furniture path.json] [--font path.ttf ...] [--font-bold path.ttf ...] [--font-italic path.ttf ...] [--font-bold-italic path.ttf ...] [--font-face path ...] [--font-family name=path ...] [--font-generic generic=family ...] [--font-resource url=path ...] [--image name=path ...] [--strict true|false] [--stylesheet href=path ...] [--max-input-characters n] [--max-elements n] [--max-depth n] [--max-pages n] [--max-output-bytes n] [--max-css-characters n] [--max-css-selectors n] [--max-css-declarations n] [--max-css-match-operations n] [--max-css-syntax-nodes n] [--max-css-custom-properties n] [--max-image-resources n] [--max-total-image-bytes n] [--untagged]\n" +
+    private const string Usage = "Usage: FactsPDF.Cli <input.html|-> <output.pdf|-> [--overwrite] [--page-size a4|letter] [--landscape] [--page-width length --page-height length] [--margin 0|length] [--title text] [--author text] [--subject text] [--keywords text] [--subset-fonts] [--chrome-platform linux|windows|macos] [--page-numbers] [--header-text text] [--footer-text text] [--page-furniture path.json] [--font path.ttf ...] [--font-bold path.ttf ...] [--font-italic path.ttf ...] [--font-bold-italic path.ttf ...] [--font-face path ...] [--font-family name=path ...] [--font-generic generic=family ...] [--font-resource url=path ...] [--image name=path ...] [--strict true|false] [--skip-unsupported] [--stylesheet href=path ...] [--max-input-characters n] [--max-elements n] [--max-depth n] [--max-pages n] [--max-output-bytes n] [--max-css-characters n] [--max-css-selectors n] [--max-css-declarations n] [--max-css-match-operations n] [--max-css-syntax-nodes n] [--max-css-custom-properties n] [--max-image-resources n] [--max-total-image-bytes n] [--untagged]\n" +
         "Usage: FactsPDF.Cli --help\n" +
         "Usage: FactsPDF.Cli --version\n" +
         "Browser-free business-report HTML/CSS subset (inline CSS and embedded <style> rules). Supply static TrueType fonts for simple Unicode/Chinese text.\n" +
@@ -31,6 +31,7 @@ public static class CliApplication
         "--image name=path supplies an explicit JPEG, supported static PNG or SVG resource (at most 16; no network downloads). Format is detected from content.\n" +
         "--stylesheet href=path supplies the UTF-8 CSS text of an external stylesheet that <link rel=stylesheet href> or @import names by this exact href (at most 16; nothing is downloaded).\n" +
         "--strict true (default) fails on every CSS construct that is not rendered exactly. --strict false (also --strict=false) drops CSS that Chrome drops (invalid per the CSS specifications, or defined by one and not read by Chrome), prints each as a warning on stderr and still exits 0; valid but unsupported CSS still fails, except in a style rule that selects no element.\n" +
+        "--skip-unsupported also leaves out valid CSS that is not implemented, prints each as a \"skipped\" line on stderr and still exits 0; the PDF may differ from a browser's page where a line points. It implies --strict false.\n" +
         "--version prints the built CLI informational version for deployment and support; no document or resources are read.\n";
 
     public static int Run(string[] args, Stream input, Stream output, TextWriter error,
@@ -59,6 +60,7 @@ public static class CliApplication
             string? headerText = null; string? footerText = null; string? furniturePath = null;
             string? title = null; string? author = null; string? subject = null; string? keywords = null;
             bool? strict = null;
+            var skipUnsupported = false;
             int? maxInputCharacters = null, maxElements = null, maxDepth = null, maxPages = null, maxOutputBytes = null;
             int? maxCssCharacters = null, maxCssSelectors = null, maxCssDeclarations = null, maxCssMatchOperations = null, maxCssSyntaxNodes = null, maxCssCustomProperties = null;
             int? maxImageResources = null, maxTotalImageBytes = null;
@@ -135,6 +137,7 @@ public static class CliApplication
                     var role = arg switch { "--font-bold" => 1, "--font-italic" => 2, "--font-bold-italic" => 3, _ => 0 };
                     fontPaths.Add((role, Path.GetFullPath(args[i])));
                 }
+                else if (arg == "--skip-unsupported" && !skipUnsupported) skipUnsupported = true;
                 else if ((arg == "--strict" || arg.StartsWith("--strict=", StringComparison.Ordinal)) && strict is null)
                 {
                     string value;
@@ -295,7 +298,8 @@ public static class CliApplication
             if (pageNumbers) writer = writer.WithPageNumbers();
             if (furniture is not null) writer = writer.WithPageFurniture(furniture);
             PdfWarnings? warnings = null;
-            if (strict == false) writer = writer.WithStrict(false).WithWarnings(report => warnings = report);
+            if (skipUnsupported && strict == true) throw new ArgumentException("--skip-unsupported cannot be combined with --strict true.");
+            if (strict == false || skipUnsupported) writer = writer.WithStrict(false).WithUnsupportedSkipped(skipUnsupported).WithWarnings(report => warnings = report);
             var fonts = Enumerable.Range(0, 4).Select(_ => new List<PdfFont>()).ToArray(); long totalFontBytes = 0;
             foreach (var (role, path) in fontPaths)
             {
@@ -414,7 +418,7 @@ public static class CliApplication
         {
             var location = warning.SourceOffset >= 0 && warning.SourceOffset <= html.Length
                 ? " " + DescribeLocation(html, warning.SourceOffset) : "";
-            error.WriteLine($"warning {warning.Code}: {warning.Message}{location}");
+            error.WriteLine($"{(warning.Skipped ? "skipped" : "warning")} {warning.Code}: {warning.Message}{location}");
         }
         if (warnings.TotalCount > warnings.Items.Count)
             error.WriteLine($"warning: {warnings.TotalCount - warnings.Items.Count} more CSS warning(s) were counted but not listed.");

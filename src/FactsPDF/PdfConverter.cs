@@ -32,6 +32,7 @@ internal static class PdfConverter
         options = FontRoles.Snapshot(options);
         options = ImageResources.Snapshot(options, cancellationToken);
         options = StylesheetResources.Snapshot(options, cancellationToken);
+        if (options.SkipUnsupported) options = options with { Strict = false };
         if (!options.Strict) options = options with { CssWarnings = new CssWarnings(options.MaxCssWarnings) };
         options = options with { QuirksMode = !options.Strict && MissingDocType(html) };
         if ((options.HeaderText?.Length ?? 0) > 1024 || (options.FooterText?.Length ?? 0) > 1024)

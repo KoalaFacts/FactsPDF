@@ -175,6 +175,13 @@ public sealed class PdfWriter
     /// docs/css-stylesheets.md for the contract.</remarks>
     public PdfWriter WithStrict(bool strict) => new(Options with { Strict = strict });
 
+    /// <summary>Leaves out CSS that is valid but not implemented, instead of failing, and reports each such
+    /// declaration as a warning with <see cref="PdfWarning.Skipped"/> set (see <see cref="WithWarnings"/>).
+    /// The PDF may then differ from a browser's page wherever a warning points. Invalid CSS is dropped as in
+    /// non-strict mode. Off by default.</summary>
+    /// <param name="skip">True to skip and report, false to fail.</param>
+    public PdfWriter WithUnsupportedSkipped(bool skip = true) => new(Options with { SkipUnsupported = skip });
+
     /// <summary>Sets a handler that receives the warnings of every successful conversion, once, before the output
     /// is written.</summary>
     /// <param name="handler">Called on the converting thread with the warnings in source order; empty in strict

@@ -980,6 +980,18 @@ internal sealed class CssStylesheets
     }
 
     // The innermost failure of an enclosing conditional block whose condition could not be decided.
+    // A declaration that is valid CSS the renderer does not implement, on an element that is drawn: fails,
+    // or with PdfOptions.SkipUnsupported is left out and reported, and the page may differ from a browser's.
+    private void Refuse(FactsPdfException error)
+    {
+        if (!options.SkipUnsupported) throw error;
+        budget.Warnings!.Add(error, skipped: true);
+        // Once per rule, however many elements it selects.
+        if (refusedTogether is not null && refusedTogether.Remove(error, out var others))
+            foreach (var other in others) budget.Warnings.Add(other, skipped: true);
+    }
+    // The other declarations a style rule left out with the one it is known by (Rule.Refused).
+    private Dictionary<FactsPdfException, FactsPdfException[]>? refusedTogether;
     private FactsPdfException? undecidedScope;
     /// <summary>Set by the reader, in non-strict mode, while the element it computes lies inside a display:none
     /// element: nothing there is drawn, so its declarations are neither applied nor checked, and a rule with a
@@ -1592,6 +1604,8 @@ internal sealed class CssStylesheets
         var refused = undecidedScope;
         foreach (var error in refusedDeclarations)
             if (refused is null || error.SourceOffset < refused.SourceOffset) refused = error;
+        if (options.SkipUnsupported && refused is not null && refusedDeclarations.Count > 1)
+            (refusedTogether ??= [])[refused] = refusedDeclarations.Where(error => error != refused).ToArray();
         // What the dropped declarations would have switched on is not known, so the reader takes every
         // look-ahead that leads it to compute the style of an element the rule may select.
         if (refused is not null) HasBoxPaintRules = HasDisplayRules = true;
@@ -1763,7 +1777,7 @@ internal sealed class CssStylesheets
                 var candidate = new Winner(declaration, true, default);
                 if (display is not { } old || candidate.Beats(old)) display = candidate;
             }
-        if (matchedRefusal is not null && !InHiddenSubtree && display?.Declaration.Value != "none") throw matchedRefusal;
+        if (matchedRefusal is not null && !InHiddenSubtree && display?.Declaration.Value != "none") Refuse(matchedRefusal);
         return display?.Declaration.Value;
     }
 
@@ -1787,7 +1801,7 @@ internal sealed class CssStylesheets
                 if (found >= 0) return;
                 budget.Work(rule.Selector.Offset);
                 if (rule.Selector.PseudoElement != CssPseudoElement.None || !rule.Selector.Matches(path, budget, Positions)) continue;
-                if (rule.Refused is { } refusal) throw refusal;
+                if (rule.Refused is { } refusal) Refuse(refusal);
                 foreach (var declaration in rule.Declarations)
                     if (Measured(declaration.Property) && !(universalRules && declaration.Property == CssProperty.FontFamily))
                     {
@@ -1824,7 +1838,7 @@ internal sealed class CssStylesheets
             {
                 budget.Work(rule.Selector.Offset);
                 if (rule.Selector.PseudoElement != pseudo || !rule.Selector.Matches(path, budget, Positions)) continue;
-                if (rule.Refused is { } refusal) throw refusal;
+                if (rule.Refused is { } refusal) Refuse(refusal);
                 foreach (var declaration in rule.Declarations)
                 {
                     var candidate = new Winner(declaration, false, rule.Selector.Specificity, LayerOrder(rule.Layer, declaration.Important));
@@ -1906,6 +1920,12 @@ internal sealed class CssStylesheets
         // Direct inline, list and table declarations remain unsupported.
         var reportTextFlowHost = subject is ("html" or "body" or "div" or "section" or "article" or "header" or "footer" or "main" or "nav" or "aside" or "hgroup" or "search" or "blockquote" or "figure" or "figcaption" or "address" or "dl" or "dt" or "dd");
         void Offer(CssDeclaration declaration, bool isInline, CssSpecificity specificity, int layer)
+        {
+            if (!options.SkipUnsupported) { OfferChecked(declaration, isInline, specificity, layer); return; }
+            try { OfferChecked(declaration, isInline, specificity, layer); }
+            catch (FactsPdfException error) when (error.Code is "FPDF1201" or "FPDF1202") { Refuse(error); }
+        }
+        void OfferChecked(CssDeclaration declaration, bool isInline, CssSpecificity specificity, int layer)
         {
             budget.Work(declaration.Offset);
             // Nothing inside a display:none element is drawn, so no declaration there is applied or checked.
@@ -2614,7 +2634,7 @@ internal sealed class CssStylesheets
                 // whatever else its rules say.
                 if (rule.Refused is { } refusal)
                 {
-                    if (pseudo != CssPseudoElement.None && !InHiddenSubtree) throw refusal;
+                    if (pseudo != CssPseudoElement.None && !InHiddenSubtree) Refuse(refusal);
                     if (matchedRefusal is null || refusal.SourceOffset < matchedRefusal.SourceOffset) matchedRefusal = refusal;
                 }
                 foreach (var declaration in rule.Declarations) Offer(declaration, false, rule.Selector.Specificity, LayerOrder(rule.Layer, declaration.Important));
@@ -2664,7 +2684,7 @@ internal sealed class CssStylesheets
                 }
         }
         if (matchedRefusal is not null && !InHiddenSubtree && !(winners[(int)CssProperty.Display] is { } hiding && hiding.Declaration.Value == "none"))
-            throw matchedRefusal;
+            Refuse(matchedRefusal);
         if (budget.UsesVariables)
         {
             // A pseudo-element is a child of its originating element: it inherits that element's
@@ -3653,7 +3673,7 @@ internal sealed class CssStylesheets
             {
                 budget.Work(rule.Selector.Offset);
                 if (!rule.Selector.Matches(path, budget, Positions)) continue;
-                if (rule.Refused is { } refusal) throw refusal;
+                if (rule.Refused is { } refusal) Refuse(refusal);
                 foreach (var declaration in rule.Declarations) Note(declaration, declaration.Offset);
             }
         }
