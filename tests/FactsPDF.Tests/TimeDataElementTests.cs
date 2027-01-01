@@ -37,9 +37,6 @@ public sealed class TimeDataElementTests
         Assert.That(Pdf(source), Is.EqualTo(Pdf(oracle)));
     }
 
-    [TestCase("<p><time value='1'>A</time></p>", "FPDF1103")]
-    [TestCase("<p><data datetime='2026'>A</data></p>", "FPDF1103")]
-    [TestCase("<p><span datetime='2026'>A</span></p>", "FPDF1103")]
     [TestCase("<p><time style='text-align:justify'>A</time></p>", "FPDF1201")]
     [TestCase("<h2><time><div>A</div></time></h2>", "FPDF1101")]
     public void UnsupportedUsesStillFail(string html, string code)

@@ -1022,6 +1022,15 @@ script or a player would change fails explicitly instead of printing something e
   and `xmp` are blocks in monospace with `white-space:pre` and 1em block margins (`plaintext` consumes the rest of
   the input as literal text; `xmp` is RAWTEXT up to `</xmp>`); `strike` is `line-through` and `tt` is monospace.
 - **Presentational attributes and `popover`:** `border="N"` on `img` maps to a solid N-pixel border in the current text colour as a presentational hint below author CSS; `bgcolor` and `text` on `body` map to `background-color` and `color` hints (named colours, #rgb/#rrggbb, and Chromium's quirky six-character legacy hex parse, where `text="compat"` is #c000a0); `noshade` on `hr` replaces its two-tone border with a flat gray 1px solid rule and gray background; `popover` on any printable element hides it with its subtree until opened, like `hidden`. A bare `a` without `href` is plain inline text. `cellpadding="N"` on a table is a presentational hint giving every `td`/`th` N pixels of padding below author CSS; a table row shorter than the first row's columns is padded with anonymous empty cells (so `colspan` rows followed by fewer cells lay out as Chrome fills them), while a row with extra cells beyond the table's columns, RTL `dir` and `srcset` resource selection remain unsupported. A `marquee` element prints Chrome's blank inline-block line (22px including its baseline strut) with its animated text hidden as Chrome hides it when printing.
+- **Legacy attributes that change the page** are presentational hints below author CSS, as Chrome maps them:
+  `bgcolor` (tables, row groups, rows, cells, `body`), `valign` `top`/`middle`/`bottom` (row groups, rows, cells),
+  `nowrap` (cells), `bordercolor` (`table`, which also makes the borders of its `border` attribute solid), `color`,
+  `face` and `size` (`font`), `leftmargin`, `marginwidth`, `topmargin` and `marginheight` (`body`), and `align` as
+  `text-align` on any element without its own meaning for it. Colours follow HTML's legacy colour rules
+  (`bgcolor=ccc` is `#0c0c0c`). **Attributes without a meaning on their element** (`scope`, `abbr` and `headers` on a
+  cell, `summary` on a table, `width` on a `div`) print nothing and are accepted. `rules`, `frame` and `background` on
+  a table, `color` on `hr`, `wrap` on `pre` and floating tables (`align=left`) still fail.
+- **An `img` without a source** is accepted when it is hidden (`hidden`, `display:none`).
 - **`ruby`, `rt` and `rtc`** still fail `FPDF1102`: Chrome draws `rt` as a half-size annotation above the base
   text and grows the line box and the ruby's width to fit it, which needs inline layout with
   per-segment ascent and width that the line breaker does not have.

@@ -2303,25 +2303,21 @@ internal static class HtmlDocumentReader
                     if (HtmlPresentationalHints.ImageAlign(value, token.Offset) is { } imageHints)
                         (extraHints ??= []).AddRange(imageHints);
                 }
-                else if (name == "body" && attribute is "bgcolor" or "text")
-                {
-                    var property = attribute == "bgcolor" ? CssProperty.BackgroundColor : CssProperty.Color;
-                    if (HtmlPresentationalHints.Colour(property, value, token.Offset) is { } colourHint)
-                        (extraHints ??= []).Add(colourHint);
-                }
-                else if (attribute == "align" && name is "p" or "div" or "h1" or "h2" or "h3" or "h4" or "h5" or "h6" or "td" or "th"
-                    or "tr" or "thead" or "tbody" or "tfoot")
+                // align sets text-align on every element but those it places (images, tables, rules, captions).
+                else if (attribute == "align" && HtmlAttributeNames.AlignsText(source))
                 {
                     if (HtmlPresentationalHints.Align(name, value, token.Offset) is { } alignHint)
                         (extraHints ??= []).Add(alignHint);
                 }
-                // Legacy size attributes on <font> and <hr> are presentational hints; author CSS in real
-                // filings overrides the font size and the rule thickness is cosmetic, so accept them.
                 else if (attribute == "rowspan" && name is "td" or "th") rowSpan = ParseRowSpan(value);
-                else if (attribute == "size" && (source == "font" || name == "hr")) { }
+                else if (attribute == "size" && name == "hr") { }
                 else if (attribute == "align" && (name == "hr" || name == "table" && value.Equals("center", StringComparison.OrdinalIgnoreCase)))
                     (extraHints ??= []).AddRange(HtmlPresentationalHints.AlignMargins(value, token.Offset));
                 else if (name == "hr" && attribute == "noshade") noshade = true;
+                else if (HtmlPresentationalHints.Legacy(source, attribute, value, token.Offset, out var legacyHints))
+                {
+                    if (legacyHints is not null) (extraHints ??= []).AddRange(legacyHints);
+                }
                 else if (attribute == "popover")
                 {
                     if (!(name is "source" or "track" or "area" or "embed" || HiddenTag(name) || HideableElement(name)))
@@ -2340,8 +2336,13 @@ internal static class HtmlDocumentReader
                     var tableBorder = HtmlPresentationalHints.TableBorder(value);
                     cellBorderHint = tableBorder > 0;
                     if (cellBorderHint)
+                    {
+                        var colour = token.Attributes!.GetValueOrDefault("bordercolor") is { } named
+                            ? HtmlPresentationalHints.LegacyColor(named) : null;
                         (extraHints ??= []).AddRange(HtmlPresentationalHints.Borders(
-                            tableBorder.ToString(System.Globalization.CultureInfo.InvariantCulture) + "px", "outset", token.Offset));
+                            tableBorder.ToString(System.Globalization.CultureInfo.InvariantCulture) + "px", colour is null ? "outset" : "solid",
+                            token.Offset, colour ?? "currentcolor"));
+                    }
                 }
                 else if (attribute == "cellspacing" && name == "table")
                     spacingHint = HtmlPresentationalHints.CellSpacing(value, token.Offset);
@@ -2397,7 +2398,7 @@ internal static class HtmlDocumentReader
                 else if (attribute == "size" && name is not ("input" or "select" or "hr" or "font" or "basefont")) { }
                 // A custom attribute (one neither HTML nor SVG defines) and the global attributes that only affect
                 // interaction, editing or accessibility print nothing; they are kept for attribute selectors.
-                else if (HtmlAttributeNames.Ignored(attribute)) { }
+                else if (HtmlAttributeNames.Ignored(attribute) || HtmlAttributeNames.WithoutEffect(source, attribute)) { }
                 else throw new FactsPdfException("FPDF1103", $"Attribute '{attribute}' is not supported.", token.Offset);
             }
             if (source == "a")
@@ -2464,7 +2465,7 @@ internal static class HtmlDocumentReader
                 && HtmlPresentationalHints.CellPadding(cellPadding, token.Offset) is { } paddingHints)
                 (extraHints ??= []).AddRange(paddingHints);
             if (name is "td" or "th" && table is { CellBorderHint: true })
-                (extraHints ??= []).AddRange(HtmlPresentationalHints.Borders("1px", "inset", token.Offset));
+                (extraHints ??= []).AddRange(HtmlPresentationalHints.Borders("1px", table.SolidCellBorders ? "solid" : "inset", token.Offset));
             path.Add(preRead ?? CssElement.From(token, t));
             if (name is not ("head" or "title"))
                 (style, boxStyle) = sheets.Compute(style, styleOwned, parent, root, rootFontSize, parentBox, path,
@@ -2705,6 +2706,7 @@ internal static class HtmlDocumentReader
                 {
                     CellPaddingHint = cellPaddingHint,
                     CellBorderHint = cellBorderHint,
+                    SolidCellBorders = cellBorderHint && HtmlPresentationalHints.LegacyColor(token.Attributes!.GetValueOrDefault("bordercolor") ?? "") is not null,
                     HiddenRows = hiddenRows,
                     FosterHost = outerTables is null && !detached ? children : null,
                     FosterIndex = outerTables is null && !detached ? children.Count - 1 : 0,
@@ -2830,6 +2832,13 @@ internal static class HtmlDocumentReader
                 if (stack[^1].Name == "picture" && pictureSources is not null)
                     foreach (var (picture, sourceToken) in pictureSources)
                         if (picture == stack[^1].SourceOffset) (sources ??= []).Add(sourceToken);
+                // A hidden image without a source (a slot that a script fills) has nothing to check or draw.
+                if ((boxStyle.DisplayNone || suppressed > 0) && string.IsNullOrWhiteSpace(token.Attributes!.GetValueOrDefault("src"))
+                    && !token.Attributes.ContainsKey("srcset") && sources is null)
+                {
+                    path.RemoveAt(path.Count - 1);
+                    continue;
+                }
                 if (ImageSource(token, sources) is not { } resourceName)
                     throw new FactsPdfException("FPDF1103", "img requires an explicit resource name in src or srcset; paths and URLs are unsupported.", token.Offset);
                 PdfImage? image;
@@ -2870,7 +2879,7 @@ internal static class HtmlDocumentReader
                 // A display:none rule leaves no box and no paragraph boundary.
                 if (boxStyle.DisplayNone || suppressed > 0) continue;
                 Flush();
-                var rule = new BlockNode(name, style, boxStyle, token.Offset);
+                var rule = new BlockNode(name, style, FlatOpacity(boxStyle, style.Color, token.Offset), token.Offset);
                 // Directly in a td or th the rule makes the cell's content a block fragment.
                 if (FlatCell() && table!.Cell is { } ruleCell) ruleCell.Contents.Add(new TableCellBlock(rule));
                 else children.Add(rule);
@@ -3090,6 +3099,29 @@ internal static class HtmlDocumentReader
     }
 
     private static readonly char[] HtmlWhitespace = [' ', '\t', '\r', '\n', '\f'];
+
+    /// <summary>A rule that paints only its background or only its borders takes its opacity as the alpha of those
+    /// colours, which looks the same: nothing in it lies on anything else.</summary>
+    private static BoxStyle FlatOpacity(BoxStyle box, Rgb color, int offset)
+    {
+        var opacity = box.Effects.Opacity;
+        if (opacity >= 1) return box;
+        var bordered = box.BorderTop.EffectiveWidth > 0 || box.BorderRight.EffectiveWidth > 0
+            || box.BorderBottom.EffectiveWidth > 0 || box.BorderLeft.EffectiveWidth > 0;
+        if (box.Gradient is not null || box.BackgroundImage is not null || box.Outline.EffectiveWidth > 0
+            || bordered && box.BackgroundColor is { IsInvisible: false })
+            throw new FactsPdfException("FPDF1201",
+                "opacity on an hr is supported when it paints only a background colour or only borders; put it on a div around the rule.", offset);
+        Rgb Faded(Rgb paint) => new(paint.R, paint.G, paint.B, paint.A * opacity);
+        BorderEdge Edge(BorderEdge edge) => edge with { Color = Faded(edge.Color ?? color) };
+        return box with
+        {
+            Effects = box.Effects with { Opacity = 1 },
+            BackgroundColor = box.BackgroundColor is { } background ? Faded(background) : null,
+            BorderTop = Edge(box.BorderTop), BorderRight = Edge(box.BorderRight),
+            BorderBottom = Edge(box.BorderBottom), BorderLeft = Edge(box.BorderLeft)
+        };
+    }
 
     // The image Chrome draws for an img (HTML "select an image source"): inside a picture, the first source
     // before it that has a srcset with a candidate; otherwise the img's own srcset, which wins over src when

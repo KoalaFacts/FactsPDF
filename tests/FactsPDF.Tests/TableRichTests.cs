@@ -31,12 +31,20 @@ public sealed class TableRichTests
         var error = Assert.Throws<FactsPdfException>(() => HtmlDocumentReader.ReadTree(html, new(), default))!;
         Assert.That(error.SourceOffset, Is.EqualTo(html.IndexOf("<td", StringComparison.Ordinal)));
     }
-    [TestCase("table")][TestCase("colgroup")][TestCase("tbody")][TestCase("tr")][TestCase("p")][TestCase("span")][TestCase("img")]
-    public void SpanIsOnlyApplicableToCells(string tag)
+    [TestCase("table")][TestCase("colgroup")][TestCase("tbody")][TestCase("tr")][TestCase("p")][TestCase("span")]
+    public void ASpanOutsideACellChangesNothing(string tag)
     {
-        var html = tag is "p" or "span" ? $"<{tag} colspan='1'>A</{tag}>" : tag == "img" ? "<img src='logo' colspan='1'>"
-            : TableStructureTests.One.Replace("<" + tag + ">", "<" + tag + " colspan='1'>");
-        TableStructureTests.Fails(html, "FPDF1103", TableImageTests.Options());
+        var plain = tag is "p" or "span" ? $"<{tag}>A</{tag}>" : TableStructureTests.One;
+        var html = plain.Replace("<" + tag + ">", "<" + tag + " colspan='2'>");
+        Assert.That(html, Is.Not.EqualTo(plain));
+        Assert.That(Pdf(html), Is.EqualTo(Pdf(plain)));
+
+        static byte[] Pdf(string source)
+        {
+            using var output = new MemoryStream();
+            PdfConverter.Convert(source, output, TableImageTests.Options());
+            return output.ToArray();
+        }
     }
     [Test]
     public void OverfilledRowFailsAtCellStartAndUnderfilledAtRowEnd()

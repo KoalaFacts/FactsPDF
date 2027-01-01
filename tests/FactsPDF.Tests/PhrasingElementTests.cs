@@ -97,7 +97,6 @@ public sealed class PhrasingElementTests
     [TestCase("<p>A <var style='text-align-last:center'>A</var></p>", "FPDF1201")]
     [TestCase("<h2><code><div>Bad nesting</div></code></h2>", "FPDF1101")]
     [TestCase("<p><code>Unclosed</p>B", "FPDF1101")]
-    [TestCase("<p><dfn datetime='x'>A</dfn></p>", "FPDF1103")]
     [TestCase("<p><ruby>A</ruby></p>", "FPDF1102")]
     public void UnsupportedUsesStillFail(string html, string code) => Reject(html, code);
 }

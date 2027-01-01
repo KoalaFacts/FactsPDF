@@ -63,7 +63,6 @@ public sealed class AddressElementTests
     }
 
     [TestCase("<address><b>A</address>B", "FPDF1101")]
-    [TestCase("<address href='x'>A</address>", "FPDF1103")]
     public void UnsupportedUsesStillFail(string html, string code)
     {
         using var output = new MemoryStream();
