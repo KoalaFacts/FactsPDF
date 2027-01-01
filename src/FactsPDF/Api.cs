@@ -132,7 +132,7 @@ internal sealed record PdfOptions
     public int MaxDisplayCommands { get; init; } = 200_000;
     /// <summary>Strict (default): every CSS the renderer rejects fails. Non-strict: CSS that is invalid per the specifications is dropped as a browser drops it and reported as a warning.</summary>
     public bool Strict { get; init; } = true;
-    /// <summary>Off (default): CSS that is valid but that the renderer does not implement fails. On: it is left out and
+    /// <summary>Off (default): a CSS declaration or HTML attribute the renderer does not implement fails. On: it is left out and
     /// reported as a warning with <see cref="PdfWarning.Skipped"/> set, and the conversion goes on; the PDF may then differ
     /// from a browser's page. Implies non-strict handling of invalid CSS.</summary>
     public bool SkipUnsupported { get; init; }

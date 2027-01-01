@@ -322,7 +322,7 @@ byte[] bytes = pdf.ToBytes("<h1>Example</h1><p>Hello PDF</p><img src=\"logo\">")
 | `WithHeaderText`, `WithFooterText`, `WithPageNumbers` | Simple centred margin text; page numbers follow the footer as `text \| N` |
 | `WithPageFurniture(f => …)` | Six styled regions (`HeaderLeft` … `FooterRight`) with `{page}`/`{pages}`, plus `FirstPage(…)`; exclusive with the simple margin text |
 | `WithLimits(l => …)` | Every resource limit, such as `MaxPages`, `MaxElements`, `MaxOutputBytes`, `MaxCssWarnings` |
-| `WithUnsupportedSkipped(bool)` | Off by default. On: valid CSS that is not implemented is left out and reported as a `PdfWarning` with `Skipped` set, instead of failing; the PDF may then differ from a browser's page ([contract](css-stylesheets.md#skipping-unsupported-css)) |
+| `WithUnsupportedSkipped(bool)` | Off by default. On: CSS declarations and HTML attributes that are not implemented are left out and each reported as a `PdfWarning` with `Skipped` set, instead of failing; the PDF may then differ from a browser's page ([contract](css-stylesheets.md#skipping-unsupported-css)) |
 | `WithStrict(bool)`, `WithWarnings(handler)` | Strict CSS (default `true`) or non-strict CSS, which drops CSS invalid per the specifications as a browser does and accepts unsupported CSS in style rules that select no element; the handler receives the `PdfWarnings` of each successful conversion ([contract](css-stylesheets.md#strict-and-non-strict-css)) |
 
 Each `With` method returns a new writer and leaves the original unchanged; invalid

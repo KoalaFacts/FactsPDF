@@ -3581,7 +3581,12 @@ internal sealed class CssStylesheets
                 $"'{name}: {CssVariables.Text(values)}' after var() substitution: {reason}", pending.Offset);
             if (budget.Warnings is null || error.Code is not ("FPDF1201" or "FPDF1202")
                 || !CssSpecValidity.InvalidDeclaration(name, CssSyntaxAdapter.CanonicalName(name.ToLowerInvariant()), values))
-                throw substituted;
+            {
+                if (!options.SkipUnsupported || error.Code is not ("FPDF1201" or "FPDF1202")) throw substituted;
+                // Left out as if it were not written, for every element it applies to, and reported once.
+                budget.Warnings!.Add(substituted, skipped: true);
+                return [];
+            }
             return Unset(pending, payload, element, key, substituted);
         }
         if (cacheable) Cache(key, compiled, null, shape.Nodes);

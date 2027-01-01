@@ -68,7 +68,7 @@ stdin/stdout). Common options:
 | `--stylesheet href=path.css` | Supply the stylesheet a `<link rel="stylesheet">` or `@import` names by this exact href; nothing is downloaded ([contract](docs/css-stylesheets.md#external-stylesheets-and-import)) |
 | `--overwrite` | Allow replacing an existing output file |
 | `--untagged` | Write an untagged PDF; by default the PDF is [tagged](docs/tagged-pdf.md) (structure tree, language, title) |
-| `--skip-unsupported` | Also leave out valid CSS that is not implemented instead of failing, and print each as a `skipped` line (exit 0); the PDF may differ from a browser's page where a line points; implies `--strict false` ([contract](docs/css-stylesheets.md#skipping-unsupported-css)) |
+| `--skip-unsupported` | Also leave out CSS declarations and HTML attributes that are not implemented instead of failing, and print each as a `skipped` line (exit 0); the PDF may differ from a browser's page where a line points; implies `--strict false` ([contract](docs/css-stylesheets.md#skipping-unsupported-css)) |
 | `--strict false` (or `--strict=false`) | Non-strict CSS: drop CSS that Chrome drops (invalid per the specifications, or defined by one and not read by Chrome) and print each as a warning (exit 0), and accept unsupported CSS in style rules that select no element; default `true` ([contract](docs/css-stylesheets.md#strict-and-non-strict-css)) |
 | `--help`, `--version` | Show usage, or the exact build version and commit |
 

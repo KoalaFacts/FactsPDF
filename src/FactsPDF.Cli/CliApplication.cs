@@ -31,7 +31,7 @@ public static class CliApplication
         "--image name=path supplies an explicit JPEG, supported static PNG or SVG resource (at most 16; no network downloads). Format is detected from content.\n" +
         "--stylesheet href=path supplies the UTF-8 CSS text of an external stylesheet that <link rel=stylesheet href> or @import names by this exact href (at most 16; nothing is downloaded).\n" +
         "--strict true (default) fails on every CSS construct that is not rendered exactly. --strict false (also --strict=false) drops CSS that Chrome drops (invalid per the CSS specifications, or defined by one and not read by Chrome), prints each as a warning on stderr and still exits 0; valid but unsupported CSS still fails, except in a style rule that selects no element.\n" +
-        "--skip-unsupported also leaves out valid CSS that is not implemented, prints each as a \"skipped\" line on stderr and still exits 0; the PDF may differ from a browser's page where a line points. It implies --strict false.\n" +
+        "--skip-unsupported also leaves out CSS declarations and HTML attributes that are not implemented, prints each as a \"skipped\" line on stderr and still exits 0; the PDF may differ from a browser's page where a line points. It implies --strict false.\n" +
         "--version prints the built CLI informational version for deployment and support; no document or resources are read.\n";
 
     public static int Run(string[] args, Stream input, Stream output, TextWriter error,

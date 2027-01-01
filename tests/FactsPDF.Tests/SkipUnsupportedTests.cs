@@ -21,10 +21,10 @@ public sealed class SkipUnsupportedTests
         return (pdf, warnings!);
     }
 
-    [TestCase(".lead{float:left;color:#c00}", ".lead{color:#c00}", 1, Description = "one declaration of a rule")]
-    [TestCase(".lead{position:sticky;float:left;margin-left:-4pt}", "", 3, Description = "every declaration of a rule is reported")]
-    [TestCase("p{float:left}.panel{position:sticky}", "", 2, Description = "several rules")]
-    [TestCase(".lead::before{content:\"x\";float:left}", ".lead::before{content:\"x\"}", 1, Description = "a pseudo-element")]
+    [TestCase(".lead{text-shadow:0 0 4pt red;color:#c00}", ".lead{color:#c00}", 1, Description = "one declaration of a rule")]
+    [TestCase(".lead{position:sticky;text-shadow:0 0 4pt red;writing-mode:vertical-rl}", "", 3, Description = "every declaration of a rule is reported")]
+    [TestCase("p{text-shadow:0 0 4pt red}.panel{position:sticky}", "", 2, Description = "several rules")]
+    [TestCase(".lead::before{content:\"x\";text-shadow:0 0 4pt red}", ".lead::before{content:\"x\"}", 1, Description = "a pseudo-element")]
     public void UnsupportedCssInARuleIsLeftOutAndReported(string css, string same, int count)
     {
         var strict = Assert.Throws<FactsPdfException>(() => Writer.ToBytes(Document(css)))!;
@@ -40,16 +40,39 @@ public sealed class SkipUnsupportedTests
     [Test]
     public void UnsupportedCssInAStyleAttributeIsLeftOutAndReported()
     {
-        var (pdf, warnings) = Skip(Document("", "<p style='float:right;color:#c00'>Paid</p>"));
+        var (pdf, warnings) = Skip(Document("", "<p style='text-shadow:0 0 4pt red;color:#c00'>Paid</p>"));
         Assert.That(pdf, Is.EqualTo(Writer.ToBytes(Document("", "<p style='color:#c00'>Paid</p>"))));
         Assert.That(warnings.Items.Single().Skipped, Is.True);
         Assert.That(warnings.Items.Single().Code, Is.EqualTo("FPDF1202"));
     }
 
+    [TestCase("p{--s:0 0 10px red;text-shadow:var(--s);color:#c00}", "p{color:#c00}", "FPDF1202", Description = "a value that arrives through var()")]
+    [TestCase("p{--w:-2pt;padding:4pt;padding:var(--w)}", "p{padding:unset}", null, Description = "an invalid one is still unset, as in a browser")]
+    [TestCase("@page{transform:none}", "", "FPDF1201", Description = "a declaration of @page")]
+    [TestCase("@page :first{margin:50pt}", "", "FPDF1204", Description = "margins of a page selector")]
+    [TestCase("@page{@top-left{content:'Invoice';background:red}}", "@page{@top-left{content:'Invoice'}}", "FPDF1201", Description = "a margin box")]
+    public void ADeclarationThatIsReadLaterOrInAPageRuleIsLeftOutAndReported(string css, string same, string? code)
+    {
+        var (pdf, warnings) = Skip(Document(css));
+        Assert.That(pdf, Is.EqualTo(Writer.ToBytes(Document(same))));
+        Assert.That(warnings.Items.Where(w => w.Skipped).Select(w => w.Code), Is.EqualTo(code is null ? [] : new[] { code }));
+        Assert.That(warnings.Items.Single(w => !w.Skipped || w.Code == code), Is.Not.Null);
+    }
+
+    [Test]
+    public void AnUnsupportedAttributeIsLeftOutAndReported()
+    {
+        const string body = "<table><tr><td AXIS>Item</td></tr></table>";
+        var strict = Assert.Throws<FactsPdfException>(() => Writer.ToBytes(Document("", body.Replace("AXIS", "axis='a'"))))!;
+        var (pdf, warnings) = Skip(Document("", body.Replace("AXIS", "axis='a'")));
+        Assert.That(pdf, Is.EqualTo(Writer.ToBytes(Document("", body.Replace(" AXIS", "")))));
+        Assert.That(warnings.Items.Single(), Is.EqualTo(new PdfWarning("FPDF1103", "Attribute 'axis' is not supported.", strict.SourceOffset) { Skipped = true }));
+    }
+
     [Test]
     public void InvalidCssIsStillAWarningThatChangesNothing()
     {
-        var (pdf, warnings) = Skip(Document("p{colour:red;float:left}"));
+        var (pdf, warnings) = Skip(Document("p{colour:red;text-shadow:0 0 4pt red}"));
         Assert.That(pdf, Is.EqualTo(Writer.ToBytes(Document(""))));
         Assert.That(warnings.Items.Select(w => w.Skipped), Is.EquivalentTo(new[] { false, true }));
     }
