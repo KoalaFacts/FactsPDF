@@ -59,15 +59,15 @@ public sealed class CustomAndInlineElementTests
             Is.EqualTo(Pdf("<p>A</p><p>C</p>")));
 
     [Test]
-    public void ABlockCustomElementInsideAParagraphFails()
-        => Assert.That(Fails("<style>x-card{display:block}</style><p>A <x-card>B</x-card></p>").Code, Is.EqualTo("FPDF1101"));
+    public void ABlockCustomElementInsideAParagraphIsABlockLikeASpan()
+        => Assert.That(Pdf("<style>x-card{display:block}</style><p>A <x-card>B</x-card></p>"),
+            Is.EqualTo(Pdf("<style>span{display:block}</style><p>A <span>B</span></p>")));
 
     [Test]
     public void DisplayInlineBlockOnACustomElementIsAnAtomicInlineBox()
         => Assert.DoesNotThrow(() => Pdf("<style>x-card{display:inline-block}</style><p>A <x-card>B</x-card></p>"));
 
     [TestCase("<p>A <x-card><b>B</p>C", "FPDF1101")]
-    [TestCase("<h2>A<x-card><p>B</p></x-card></h2>", "FPDF1101")]
     [TestCase("<p>A <font-face>B</font-face></p>", "FPDF1102")]
     [TestCase("<p>A <xcard>B</xcard></p>", "FPDF1102")]
     public void OnlyValidCustomElementNamesAreAccepted(string html, string code)

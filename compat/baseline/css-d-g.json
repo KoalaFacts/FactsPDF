@@ -531,7 +531,7 @@
     "css.display/block__display-outside-display-inside-math__inline": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "display:block is supported only on paragraphs, headings, pre, report panels and rules."
+      "message": "display:block is supported only on paragraphs, headings, pre, report panels, list items and rules."
     },
     "css.display/block__display-outside-display-inside-math__math": {
       "outcome": "refused",
@@ -588,7 +588,7 @@
     "css.display/block__display-outside-display-inside__inline": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "display:block is supported only on paragraphs, headings, pre, report panels and rules."
+      "message": "display:block is supported only on paragraphs, headings, pre, report panels, list items and rules."
     },
     "css.display/block__display-outside-display-inside__ruby": {
       "outcome": "refused",
@@ -814,20 +814,19 @@
     },
     "css.display/inline__display-outside-display-inside": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "A block inside a paragraph, heading or pre (p, h1-h6, pre) would split that element into anonymous blocks, which is not supported yet; close the element before the block."
+      "code": "FPDF1202",
+      "message": "display:inline-block, inline-flex and inline-grid are supported on inline elements (span, a, b, ...), custom elements and report panels (div, section, ...), declared by a style rule or attribute without var(); not on paragraphs, headings, lists, list items, table parts or this element."
     },
     "css.display/inline__display-outside-display-inside-math": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "A block inside a paragraph, heading or pre (p, h1-h6, pre) would split that element into anonymous blocks, which is not supported yet; close the element before the block."
+      "code": "FPDF1202",
+      "message": "display:inline-block, inline-flex and inline-grid are supported on inline elements (span, a, b, ...), custom elements and report panels (div, section, ...), declared by a style rule or attribute without var(); not on paragraphs, headings, lists, list items, table parts or this element."
     },
     "css.display/inline__generic": {
       "outcome": "refused",
       "code": "FPDF1202",
       "message": "Report display supports only block, flex, grid and none.",
-      "inert": true,
-      "blocked": "FPDF1101"
+      "inert": true
     },
     "css.display/inline__grid-lanes": {
       "outcome": "refused",
@@ -876,10 +875,9 @@
     },
     "css.display/list-item__generic": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "display:block is supported only on paragraphs, headings, pre, report panels and rules.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "code": "FPDF1202",
+      "message": "Report display supports only block, flex, grid and none.",
+      "inert": true
     },
     "css.display/list-item__grid-lanes": {
       "outcome": "refused",
@@ -1125,7 +1123,7 @@
     "css.display/table-cell__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "display:block is supported only on paragraphs, headings, pre, report panels and rules.",
+      "message": "display:block is supported only on paragraphs, headings, pre, report panels, list items and rules.",
       "blocked": "FPDF1201"
     },
     "css.display/table-cell__grid-lanes": {

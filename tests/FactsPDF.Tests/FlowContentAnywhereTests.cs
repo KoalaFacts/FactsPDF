@@ -274,7 +274,6 @@ public sealed class FlowContentAnywhereTests
         Assert.DoesNotThrow(() => Layout("<ul><li>A<hr style='min-height:4pt'></li></ul>"));
     }
 
-    [TestCase("<h2>A<hr>B</h2>")]
     [TestCase("<pre>A<hr>B</pre>")]
     public void ARuleInsideAnInlineOrParagraphBoxStillFails(string html)
         => Reject(html, "FPDF1101");

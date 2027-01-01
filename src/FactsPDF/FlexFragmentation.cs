@@ -218,6 +218,7 @@ internal static partial class FlexLayout
                 clips = new List<ClipRegion>(clipCount);
                 for (var c = 0; c < clipCount; c++) clips.Add(null!);
             }
+            var layoutRight = double.NegativeInfinity;
             foreach (var item in content)
             {
                 var index = items.IndexOf(item);
@@ -225,6 +226,7 @@ internal static partial class FlexLayout
                 if (s < skip[index] || s - skip[index] >= pages.Count) continue;
                 var page = pages[s - skip[index]];
                 var dx = xs[index];
+                layoutRight = Math.Max(layoutRight, page.LayoutRight + dx);
                 var runBase = runs.Count;
                 var discBase = discs.Count;
                 var imageBase = images.Count;
@@ -264,7 +266,7 @@ internal static partial class FlexLayout
                 extents[index] = extent with { RunEnd = runs.Count, DiscEnd = discs.Count, ImageEnd = images.Count };
             }
             budget.Charge(commands, items[0].SourceOffset, options);
-            var slice = new MeasuredFlex(heights[s], runs, boxes, images, discs, KeepWhole: false, Clips: clips) { Holds = holds };
+            var slice = new MeasuredFlex(heights[s], runs, boxes, images, discs, KeepWhole: false, Clips: clips) { Holds = holds, LayoutRight = layoutRight };
             slices.Add(PaintLayers(items, extents, slice, inner, cancellation) is { } regions ? slice with { Regions = regions } : slice);
         }
         return slices;

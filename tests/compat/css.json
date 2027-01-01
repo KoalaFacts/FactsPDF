@@ -171,6 +171,13 @@
     "lang-en-strings": "<p lang='en'><q>a</q></p>"
   },
   "css.display": {
+    "flex-p": "<p style='display:flex;justify-content:space-between'><span>left</span><span>right</span></p><div>after</div>",
+    "grid-h2": "<h2 style='display:grid;grid-template-columns:1fr 2fr'><span>left</span><span>right</span></h2><div>after</div>",
+    "block-span-in-h1": "<h1>Invoice<br><span style='display:block;font-size:12px'>number 7</span></h1><div>after</div>",
+    "block-span-in-p": "<p style='background:#eee;padding:4px'>before<span style='display:block'>block</span>after</p><div>after</div>",
+    "block-li": "<ul><li style='display:block'>plain</li><li>marked</li></ul>",
+    "block-table": "<style>table,tbody,tr{display:block}thead{display:none}td{display:flex;justify-content:space-between}td::before{content:attr(data-label)}</style><table><thead><tr><th>Item</th><th>Price</th></tr></thead><tbody><tr><td data-label='Item'>Design</td><td data-label='Price'>$5</td></tr></tbody></table>",
+    "unpainted-wide-flex-item": "<div style='display:flex'><div style='flex:none;width:900px'>wide</div></div>",
     "display-contents": "<div style='display:contents'>text</div>",
     "display-table": "<div style='display:table'>text</div>",
     "run-in": "<div style='display:run-in'>text</div>",

@@ -174,7 +174,7 @@ public sealed class NonStrictCssTests
     // Class B: valid CSS the renderer does not implement fails in both modes with the same error,
     // because dropping it would render something different from a browser.
     [TestCase("p{position:fixed}")]
-    [TestCase("p{display:flex}")]
+    [TestCase("ul{display:flex}", "<ul><li>x</li></ul>")]
     [TestCase("p{font-style:oblique -10deg}")]
     [TestCase("p{transform:perspective(9px) rotateY(9deg)}")]
     [TestCase("p{column-span:2}")]
@@ -184,7 +184,7 @@ public sealed class NonStrictCssTests
     [TestCase("@page:first{margin:0}")]
     [TestCase("@media (hover:hover){p{color:red}}")]
     [TestCase("p{display:var(--missing)}")]
-    [TestCase(":root{--d:flex}p{display:var(--d)}")]
+    [TestCase(":root{--d:flex}ul{display:var(--d)}", "<ul><li>x</li></ul>")]
     [TestCase("", "<style media='(prefers-reduced-data:reduce)'>p{color:red}</style><p>x</p>", Description = "style media with an unmodelled feature")]
     public void ValidButUnsupportedCssFailsInBothModes(string css, string? body = null)
     {

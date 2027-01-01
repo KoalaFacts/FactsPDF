@@ -1619,6 +1619,11 @@ internal sealed class CssStylesheets
                         || declaration.Property == CssProperty.Display && declaration.Value is "block" or "flex" or "grid"
                             && (selector.Rightmost.Type is not { } type || HtmlDocumentReader.InlineDisplayHost(type.ToLowerInvariant())))
                         HasDisplayRules = true;
+            if (!HasBlockTableRules && (selector.Rightmost.Type is not { } tableType || tableType.Equals("table", StringComparison.OrdinalIgnoreCase)))
+                foreach (var declaration in declarations)
+                    if (declaration.Property == CssProperty.Pending && declaration.Name.Equals("display", StringComparison.OrdinalIgnoreCase)
+                        || declaration.Property == CssProperty.Display && declaration.Value is "block" or "flex" or "grid")
+                        HasBlockTableRules = true;
             var entry = new Rule(selector, declarations, layer, refused);
             var last = selector.Rightmost;
             if (last.Ids.Length > 0) Add(ids, last.Ids[0], entry);
@@ -1658,8 +1663,8 @@ internal sealed class CssStylesheets
     {
         for (var i = path.Count - 2; i >= 0; i--)
         {
-            if (path[i].Name is "td" or "th") return true;
-            if (path[i].Name is "table" or "tr" or "thead" or "tbody" or "tfoot" or "caption") return false;
+            if (path[i].BoxName is "td" or "th") return true;
+            if (path[i].BoxName is "table" or "tr" or "thead" or "tbody" or "tfoot" or "caption") return false;
         }
         return false;
     }
@@ -1670,8 +1675,8 @@ internal sealed class CssStylesheets
     {
         for (var i = path.Count - 2; i >= 0; i--)
         {
-            if (path[i].Name is "td" or "th") return false;
-            if (path[i].Name == "li" || HtmlDocumentReader.CellBlockTag(path[i].Name)) return true;
+            if (path[i].BoxName is "td" or "th") return false;
+            if (path[i].BoxName == "li" || HtmlDocumentReader.CellBlockTag(path[i].BoxName)) return true;
         }
         return false;
     }
@@ -1681,14 +1686,16 @@ internal sealed class CssStylesheets
         var list = false;
         for (var i = path.Count - 1; i >= 0; i--)
         {
-            if (path[i].Name is "ol" or "ul" or "menu") list = true;
-            else if (path[i].Name is "td" or "th") return list;
+            if (path[i].BoxName is "ol" or "ul" or "menu") list = true;
+            else if (path[i].BoxName is "td" or "th") return list;
         }
         return false;
     }
 
     /// <summary>Whether any rule declares a background, border, outline or shadow, which paint even an empty box.</summary>
     internal bool HasBoxPaintRules { get; private set; }
+    /// <summary>Whether a rule can make a table a block, flex or grid box.</summary>
+    internal bool HasBlockTableRules { get; private set; }
     /// <summary>Whether any rule selects a ::before or ::after pseudo-element.</summary>
     internal bool HasPseudoRules { get; private set; }
     /// <summary>Whether any rule's selector ends in ::marker.</summary>
@@ -1890,7 +1897,7 @@ internal sealed class CssStylesheets
         // An inline element that lays out as an inline box; a child of a flex or grid container is a blockified item instead.
         var inlineBox = (HtmlDocumentReader.InlineTag(subject) || subject == "font") && !parentBox.HasItems;
         customDeclarations.Clear(); pendingDeclarations.Clear();
-        var cellParagraph = subject == "p" && AnyElement(path, e => e.Name is "td" or "th") && !InCellList(path) && !InCellBlock(path);
+        var cellParagraph = subject == "p" && AnyElement(path, e => e.BoxName is "td" or "th") && !InCellList(path) && !InCellBlock(path);
         // Cell boxes inherit real first-line indent into anonymous text and flat paragraphs.
         var cellTextIndentHost = subject is "td" or "th" or "caption";
         // These inherited text-flow controls can be authored on document or
@@ -1952,7 +1959,7 @@ internal sealed class CssStylesheets
             // element can be one; on any other element no line exists, so the validated declaration is
             // dropped there, as a browser ignores it.
             if (declaration.Property == CssProperty.AlignContent
-                && (!block || cellParagraph || subject == "html" || !HtmlDocumentReader.Container(subject)))
+                && (!block || cellParagraph || subject == "html" || !HtmlDocumentReader.Container(subject) && !HtmlDocumentReader.ParagraphTag(subject)))
                 return;
             // A negative z-index puts a flex or grid item (positioned or not) below its container's
             // background, which the single paint layer cannot draw.
@@ -1987,11 +1994,11 @@ internal sealed class CssStylesheets
                 {
                     "initial" or "unset" => "inline",
                     _ => path.Count > 1 && parentBox.Flex.Display == BoxDisplay.Block && !parentBox.DisplayNone
-                        && (HtmlDocumentReader.Container(path[^2].Name) || HtmlDocumentReader.ParagraphTag(path[^2].Name)) ? "block"
-                        : path.Count > 1 && HtmlDocumentReader.InlineTag(path[^2].Name) ? "inline" : null
+                        && (HtmlDocumentReader.Container(path[^2].BoxName) || HtmlDocumentReader.ParagraphTag(path[^2].BoxName)) ? "block"
+                        : path.Count > 1 && HtmlDocumentReader.InlineTag(path[^2].BoxName) ? "inline" : null
                 };
                 var blockHost = (HtmlDocumentReader.Container(subject) || HtmlDocumentReader.ParagraphTag(subject))
-                    && !AnyElement(path, e => e.Name is "ol" or "ul" or "menu" or "li" or "table" or "tr" or "td" or "th" or "thead" or "tbody" or "tfoot");
+                    && !AnyElement(path, e => e.BoxName is "ol" or "ul" or "menu" or "li" or "table" or "tr" or "td" or "th" or "thead" or "tbody" or "tfoot");
                 if (HtmlDocumentReader.InlineTag(subject) && effective == "inline") return;
                 if (!(effective == "inline" && subject is "img" or "svg" || effective == "block" && (blockHost || subject is "img" or "svg")))
                     throw new FactsPdfException("FPDF1201",
@@ -2182,7 +2189,7 @@ internal sealed class CssStylesheets
                     throw new FactsPdfException("FPDF1202",
                         "display:inline-block, inline-flex and inline-grid are supported on inline elements (span, a, b, ...), custom elements and report panels (div, section, ...), declared by a style rule or attribute without var(); not on paragraphs, headings, lists, list items, table parts or this element.", declaration.Offset);
                 if (declaration.Value != "inline-block"
-                    && AnyElement(path, e => e.Name is "table" or "tr" or "td" or "th" or "thead" or "tbody" or "tfoot") && !InCell(path))
+                    && AnyElement(path, e => e.BoxName is "table" or "tr" or "td" or "th" or "thead" or "tbody" or "tfoot") && !InCell(path))
                     throw new FactsPdfException("FPDF1201",
                         "display:inline-flex and inline-grid are not supported inside tables, except on items of a list in a table cell.", declaration.Offset);
             }
@@ -2192,28 +2199,29 @@ internal sealed class CssStylesheets
                     throw new FactsPdfException("FPDF1201", "display:grid is not supported on html.", declaration.Offset);
                 if (subject is not ("div" or "section" or "article" or "header" or "footer" or "main" or "nav"
                         or "aside" or "hgroup" or "search" or "blockquote" or "figure" or "figcaption" or "address"
-                        or "dl" or "dt" or "dd" or "li" or "body" or "html")
-                    || AnyElement(path, e => e.Name is "table" or "tr" or "td" or "th" or "thead" or "tbody" or "tfoot")
+                        or "dl" or "dt" or "dd" or "li" or "body" or "html") && !HtmlDocumentReader.ParagraphTag(subject)
+                    || cellParagraph
+                    || AnyElement(path, e => e.BoxName is "table" or "tr" or "td" or "th" or "thead" or "tbody" or "tfoot")
                         && !InCell(path))
                     throw new FactsPdfException("FPDF1201",
-                        "display:flex and display:grid are supported only on report panels, list items and body (flex also on html) outside tables, except on items of a list in a table cell.", declaration.Offset);
+                        "display:flex and display:grid are supported only on report panels, paragraphs, headings, list items and body (flex also on html), not on table parts, a paragraph directly in a table cell or this element.", declaration.Offset);
             }
             // A multi-column container is laid out on report panels, paragraphs and body outside tables (MultiColumnLayout).
             else if (declaration.Property is CssProperty.ColumnCount or CssProperty.ColumnWidth
                 && declaration.Value is not ("auto" or "inherit" or "initial" or "unset" or "revert" or "revert-layer"))
             {
                 if (!ColumnContainer(subject)
-                    || AnyElement(path, e => e.Name is "table" or "tr" or "td" or "th" or "thead" or "tbody" or "tfoot"))
+                    || AnyElement(path, e => e.BoxName is "table" or "tr" or "td" or "th" or "thead" or "tbody" or "tfoot"))
                     throw new FactsPdfException("FPDF1201",
                         "Multi-column layout (column-count, column-width, columns) is supported only on report panels, paragraphs and body outside tables.", declaration.Offset);
             }
             // display:block on an element that is a block anyway (a paragraph, heading, pre, report panel
-            // or rule) changes nothing, wherever it stands.
+            // or rule) changes nothing, wherever it stands; an li becomes a block without a marker (PlainItem).
             else if (declaration.Property == CssProperty.Display && !FooterDisplay(subject, declaration) && !inlineDisplay &&
                 !(subject == "table" && declaration.Value == "inline-table")
-                && !(HtmlDocumentReader.ParagraphTag(subject) || ReportPanel(subject) || subject == "hr"))
+                && !(HtmlDocumentReader.ParagraphTag(subject) || ReportPanel(subject) || subject is "hr" or "li"))
                 throw new FactsPdfException("FPDF1201",
-                    "display:block is supported only on paragraphs, headings, pre, report panels and rules.", declaration.Offset);
+                    "display:block is supported only on paragraphs, headings, pre, report panels, list items and rules.", declaration.Offset);
             // A row, row group or column paints its background cell by cell, so a radius there does nothing, as
             // in Chrome. Rules, embedded elements and the page's own boxes do not round their corners here.
             if (declaration.Property is CssProperty.BorderTopLeftRadius or CssProperty.BorderTopRightRadius
@@ -2241,7 +2249,7 @@ internal sealed class CssStylesheets
                         "Percentage heights are not supported on images.", declaration.Offset);
                 var blockHeight = (HtmlDocumentReader.ParagraphTag(subject) || HtmlDocumentReader.Container(subject))
                     && subject is not ("form" or "details" or "summary" or "fieldset")
-                    && (!AnyElement(path, e => e.Name is "table" or "tr" or "td" or "th" or "thead" or "tbody" or "tfoot")
+                    && (!AnyElement(path, e => e.BoxName is "table" or "tr" or "td" or "th" or "thead" or "tbody" or "tfoot")
                         // An atomic inline box is laid out on its own, in a table cell too.
                         || inlineLevel && !percent
                         // So is a box in the block tree of a cell, whose height is not definite.
@@ -2292,7 +2300,7 @@ internal sealed class CssStylesheets
                 if (subject is "img" or "svg") return;
                 var breakHost = subject is "div" or "section" or "article" or "header" or "footer" or "main" or "nav" or "aside" or "hgroup" or "search" or "blockquote" or "figure" or "figcaption" or "address" or "dl" or "dt" or "dd"
                         or "p" or "pre" or "h1" or "h2" or "h3" or "h4" or "h5" or "h6" or "ul" or "ol" or "menu" or "li" or "table";
-                var inCell = AnyElement(path, e => e.Name is "td" or "th");
+                var inCell = AnyElement(path, e => e.BoxName is "td" or "th");
                 // auto is the initial value, so it changes nothing where no other value is accepted.
                 if ((!breakHost || inCell) && declaration.Value is "auto" or "initial" or "unset") return;
                 if (!breakHost)
@@ -2319,7 +2327,7 @@ internal sealed class CssStylesheets
             // or row group keeps it too: the user-agent sheet makes its cells inherit it.
             // On a report panel top, middle and bottom are kept for where the panel is a display:table-cell.
             var panelAlign = declaration.Property == CssProperty.VerticalAlign && !inlineLevel && pseudo == CssPseudoElement.None
-                && HtmlDocumentReader.PanelDisplayHost(element.Name) && declaration.Value is "top" or "middle" or "bottom" or "baseline";
+                && HtmlDocumentReader.PanelDisplayHost(element.BoxName) && declaration.Value is "top" or "middle" or "bottom" or "baseline";
             if (declaration.Property == CssProperty.VerticalAlign && !inlineLevel && !panelAlign
                 && (HtmlDocumentReader.ParagraphTag(subject) || HtmlDocumentReader.Container(subject) || subject is "table" or "hr" or "caption" or "colgroup" or "col"))
                 return;
@@ -2475,7 +2483,7 @@ internal sealed class CssStylesheets
                     declaration.Offset);
             if (panelMargin && declaration.Property is (CssProperty.MarginTop or CssProperty.MarginBottom)
                 && declaration.Value.EndsWith('%') &&
-                AnyElement(path, e => e.Name is "ol" or "ul" or "menu" or "li" or "table" or "tr" or "td" or "th"))
+                AnyElement(path, e => e.BoxName is "ol" or "ul" or "menu" or "li" or "table" or "tr" or "td" or "th"))
                 throw new FactsPdfException("FPDF1201",
                     "Percentage vertical margins are not supported on lists, list items and tables or inside them.", declaration.Offset);
             if (panelMargin && declaration.Property is (CssProperty.MarginTop or CssProperty.MarginBottom)
@@ -2494,7 +2502,7 @@ internal sealed class CssStylesheets
             // List and table flows have distinct geometry; reject even losing candidates.
             if (paragraph && declaration.Property is (CssProperty.MarginTop or CssProperty.MarginBottom)
                 && declaration.Value.EndsWith('%') &&
-                AnyElement(path, e => e.Name is "ol" or "ul" or "menu" or "li" or "table" or "tr" or "td" or "th"))
+                AnyElement(path, e => e.BoxName is "ol" or "ul" or "menu" or "li" or "table" or "tr" or "td" or "th"))
                 throw new FactsPdfException("FPDF1201",
                     "Percentage paragraph margins are not supported inside lists or tables.", declaration.Offset);
             // Forced page breaks on a whole report section must open/close
@@ -2504,7 +2512,7 @@ internal sealed class CssStylesheets
             // starts the next page with its marker); panels inside lists too. A table row breaks between
             // rows, and a cell's break is its row's.
             var panelPageBreak = declaration.Property is (CssProperty.BreakBefore or CssProperty.BreakAfter)
-                && (BreakBox(subject) && !AnyElement(path, e => e.Name is "table" or "tr"
+                && (BreakBox(subject) && !AnyElement(path, e => e.BoxName is "table" or "tr"
                         or "td" or "th" or "thead" or "tbody" or "tfoot" or "caption")
                     || subject is "tr" or "td" or "th" or "hr");
             if (!paragraph && !panelMargin && !panelPageBreak && declaration.Property is (CssProperty.MarginTop or CssProperty.MarginBottom
@@ -2877,7 +2885,8 @@ internal sealed class CssStylesheets
                 };
                 var part = pseudo != CssPseudoElement.None || !HtmlDocumentReader.PanelDisplayHost(element.Name) ? TablePart.None
                     : declaration.Value switch { "table" => TablePart.Table, "table-row" => TablePart.Row, "table-cell" => TablePart.Cell, _ => TablePart.None };
-                if (box.Flex.TablePart != part) box.Flex = box.Flex with { TablePart = part };
+                var plainItem = subject == "li" && declaration.Value == "block";
+                if (box.Flex.TablePart != part || box.Flex.PlainItem != plainItem) box.Flex = box.Flex with { TablePart = part, PlainItem = plainItem };
                 var inlineTable = subject == "table" && declaration.Value == "inline-table";
                 CssLength? inlineIndent = inlineTable ? parent.FirstLineIndent : null;
                 var inlineAlign = inlineTable ? parent.Alignment : TextAlignment.Left;
@@ -2925,7 +2934,7 @@ internal sealed class CssStylesheets
                     _ => throw new InvalidOperationException("Unvalidated table-cell vertical alignment.")
                 };
                 // baseline is how cells are aligned without the declaration.
-                if (HtmlDocumentReader.PanelDisplayHost(element.Name)) box.VerticalAlignSet = declaration.Value is "top" or "middle" or "bottom";
+                if (HtmlDocumentReader.PanelDisplayHost(element.BoxName)) box.VerticalAlignSet = declaration.Value is "top" or "middle" or "bottom";
             }
             else if ((BreakBox(subject) || subject is "tr" or "hr")
                 && declaration.Property is (CssProperty.BreakBefore or CssProperty.BreakAfter))
@@ -3010,7 +3019,7 @@ internal sealed class CssStylesheets
                 // inherited by default; do not change anonymous text or the
                 // normal reset of non-inherited paragraph declarations.
                 var hasReportPanelParent = paragraph && path.Count > 1 &&
-                    path[^2].Name is ("div" or "section" or "article" or "header" or "footer" or "main" or "nav" or "aside" or "hgroup" or "search" or "blockquote" or "figure" or "figcaption" or "address" or "dl" or "dt" or "dd");
+                    path[^2].BoxName is ("div" or "section" or "article" or "header" or "footer" or "main" or "nav" or "aside" or "hgroup" or "search" or "blockquote" or "figure" or "figcaption" or "address" or "dl" or "dt" or "dd");
                 var inheritedParent = hasReportPanelParent &&
                     declaration.Property is (CssProperty.MarginTop or CssProperty.MarginBottom)
                     ? parent with { MarginBefore = parentBox.MarginTop.IsPercent ? 0 : parentBox.MarginTop.Value,
@@ -3100,7 +3109,7 @@ internal sealed class CssStylesheets
         // A paragraph's break-after:avoid also marks its text style (KeepWithNext), which only the
         // bounded heading keep reads (headings outside lists): elsewhere the box flag above is the avoid.
         if (style.KeepWithNext && paragraph
-            && (!HeadingKeep.IsHeading(subject) || AnyElement(path, e => e.Name is "ol" or "ul" or "menu" or "li")))
+            && (!HeadingKeep.IsHeading(subject) || AnyElement(path, e => e.BoxName is "ol" or "ul" or "menu" or "li")))
             style = style with { KeepWithNext = false };
         // The fieldset's border is the sheet's 2px #f0f0f0 as a groove (two bands, the outer one darker,
         // as Chrome paints ThreeDFace), and the iframe's is its inset: the sheet gives the two tones as
@@ -3361,7 +3370,7 @@ internal sealed class CssStylesheets
     private static bool ClipHost(string subject, IReadOnlyList<CssElement> path) =>
         subject is ("p" or "pre" or "h1" or "h2" or "h3" or "h4" or "h5" or "h6"
             or "div" or "section" or "article" or "header" or "footer" or "main" or "nav" or "aside" or "hgroup" or "search" or "blockquote" or "figure" or "figcaption" or "address" or "dl" or "dt" or "dd")
-        && !AnyElement(path, e => e.Name is "ol" or "ul" or "menu" or "li" or "table" or "tr"
+        && !AnyElement(path, e => e.BoxName is "ol" or "ul" or "menu" or "li" or "table" or "tr"
             or "td" or "th" or "thead" or "tbody" or "tfoot");
 
     // Whether an effect declaration on an element that cannot paint effects changes nothing: the initial
@@ -3389,7 +3398,7 @@ internal sealed class CssStylesheets
         pseudo == CssPseudoElement.None && (subject == "body" || ClipHost(subject, path) || OutOfFlowHost(subject, path)
             // Inline boxes support relative top/bottom shifts (Workiva uses them for footnote markers).
             || (HtmlDocumentReader.InlineTag(subject) || subject == "font")
-                && !AnyElement(path, e => e.Name is "ol" or "ul" or "menu" or "li"));
+                && !AnyElement(path, e => e.BoxName is "ol" or "ul" or "menu" or "li"));
 
     /// <summary>A list or table outside lists and tables: it can be absolute, but no other position moves it, so the
     /// reader drops the offsets of one that stays in the flow.</summary>
@@ -3397,7 +3406,7 @@ internal sealed class CssStylesheets
     {
         if (subject is not ("table" or "ul" or "ol" or "menu")) return false;
         for (var i = 0; i < path.Count - 1; i++)
-            if (path[i].Name is "ol" or "ul" or "menu" or "li" or "table") return false;
+            if (path[i].BoxName is "ol" or "ul" or "menu" or "li" or "table") return false;
         return true;
     }
 

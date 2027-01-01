@@ -452,11 +452,13 @@ A part before or after the block that holds nothing makes a line box only when i
 (a left or right margin, border or padding), as in Chrome; otherwise it adds no line, and the
 block's vertical margins collapse through it with the margins around the inline element.
 
-An `img` with `display:block` in a `p` splits the paragraph the same way: the text before and after it stands on lines of its own,
-and `text-indent` moves only the first line of a block, not the text after a block inside it. The `p` must have no
-position, stacking context or `::first-line`/`::first-letter` style, and stand outside list items and table cells.
+A block in a `p` or a heading (an `img` or a `span` with `display:block`, a `div` in an `h1`) splits it the same way
+(`BlockDisplayHostTests.cs`): the text before and after the block stands on lines of its own, and the background, borders,
+padding, margins, position and page breaks of the paragraph stay on one box around them. `text-indent` moves only the first
+line of a block, not the text after a block inside it.
 
-Still failing: any other block inside a paragraph, and every block in a heading or `pre` (`FPDF1101`), inside an inline child other than a `span` of a
+Still failing (`FPDF1101`): a block in a `pre`, in a `p` directly in a table cell, in a multi-column paragraph, in a paragraph or heading with
+a `::first-line` or `::first-letter` style, and one whose start tag would end the `p` around it (`<p><b>A<div>`); a block inside an inline child other than a `span` of a
 flex or grid container (`FPDF1101`) and inside a relatively positioned inline element (`FPDF1201`).
 Link annotations cover the linked text runs; Chrome also adds the block's border box.
 
@@ -3735,7 +3737,7 @@ and is pinned by `BlockMarginCollapseTests`.
 
 ## Current-source grid columns
 
-`display:grid` on an ordinary report panel, an `li` or `body` lays its
+`display:grid` on an ordinary report panel, a paragraph or heading, an `li` or `body` lays its
 children — child blocks, images, tables, paragraphs, and each inline child and
 text run — out with CSS Grid Layout (levels 1 and 2 without subgrid), as Chrome
 prints it:
@@ -3884,7 +3886,7 @@ colour, font properties and `background-color` (other box properties fail `FPDF1
 `display:flex` lays out the children of an ordinary report panel (`div`,
 `section`, `article`, `header`, `footer`, `main`, `nav`, `aside`, `hgroup`,
 `search`, `blockquote`, `figure`, `figcaption`, `address`, `dl`, `dt`,
-`dd`), an `li` or `body` as **flex items**, following CSS Flexible Box Layout
+`dd`), a paragraph or heading (outside table cells), an `li` or `body` as **flex items**, following CSS Flexible Box Layout
 §9 for every `flex-direction` (`row`, `row-reverse`, `column`,
 `column-reverse`) and `flex-wrap` (`nowrap`, `wrap`, `wrap-reverse`) value:
 
@@ -4009,8 +4011,8 @@ colour, font properties and `background-color` (other box properties fail `FPDF1
   `body` is the single item and its max-content width fills the page, which
   makes it exactly the block layout; a narrower body fails `FPDF1201`.
 - **Not supported:** `display:flex` on
-  `p`/`pre`/headings, lists or table parts (`FPDF1201`; a container inside a
-  table cell is laid out); images and tables as items of a column container,
+  lists, a `p` directly in a table cell or the parts of an ordinary table (`FPDF1201`; a container inside a
+  table cell is laid out, and so is a table made a block: see [display](#current-source-bounded-report-display-suppression)); images and tables as items of a column container,
   stretched items in a multi-line column container, `max-height` on a
   multi-line column container with an automatic height, `last baseline` in a
   `wrap-reverse` container, and content sizing of a multi-line column
@@ -4034,7 +4036,10 @@ as well as in ordinary flow. `display:block` (single identifier;
 `display:flex` is described in
 [flex containers](#current-source-flex-containers)) is accepted
 on paragraphs, headings, `pre`, report panels and `hr` anywhere, where it
-changes nothing. A winning `none` suppresses the entire parsed subtree, and
+changes nothing. An `li` with `display:block` has no marker and is not numbered. A `table` with `display:block`,
+`flex` or `grid` (a responsive table, usually in a `max-width` media query) is laid out as a block, and so are its groups,
+rows and cells, which must each be `block`, `flex`, `grid`, `none` or empty; a part that keeps its table display would stand in
+anonymous table boxes and fails `FPDF1201`. A winning `none` suppresses the entire parsed subtree, and
 the text around a removed element joins as if it were absent (no paragraph
 boundary is left behind); a removed `li` is not numbered and a removed table
 leaves the paragraph around it to continue. The HTML `hidden` attribute is
@@ -4051,8 +4056,7 @@ Unknown `display` values (`inline`, `inline-flex`, `grid`, `contents`, etc.),
 multi-token values and functions also reject `FPDF1202`, including unmatched
 selectors. All applicable declarations are validated even if they lose the
 cascade. `display:none` on `html`/`body`, table rows, row groups, cells,
-captions, columns and svg content, and `display:block` on inline text,
-lists, list items and tables, reject `FPDF1201`; `hidden` on `html`, `body`,
+captions, columns and svg content rejects `FPDF1201`; `hidden` on `html`, `body`,
 the table parts and `wbr` rejects `FPDF1103`.
 
 **Table parts:** report stylesheets often restate the table-part display
