@@ -63,6 +63,30 @@ public sealed class PresentationalAttributeTests
     public void AnEffectThatCannotBePaintedStillFails(string html) =>
         Assert.That(Assert.Throws<FactsPdfException>(() => Draw(html))!.Code, Is.EqualTo("FPDF1201"));
 
+    // A page drawn as a sheet on screen has padding on html that its print rules take back.
+    [Test]
+    public void PaddingOnHtmlIsRefusedOnlyWhenItApplies()
+    {
+        Assert.That(Draw("<style>html{padding:36pt}@media print{html{padding:0}}</style><p>A</p>"), Is.EqualTo(Draw("<p>A</p>")));
+        Assert.That(Assert.Throws<FactsPdfException>(() => Draw("<style>html{padding:0}@media print{html{padding:36pt}}</style><p>A</p>"))!.Code, Is.EqualTo("FPDF1201"));
+    }
+
+    // Without a background on html the one on body is the page's, and its corners round nothing.
+    [TestCase("background:#fde", "background:#fde;border-radius:30px", true)]
+    [TestCase("border:4px solid #08f", "border:4px solid #08f;border-radius:30px", false)]
+    public void TheCornersOfBodyShowOnlyOnItsOwnPaint(string square, string round, bool same) =>
+        Assert.That(Draw($"<body style='{round}'><p>A</p>").AsSpan().SequenceEqual(Draw($"<body style='{square}'><p>A</p>")), Is.EqualTo(same));
+
+    // The parser moves a br that is directly in a table, a row group or a row to just before the table.
+    [TestCase("X<table><br><tr><td>A</td></tr><br><tr><br><td>B</td></tr></table>Y", "X<br><br><br><table><tr><td>A</td></tr><tr><td>B</td></tr></table>Y")]
+    [TestCase("<table><tr><td>Q<table><br><tr><td>A<br>B</td></tr></table></td></tr></table>", "<table><tr><td>Q<br><table><tr><td>A<br>B</td></tr></table></td></tr></table>")]
+    public void ALineBreakDirectlyInATableMovesBeforeIt(string html, string moved) => Assert.That(Draw(html), Is.EqualTo(Draw(moved)));
+
+    [TestCase("<table>")]
+    [TestCase("<table><svg></table></svg>", TestName = "an end tag inside svg that closes no table")]
+    public void LineBreaksMovedOutOfATableAreBounded(string table) =>
+        Assert.That(() => Draw(table + string.Concat(Enumerable.Repeat("<br>", 20_000)) + "<tr><td>A</table>"), Throws.InstanceOf<FactsPdfException>());
+
     [Test]
     public void AHiddenImageNeedsNoSource()
     {

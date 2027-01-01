@@ -100,7 +100,8 @@ public sealed class HeadAndVoidElementStyleTests
     {
         Assert.That(Pdf(Doc("<style>*{list-style:none}</style>", "<p>Aa<span>x</span></p>")),
             Is.EqualTo(Pdf(Doc("", "<p>Aa<span>x</span></p>"))));
-        Assert.That(Fails(Doc("<style>td{list-style:none}</style>", "<table><tr><td>x</td></tr></table>")).Code, Is.EqualTo("FPDF1201"));
+        Assert.That(Pdf(Doc("<style>*{list-style:none}</style>", "<table><tr><td>x</td></tr></table>")),
+            Is.EqualTo(Pdf(Doc("", "<table><tr><td>x</td></tr></table>"))));
     }
 
     [TestCase("<p style='vertical-align:top'>Aa</p><div style='vertical-align:middle'>Bb</div>", "<p>Aa</p><div>Bb</div>")]

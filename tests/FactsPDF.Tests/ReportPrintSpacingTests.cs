@@ -189,7 +189,6 @@ public sealed class ReportPrintSpacingTests
 
     [TestCase("margin:0 0 auto")]
     [TestCase("margin:0 0 -1mm")]
-    [TestCase("margin:-1%")]
     [TestCase("margin:inherit 0")]
     [TestCase("margin:0 0 0 0 0")]
     [TestCase("margin:env(x) 0")]
@@ -200,6 +199,11 @@ public sealed class ReportPrintSpacingTests
     public void UnsupportedValuesRejectWithNoDestinationMutation(string css)
         => Reject(css);
 
+    // Valid CSS that the engine cannot draw, so not the code of an invalid value.
+    [Test]
+    public void ANegativeMarginOnAllSidesRejectsWithNoDestinationMutation()
+        => Reject("margin:-1%", expectedCode: "FPDF1201");
+
     [Test]
     public void BodyMarginRendersAndUnmatchedRulesStillValidate()
     {
@@ -209,7 +213,7 @@ public sealed class ReportPrintSpacingTests
         using var target = new MemoryStream();
         target.Write("still intact"u8);
         var error = Assert.Throws<FactsPdfException>(() =>
-            PdfConverter.Convert("<style>.unmatched{margin:-1mm}</style><p>safe</p>", target, Page));
+            PdfConverter.Convert("<style>.unmatched{margin:1rex}</style><p>safe</p>", target, Page));
         Assert.That(error!.Code, Is.EqualTo("FPDF1202"));
         Assert.That(Encoding.ASCII.GetString(target.ToArray()), Is.EqualTo("still intact"));
     }

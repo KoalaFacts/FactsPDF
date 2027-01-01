@@ -167,15 +167,6 @@
       }
     },
     {
-      "id": "nested-table",
-      "file": "nested-table.html",
-      "sha256": "85abe45b3686cbb70afc3c5dea73b24c2be3c6fcd704175eb0358dc186e37345",
-      "historicalPreparationCode": "FPDF1102",
-      "expected": {
-        "code": "FPDF1302"
-      }
-    },
-    {
       "id": "missing-body",
       "file": "missing-body.html",
       "sha256": "a5aa053ffcee30c6243b733587a68b4dfaff15501ce8c7daae32e232750c6248",

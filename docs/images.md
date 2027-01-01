@@ -247,8 +247,9 @@ a paragraph, `span`, link or list item between words, or fill a table cell.
   the text beside it, a bottom margin raises the image above the baseline, and
   `vertical-align` aligns the margin edges. Percentages are of the containing
   block's width, `auto` is zero, and a line wraps and a table column or flex item
-  sizes itself with the margins counted. Negative margins fail (`FPDF1201`,
-  `FPDF1202`).
+  sizes itself with the margins counted. A negative top or
+  bottom margin on an inline `img` pulls it over its line, as in Chrome, up to
+  the height of the image; other negative margins fail (`FPDF1201`).
 - **Rounded corners.** `border-radius` rounds the border and background and cuts
   the picture along the inner curve of the border and padding, for `img` and
   `svg`, inline and block, in table cells and as flex and grid items, with
@@ -299,8 +300,9 @@ width/height, fixed-track cell image placement and page movement. For example:
 ```
 
 This is scoped **image geometry**, not browser image loading. Image
-percentages still apply only to supported widths/padding, **not** height or
-min/max-height. Negative values, `calc()`, CSS viewport units, arbitrary
+percentages apply to widths and padding, and to `height` and min/max-height where
+the containing block's height is automatic (the percentage is then `auto` or no
+limit) or a content-box length; elsewhere they fail `FPDF1202`. Negative values, `calc()`, CSS viewport units, arbitrary
 `object-fit`, image fragments, implicit resource fetching, and font-relative
 table/col/td/th **structural** dimensions remain unsupported. Images must
 remain positive, fit the enclosing width/page, and satisfy conflicting
@@ -330,9 +332,10 @@ effective size is required; zero or unplaceable dimensions give `FPDF1302`.
 </section>
 ```
 
-With automatic CSS `height`, an active vertical limit rescales image **width
-and height together** from the original pixel ratio, after existing horizontal
-width constraints. The renderer rejects combinations that cannot satisfy
+With automatic CSS `height` and `width`, an active vertical limit rescales image
+**width and height together** from the original pixel ratio, after existing
+horizontal width constraints. A `width` of its own stays what it is, as in Chrome:
+`width:180pt;max-height:30pt` squashes the image. The renderer rejects combinations that cannot satisfy
 `min/max-width` and the vertical limits without distorting the image,
 rather than silently dropping constraints. With a separately specified physical
 `height`, vertical limits may change height while the explicit width remains
@@ -340,7 +343,7 @@ unchanged (intentional independent-axis sizing, as before). CSS min-height wins
 when larger than max-height. `box-sizing:border-box` counts the top/bottom
 padding and borders in the requested limit; content-box excludes them.
 Selectors, source order, `!important`, inherit/initial/unset and existing
-atomic page placement apply. No percentages, font-relative em/rem, calc,
+atomic page placement apply. No font-relative em/rem, calc,
 object-fit or network loading are supported, and the image is not split across
 pages. Illegal values/elements give `FPDF1201/1202`; impossible geometry gives
 `FPDF1302`, preserving any existing output.

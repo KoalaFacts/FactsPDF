@@ -32,6 +32,16 @@ public sealed class TableAutoLayoutTests
     }
 
     [Test]
+    public void ASpanningCellLeavesTheMaximumOfAColumnWithALength()
+    {
+        // The spanning cell needs 60pt, which the first two columns have; its maximum of 96pt does not widen them.
+        // 160pt then shares 60pt over the lengths 30, 30 and 40.
+        var widths = Widths(Table("<tr><td style='width:30pt'>A</td><td style='width:30pt'>B</td><td style='width:40pt'>C</td></tr>"
+            + "<tr><td colspan=2>ABCDEFGHIJ KLMNO</td><td>D</td></tr>", "font-size:10pt;width:160pt"));
+        Assert.That(widths, Is.EqualTo(new[] { 48d, 48d, 64d }).Within(1e-9));
+    }
+
+    [Test]
     public void WidthBetweenMinimumAndMaximumGrowsColumnsByTheirMaxMinusMinRange()
     {
         // Column 1: min "AAAA" 24, max "AAAA BBBB" 54. Column 2: min 12, max "CC DD EE FF" 66.
@@ -69,13 +79,12 @@ public sealed class TableAutoLayoutTests
         => Assert.That(Widths(Table("<tr><td>AB CD</td><td>ABCD</td></tr>", "font-size:10pt;width:10pt")), Is.EqualTo(new[] { 12d, 24d }));
 
     [Test]
-    public void ColumnsThatCannotFitTheContainerFailWithTheirMinimum()
-    {
-        var html = Table("<tr><td>" + new string('W', 100) + "</td></tr>");
-        TableStructureTests.Fails(html, "FPDF1302");
-        var error = Assert.Throws<FactsPdfException>(() => TableLayoutTests.Layout(html))!;
-        Assert.That(error.Message, Does.Contain("need at least 600pt, but only 523.28pt is available"));
-    }
+    public void ColumnsThatCannotFitTheContainerOverflowItWithTheirMinimum() =>
+        Assert.That(TableLayoutTests.Layout(Table("<tr><td>" + new string('W', 100) + "</td></tr>")).Single().LayoutRight, Is.EqualTo(636).Within(0.001));
+
+    [Test]
+    public void InARightToLeftBlockTheyMustFit() =>
+        TableStructureTests.Fails("<div dir=rtl>" + Table("<tr><td>" + new string('W', 100) + "</td></tr>") + "</div>", "FPDF1302");
 
     [Test]
     public void SpanningCellWiderThanItsColumnsGrowsThemInProportionToTheirMaximums()
@@ -142,12 +151,8 @@ public sealed class TableAutoLayoutTests
     }
 
     [Test]
-    public void ExplicitWidthWiderThanTheContainerFailsAsATableWidthError()
-    {
-        var html = Table("<tr><td>A</td></tr>", "font-size:10pt;width:600pt");
-        TableStructureTests.Fails(html, "FPDF1302");
-        Assert.That(Assert.Throws<FactsPdfException>(() => TableLayoutTests.Layout(html))!.Message, Does.Contain("Table outer width"));
-    }
+    public void ExplicitWidthWiderThanTheContainerOverflowsIt() =>
+        Assert.That(TableLayoutTests.Layout(Table("<tr><td>A</td></tr>", "font-size:10pt;width:600pt")).Single().LayoutRight, Is.EqualTo(636).Within(0.001));
 
     [Test]
     public void TableOfEmptyUndecoratedColumnsFailsAsZeroWidth()

@@ -125,10 +125,11 @@ public sealed class TableLayoutTests
         => TableStructureTests.Fails(Table(cellStyle: cellStyle), "FPDF1302");
 
     [Test]
-    public void TableOuterWidthAndUnbreakableCellTextMustFit()
+    public void ATableWiderThanThePageKeepsItsWidth()
     {
-        TableStructureTests.Fails(Table(tableStyle: "width:200pt;padding:1pt"), "FPDF1302", new() { PageWidth = 220, Margin = 10 });
-        
+        var page = Layout(Table(tableStyle: "width:300pt"), new() { Tagged = false, PageWidth = 220, Margin = 10 }).Single();
+        // A content-box width, with the fixture's padding and border of 3pt on each side.
+        Assert.That(page.LayoutRight, Is.EqualTo(10 + 306).Within(0.001));
     }
 
     [Test]

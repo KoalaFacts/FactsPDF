@@ -298,6 +298,7 @@ internal static class InlineCss
                 {
                     "left" or "start" or "-webkit-left" => TextAlignment.Left, "center" or "-webkit-center" => TextAlignment.Center,
                     "right" or "end" or "-webkit-right" => TextAlignment.Right,
+                    "-webkit-match-parent" => style.Alignment, // the parent's side, which CssDeclarations gives
                     "justify" => TextAlignment.Justify,
                     _ => throw Invalid("Only left, center, right, LTR start/end and word-space justify alignment are supported.", offset)
                 };

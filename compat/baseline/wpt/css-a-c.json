@@ -94,7 +94,7 @@
     "wpt/css/compositing/mix-blend-mode/mix-blend-mode-intermediate-element-overflow-hidden-and-border-radius.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "mix-blend-mode supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/compositing/mix-blend-mode/mix-blend-mode-mask.html": {
       "outcome": "refused",
@@ -104,7 +104,7 @@
     "wpt/css/compositing/mix-blend-mode/mix-blend-mode-overflowing-child-of-blended-element.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "mix-blend-mode supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/compositing/mix-blend-mode/mix-blend-mode-overflowing-child.html": {
       "outcome": "refused",
@@ -144,7 +144,7 @@
     "wpt/css/compositing/mix-blend-mode/mix-blend-mode-parent-with-text.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "mix-blend-mode supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/compositing/mix-blend-mode/mix-blend-mode-plus-lighter-basic.html": {
       "outcome": "refused",
@@ -169,7 +169,7 @@
     "wpt/css/compositing/mix-blend-mode/mix-blend-mode-sibling-with-3D-transform.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "mix-blend-mode supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/compositing/mix-blend-mode/mix-blend-mode-simple.html": {
       "outcome": "refused",
@@ -550,8 +550,8 @@
     },
     "wpt/css/css-align/ttwf-reftest-alignContent.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1201",
+      "message": "A negative z-index on a flex or grid item paints it below its container, which is not supported."
     },
     "wpt/css/css-anchor-position/anchor-abspos-to-fixedpos-001.html": {
       "outcome": "refused",
@@ -1286,7 +1286,7 @@
     "wpt/css/css-backgrounds/background-clip-root.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS box property 'padding' is only supported on block elements."
+      "message": "background-clip padding-box and content-box are supported on report panels, paragraphs and headings outside lists and tables; elsewhere only border-box."
     },
     "wpt/css/css-backgrounds/background-clip-text-and-blend-mode.html": {
       "outcome": "refused",
@@ -4157,14 +4157,10 @@
       "outcome": "same"
     },
     "wpt/css/css-borders/border-radius-009.xht": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "border-radius is not supported on rules, html, body, canvas, iframe and media elements."
+      "outcome": "same"
     },
     "wpt/css/css-borders/border-radius-010.xht": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "border-radius is not supported on rules, html, body, canvas, iframe and media elements."
+      "outcome": "same"
     },
     "wpt/css/css-borders/border-radius-011.xht": {
       "outcome": "same",
@@ -4276,9 +4272,7 @@
       "outcome": "same"
     },
     "wpt/css/css-borders/border-radius-different-width-001.htm": {
-      "outcome": "refused",
-      "code": "FPDF1302",
-      "message": "Automatic table columns need at least 519pt, but only 505.28pt is available."
+      "outcome": "differs"
     },
     "wpt/css/css-borders/border-radius-greater-than-width.html": {
       "outcome": "same"
@@ -5943,7 +5937,7 @@
     "wpt/css/css-break/contain-strict-with-opacity-and-oof.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "contain supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-break/fieldset-001.html": {
       "outcome": "refused",
@@ -9631,12 +9625,12 @@
     "wpt/css/css-break/out-of-flow-in-multicolumn-097.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "contain supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-break/out-of-flow-in-multicolumn-098.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "contain supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-break/out-of-flow-in-multicolumn-099.html": {
       "outcome": "refused",
@@ -10914,7 +10908,7 @@
     "wpt/css/css-break/underflow-from-next-page-print.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "'margin-top: -384.945pt' after var() substitution: Box length is outside the bounded nonnegative range."
+      "message": "Box length is outside the bounded nonnegative range."
     },
     "wpt/css/css-break/widows-001.html": {
       "outcome": "same"

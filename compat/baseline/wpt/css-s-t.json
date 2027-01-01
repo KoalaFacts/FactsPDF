@@ -352,7 +352,7 @@
     "wpt/css/css-shapes/shape-outside/shape-box/shape-outside-box-009.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "shape-outside supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-shapes/shape-outside/shape-box/shape-outside-content-box-001.html": {
       "outcome": "refused",
@@ -2147,8 +2147,8 @@
     },
     "wpt/css/css-sizing/aspect-ratio/intrinsic-size-009.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Percentage heights are not supported on images.",
+      "code": "FPDF1103",
+      "message": "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported.",
       "inert": true
     },
     "wpt/css/css-sizing/aspect-ratio/intrinsic-size-010.html": {
@@ -2420,9 +2420,7 @@
       "inert": true
     },
     "wpt/css/css-sizing/block-image-percentage-max-height-inside-inline.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Percentage heights are not supported on images."
+      "outcome": "same"
     },
     "wpt/css/css-sizing/block-size-with-min-or-max-content-1a.html": {
       "outcome": "refused",
@@ -2954,8 +2952,8 @@
     },
     "wpt/css/css-sizing/fit-content-negative-margin-inline.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1201",
+      "message": "A negative margin-right is supported only on a block box in block flow, not on text, a table, an inline box or a flex or grid item."
     },
     "wpt/css/css-sizing/float-clearance-with-margin-collapse-and-fit-content-and-padding-percentage-001.html": {
       "outcome": "refused",
@@ -2984,8 +2982,8 @@
     },
     "wpt/css/css-sizing/grid-item-image-percentage-min-height-computes-as-0.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Percentage heights are not supported on images.",
+      "code": "FPDF1201",
+      "message": "Percentage heights on flex and grid items are not supported; use a length.",
       "inert": true
     },
     "wpt/css/css-sizing/hori-block-size-small-or-larger-than-container-with-min-or-max-content-1.html": {
@@ -3008,13 +3006,11 @@
     },
     "wpt/css/css-sizing/image-max-width-and-height-behaves-as-auto.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Percentage heights are not supported on images."
+      "code": "FPDF1103",
+      "message": "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported."
     },
     "wpt/css/css-sizing/image-percentage-max-height-in-anonymous-block.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Percentage heights are not supported on images."
+      "outcome": "same"
     },
     "wpt/css/css-sizing/inline-intrinsic-size-calc.html": {
       "outcome": "differs"
@@ -3094,13 +3090,13 @@
     },
     "wpt/css/css-sizing/intrinsic-percent-replaced-009.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Percentage heights are not supported on images."
+      "code": "FPDF1103",
+      "message": "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported."
     },
     "wpt/css/css-sizing/intrinsic-percent-replaced-010.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Percentage heights are not supported on images."
+      "code": "FPDF1103",
+      "message": "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported."
     },
     "wpt/css/css-sizing/intrinsic-percent-replaced-011.html": {
       "outcome": "refused",
@@ -3110,13 +3106,13 @@
     },
     "wpt/css/css-sizing/intrinsic-percent-replaced-015.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Percentage heights are not supported on images."
+      "code": "FPDF1103",
+      "message": "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported."
     },
     "wpt/css/css-sizing/intrinsic-percent-replaced-016.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Percentage heights are not supported on images."
+      "code": "FPDF1103",
+      "message": "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported."
     },
     "wpt/css/css-sizing/intrinsic-percent-replaced-017.html": {
       "outcome": "refused",
@@ -3135,8 +3131,8 @@
     },
     "wpt/css/css-sizing/intrinsic-percent-replaced-022.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Percentage heights are not supported on images."
+      "code": "FPDF1103",
+      "message": "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported."
     },
     "wpt/css/css-sizing/intrinsic-percent-replaced-023.html": {
       "outcome": "refused",
@@ -3150,8 +3146,8 @@
     },
     "wpt/css/css-sizing/intrinsic-percent-replaced-026.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Percentage heights are not supported on images."
+      "code": "FPDF1103",
+      "message": "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported."
     },
     "wpt/css/css-sizing/intrinsic-ratio-replaced-box-sizing.html": {
       "outcome": "differs"
@@ -3331,7 +3327,7 @@
     "wpt/css/css-sizing/stretch-function-block-size-margins-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "position:absolute with a negative z-index, which paints below the page's content is not supported."
     },
     "wpt/css/css-sizing/stretch-function-block-size-orthogonal-child-001.html": {
       "outcome": "refused",
@@ -3494,9 +3490,7 @@
       "message": "Box lengths require pt, px, mm, cm, in, pc, q, %, scoped rem/em/ex/ch/lh/rlh, or unitless zero."
     },
     "wpt/css/css-sizing/stretch/fixed-table-1.html": {
-      "outcome": "refused",
-      "code": "FPDF1302",
-      "message": "Automatic table columns need at least 150pt, but only 75pt is available."
+      "outcome": "differs"
     },
     "wpt/css/css-sizing/stretch/flexbox-stretch-minimum-001.html": {
       "outcome": "refused",
@@ -3534,7 +3528,7 @@
     "wpt/css/css-sizing/svg-intrinsic-size-005.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Percentage heights are not supported on images."
+      "message": "Percentage heights are not supported on an svg."
     },
     "wpt/css/css-sizing/svg-intrinsic-size-006.html": {
       "outcome": "differs"
@@ -4110,9 +4104,7 @@
       "outcome": "differs"
     },
     "wpt/css/css-tables/table-intrinsic-size-002.html": {
-      "outcome": "refused",
-      "code": "FPDF1302",
-      "message": "Automatic table columns need at least 45pt, but only 30pt is available."
+      "outcome": "differs"
     },
     "wpt/css/css-tables/table-intrinsic-size-003.html": {
       "outcome": "refused",
@@ -4166,8 +4158,8 @@
     },
     "wpt/css/css-tables/tentative/collapsed-borders-painting-order-002.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1201",
+      "message": "position:relative is supported on paragraphs, headings, report panels and body outside lists, tables and flex or grid items (and on html without offsets); this box stays static."
     },
     "wpt/css/css-tables/tentative/collapsed-borders-painting-order-003.html": {
       "outcome": "refused",
@@ -4181,8 +4173,8 @@
     },
     "wpt/css/css-tables/tentative/collapsed-borders-painting-order-005.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1201",
+      "message": "position:relative is supported on paragraphs, headings, report panels and body outside lists, tables and flex or grid items (and on html without offsets); this box stays static."
     },
     "wpt/css/css-tables/tentative/collapsed-borders-painting-order-006.html": {
       "outcome": "refused",
@@ -4196,8 +4188,8 @@
     },
     "wpt/css/css-tables/tentative/collapsed-borders-painting-order-008.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1201",
+      "message": "position:relative is supported on paragraphs, headings, report panels and body outside lists, tables and flex or grid items (and on html without offsets); this box stays static."
     },
     "wpt/css/css-tables/tentative/collapsed-borders-painting-order-009.html": {
       "outcome": "refused",
@@ -4206,8 +4198,8 @@
     },
     "wpt/css/css-tables/tentative/collapsed-borders-painting-order-010.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1201",
+      "message": "position:relative is supported on paragraphs, headings, report panels and body outside lists, tables and flex or grid items (and on html without offsets); this box stays static."
     },
     "wpt/css/css-tables/tentative/collapsed-borders-painting-order-011.html": {
       "outcome": "refused",

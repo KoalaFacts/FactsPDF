@@ -265,11 +265,6 @@
     "code": "FPDF1202",
     "reason": "Unsupported CSS value token."
   },
-  "css.margin-left/td-p-margin": {
-    "outcome": "refused",
-    "code": "FPDF1201",
-    "reason": "CSS property 'margin-left' is not supported on table cell paragraphs."
-  },
   "css.margin-top/html-margin": {
     "outcome": "refused",
     "code": "FPDF1201",
@@ -344,11 +339,6 @@
     "outcome": "refused",
     "code": "FPDF1201",
     "reason": "overflow:scroll prints scrollbars, which are not supported; use hidden, clip or visible."
-  },
-  "css.overflow/td-hidden-nested-table": {
-    "outcome": "refused",
-    "code": "FPDF1302",
-    "reason": "Table outer width exceeds containing content width or is zero."
   },
   "css.position/position-abs": {
     "outcome": "refused",

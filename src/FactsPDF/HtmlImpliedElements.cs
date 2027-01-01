@@ -35,7 +35,7 @@ internal sealed record ImpliedHtmlToken(HtmlTokenKind Kind, string Value) : Html
 /// The parser closes a formatting element (a, b, code, em, i, s, small, strong, u, ...) implicitly
 /// only to reopen it in the next block (the list of active formatting elements and the adoption
 /// agency algorithm), and moves misplaced table content in front of the table (foster parenting).
-/// Neither is reproduced: an omitted end tag is written out only when no formatting element would be
+/// Of these only a br directly in a table, a row group or a row is moved: an omitted end tag is written out only when no formatting element would be
 /// closed by it, and otherwise the tags are left as written, so the reader rejects the misnesting
 /// (FPDF1101) instead of printing a tree Chrome would not build.
 /// </summary>
@@ -238,6 +238,12 @@ internal sealed class HtmlImpliedElements
             Push(tokens, token);
             return;
         }
+        if (name == "br" && open.Count > 0 && open[^1].Name is "table" or "thead" or "tbody" or "tfoot" or "tr"
+            && fosteredBreaks++ < MaxFosteredBreaks && TableStart(tokens) is var table and >= 0)
+        {
+            tokens.Insert(table, token);
+            return;
+        }
         // A form start tag while the form element pointer is set is ignored, attributes and all.
         if (name == "form" && formPointer != NoForm) return;
         if (name == "li") CloseListItem(tokens, offset, static item => item == "li");
@@ -247,6 +253,23 @@ internal sealed class HtmlImpliedElements
         if (Heading(name) && open.Count > 0 && Heading(open[^1].Name)) Close(tokens, open.Count - 1, null, offset);
         Push(tokens, token);
         if (name == "form" && !token.SelfClosing) formPointer = open.Count - 1;
+    }
+
+    // Each one looks back over the tokens and shifts them, so attempts are counted whether or not they find the table.
+    private const int MaxFosteredBreaks = 1_000;
+    private int fosteredBreaks;
+
+    // The start tag of the innermost open table.
+    private static int TableStart(List<HtmlToken> tokens)
+    {
+        var closed = 0;
+        for (var i = tokens.Count - 1; i >= 0; i--)
+        {
+            if (tokens[i] is not { Value: "table", Kind: HtmlTokenKind.Start or HtmlTokenKind.End } tag) continue;
+            if (tag.Kind == HtmlTokenKind.End) closed++;
+            else if (closed-- == 0) return i;
+        }
+        return -1;
     }
 
     private void Push(List<HtmlToken> tokens, HtmlToken token)

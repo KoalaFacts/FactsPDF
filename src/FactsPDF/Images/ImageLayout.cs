@@ -25,11 +25,16 @@ internal static class ImageLayout
     {
         var style = image.BoxStyle;
         double Margin(CssLength length) => Checked(length.Resolve(containingWidth), image.SourceOffset);
-        return Resolve(image, containingWidth) with
+        // A negative vertical margin pulls the image over its line; the line still needs a box with a height.
+        double Pull(CssLength length) => length.Value < 0 ? -Margin(length with { Value = -length.Value }) : Margin(length);
+        var placed = Resolve(image, containingWidth) with
         {
-            Margin = (style.MarginLeftAuto ? 0 : Margin(style.MarginLeft), Margin(style.MarginTop),
-                style.MarginRightAuto ? 0 : Margin(style.MarginRight), Margin(style.MarginBottom))
+            Margin = (style.MarginLeftAuto ? 0 : Margin(style.MarginLeft), Pull(style.MarginTop),
+                style.MarginRightAuto ? 0 : Margin(style.MarginRight), Pull(style.MarginBottom))
         };
+        if (placed.MarginHeight < 0)
+            throw new FactsPdfException("FPDF1201", "Negative vertical margins larger than the image are not supported.", image.SourceOffset);
+        return placed;
     }
 
     /// <summary>What <see cref="IntrinsicWidths"/> gives with the margins of an inline image; a percentage margin counts as zero.</summary>
@@ -90,7 +95,8 @@ internal static class ImageLayout
         var height = style.MinHeight.HasValue || style.MaxHeight.HasValue
             ? Checked(heightMeasure - (style.BorderBoxSizing ? verticalEdges : 0), image.SourceOffset)
             : Checked(unconstrainedHeight, image.SourceOffset);
-        if (fixedHeight is null && (style.MinHeight.HasValue || style.MaxHeight.HasValue)
+        // A width of its own stays what it is: only an automatic one follows the height (CSS 2 section 10.4).
+        if (fixedHeight is null && (style.Width is null || style.FillsWidth) && (style.MinHeight.HasValue || style.MaxHeight.HasValue)
             && Math.Abs(height - unconstrainedHeight) > 0.00000001)
         {
             // Height:auto preserves pixel aspect even after a CSS width cap.

@@ -30,7 +30,7 @@ internal sealed class SvgImages(PdfOptions options, CancellationToken cancellati
         else if (box.Width is null && box.Height is null && inCell)
             // Chrome lets a cell sized by its content shrink such an image to nothing.
             throw new FactsPdfException("FPDF1103", "An SVG image without a width and a height needs a CSS width or height in a table cell.", offset);
-        else if (box.Width is null && box.Height is null) box = box with { Width = new CssLength(100, IsPercent: true) };
+        else if (box.Width is null && box.Height is null) box = box with { Width = new CssLength(100, IsPercent: true), FillsWidth = true };
         return graphic;
     }
 }

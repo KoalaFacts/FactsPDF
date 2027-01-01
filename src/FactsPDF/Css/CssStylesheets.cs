@@ -2087,7 +2087,8 @@ internal sealed class CssStylesheets
             // nothing and is dropped; inherit is dropped only when the parent's value is the initial one.
             if (declaration.Property is CssProperty.Opacity or CssProperty.Transform or CssProperty.TransformOrigin or CssProperty.BoxShadow
                 or CssProperty.Translate or CssProperty.Rotate or CssProperty.Scale
-                && !EffectHost(declaration.Property))
+                && !EffectHost(declaration.Property)
+                || RootPadding(declaration.Property))
             {
                 // Only the declaration that wins the cascade is refused (see RefuseUnpaintedEffects).
                 var effect = new Winner(declaration, isInline, specificity, layer); var known = winners[(int)declaration.Property];
@@ -2242,15 +2243,15 @@ internal sealed class CssStylesheets
                 throw new FactsPdfException("FPDF1201",
                     "display:block is supported only on paragraphs, headings, pre, report panels, list items and rules.", declaration.Offset);
             // A row, row group or column paints its background cell by cell, so a radius there does nothing, as
-            // in Chrome. Rules, embedded elements and the page's own boxes do not round their corners here.
+            // in Chrome, except that the shadow of a thead follows it. Rules, embedded elements and html do not round their corners here.
             if (declaration.Property is CssProperty.BorderTopLeftRadius or CssProperty.BorderTopRightRadius
                 or CssProperty.BorderBottomRightRadius or CssProperty.BorderBottomLeftRadius)
             {
-                if (subject is "tr" or "thead" or "tbody" or "tfoot" or "col" or "colgroup") return;
+                if (subject is "tr" or "tbody" or "tfoot" or "col" or "colgroup") return;
                 if (!inlineBox && !HtmlDocumentReader.ParagraphTag(subject) && !ReportPanel(subject)
-                    && subject is not ("table" or "td" or "th" or "caption" or "ul" or "ol" or "menu" or "li" or "img" or "svg") && !StyledControl(element.Name))
+                    && subject is not ("body" or "table" or "thead" or "td" or "th" or "caption" or "ul" or "ol" or "menu" or "li" or "img" or "svg") && !StyledControl(element.Name))
                     throw new FactsPdfException("FPDF1201",
-                        "border-radius is not supported on rules, html, body, canvas, iframe and media elements.", declaration.Offset);
+                        "border-radius is not supported on rules, html, canvas, iframe and media elements.", declaration.Offset);
             }
             // Block boxes (paragraphs, headings, pre, report panels, lists, list items, body) take height,
             // min-height and max-height, including percentages of a definite containing block height, which
@@ -2263,9 +2264,10 @@ internal sealed class CssStylesheets
                     && CssBoxValues.TryLength(declaration.Value, out var heightLength, out _, 16, allowRem: true, 16, allowEm: true)
                     && heightLength.IsPercent;
                 var imageHeight = subject is "img" or "svg";
-                if (imageHeight && percent)
+                // The reader resolves an img's against its containing block (ResolvePercentHeights).
+                if (subject == "svg" && percent)
                     throw new FactsPdfException("FPDF1202",
-                        "Percentage heights are not supported on images.", declaration.Offset);
+                        "Percentage heights are not supported on an svg.", declaration.Offset);
                 var blockHeight = (HtmlDocumentReader.ParagraphTag(subject) || HtmlDocumentReader.Container(subject))
                     && subject is not ("form" or "details" or "summary" or "fieldset")
                     && (!AnyElement(path, e => e.BoxName is "table" or "tr" or "td" or "th" or "thead" or "tbody" or "tfoot")
@@ -2333,12 +2335,13 @@ internal sealed class CssStylesheets
                 subject is not ("ol" or "ul" or "menu" or "li") && uaSubject != "summary")
             {
                 // list-style is inherited, so on a block container it reaches the lists below it (an ul or
-                // ol keeps its own user-agent type; the position is inherited). Elements that cannot
-                // hold a list (inline text, br, img, svg, hr, col) take the validated value and drop it.
-                if (subject is "br" or "img" or "svg" or "hr" or "col" || HtmlDocumentReader.InlineTag(subject)) return;
-                if (!(HtmlDocumentReader.ParagraphTag(subject) || HtmlDocumentReader.Container(subject)))
-                    throw new FactsPdfException("FPDF1201",
-                        "List marker properties are supported on lists, list items and block containers, not on table parts.", declaration.Offset);
+                // ol keeps its own user-agent type; the position is inherited), and so on a table and its parts.
+                // Other elements (inline text, br, img, svg, hr, col, form controls) take the validated value and drop it.
+                var tablePart = subject is "table" or "caption" or "thead" or "tbody" or "tfoot" or "tr" or "td" or "th";
+                if (!(tablePart || HtmlDocumentReader.ParagraphTag(subject) || HtmlDocumentReader.Container(subject))) return;
+                // Automatic column widths do not count a marker inside its item.
+                if (tablePart && declaration is { Property: CssProperty.ListStylePosition, Value: "inside" })
+                    throw new FactsPdfException("FPDF1201", "list-style-position:inside is not supported on tables and their parts.", declaration.Offset);
             }
             // vertical-align applies only to inline-level and table-cell boxes; on a block box (a paragraph,
             // heading, panel, list, table or rule) any valid value changes nothing, as in a browser. An
@@ -2392,22 +2395,14 @@ internal sealed class CssStylesheets
                 !CssDeclarations.IsBoxProperty(declaration.Property))
                 throw new FactsPdfException("FPDF1201",
                     $"CSS property '{declaration.Name}' does not apply to horizontal rules.", declaration.Offset);
-            // Flat table cell paragraphs do not have independent horizontal box
-            // geometry. Preserve existing explicit zero sides, but auto can
-            // consume real space and is not a zero-valued cell margin.
-            if (cellParagraph && declaration.Property is (CssProperty.MarginTop or CssProperty.MarginBottom
-                    or CssProperty.MarginLeft or CssProperty.MarginRight)
-                && declaration.Value.EndsWith("em", StringComparison.Ordinal))
-                throw new FactsPdfException("FPDF1201",
-                    "Relative em/rem margins are not supported inside table cells.", declaration.Offset);
-            // Only flat table-cell paragraphs need zero-inset recognition.
-            // Do not parse the general block's margin through this legacy
-            // absolute-only helper before its relative-value winner can resolve.
-            var zeroCellInset = cellParagraph
+            // A paragraph directly in a table cell paints no border or background of its own, so a horizontal
+            // margin is the same as padding (see Compute). auto and percentages need its containing width.
+            var cellInset = cellParagraph
                 && declaration.Property is (CssProperty.MarginLeft or CssProperty.MarginRight)
                 && (declaration.Value is "inherit" or "initial" or "unset"
                     || declaration.Value != "auto"
-                        && CssBoxValues.Length(declaration.Value, declaration.Offset).Value == 0);
+                        && CssBoxValues.Length(declaration.Value, declaration.Offset, allowRem: true, allowEm: true) is var inset
+                        && (!inset.IsPercent || inset.Value == 0));
             // Images and tables use separate width contracts and cannot honour
             // block border-box sizing. Never silently discard a declaration.
             // Fixed-column td/th cells resolve font-relative padding to a computed
@@ -2458,7 +2453,7 @@ internal sealed class CssStylesheets
                 || declaration.Property == CssProperty.BackgroundColor && declaration.Value is "transparent" or "initial" or "unset"))
                 return;
             var cellBorder = cellParagraph && declaration.Property is >= CssProperty.BorderTopWidth and <= CssProperty.BorderLeftColor;
-            if (cellParagraph && ((CssDeclarations.IsBoxProperty(declaration.Property) && !zeroCellInset && !cellPadding && !cellBorder
+            if (cellParagraph && ((CssDeclarations.IsBoxProperty(declaration.Property) && !cellInset && !cellPadding && !cellBorder
                     && declaration.Property != CssProperty.BoxSizing)
                 || declaration.Property is CssProperty.BreakBefore or CssProperty.BreakAfter))
                 throw new FactsPdfException("FPDF1201", $"CSS property '{declaration.Name}' is not supported on table cell paragraphs.", declaration.Offset);
@@ -2510,7 +2505,7 @@ internal sealed class CssStylesheets
                 && !(declaration.Value == "auto" && !options.Strict))
             {
                 _ = CssBoxValues.Length(declaration.Value, declaration.Offset,
-                    allowRem: true, allowEm: true);
+                    allowRem: true, allowEm: true, allowNegative: subject == "img");
             }
             // Auto vertical margins compute to zero in block flow only: on a flex or grid item they absorb free space.
             if (declaration.Property is (CssProperty.MarginTop or CssProperty.MarginBottom)
@@ -2593,6 +2588,8 @@ internal sealed class CssStylesheets
                 // html; Compute refuses the others once the whole border is known.
                 && !(declaration.Property is >= CssProperty.BorderTopWidth and <= CssProperty.BorderLeftColor && subject is "html" or "col" or "colgroup")
                 && !(declaration.Property == CssProperty.BackgroundColor && subject is "tr" or "thead" or "tbody" or "tfoot")
+                && !(subject == "thead" && declaration.Property is (CssProperty.BoxShadow or CssProperty.BorderTopLeftRadius
+                    or CssProperty.BorderTopRightRadius or CssProperty.BorderBottomRightRadius or CssProperty.BorderBottomLeftRadius))
                 && !(declaration.Property is >= CssProperty.BorderTopColor and <= CssProperty.BorderLeftColor && subject is "tr" or "thead" or "tbody" or "tfoot")
                 // In the collapsing border model row and row group borders take part in the
                 // border conflict resolution (TableBorderCollapse); the table's computed
@@ -2616,11 +2613,11 @@ internal sealed class CssStylesheets
             if (beats) winners[(int)declaration.Property] = candidate;
             if (beats ? old is { Declaration.LeftToRightSide: true } : declaration.LeftToRightSide) (lostSides ??= []).Add(beats ? old!.Value : candidate);
         }
-        // An image has its shadow painted with its box and its opacity with the picture, wherever it stands; a rule
+        // A table header has a shadow around its rows. An image has its shadow painted with its box and its opacity with the picture, wherever it stands; a rule
         // is one flat colour, which takes the opacity itself.
         bool EffectHost(CssProperty property) => pseudo == CssPseudoElement.None
             && (ClipHost(subject, path) || StyledControl(element.Name) && ClipHost("div", path)
-                || property == CssProperty.BoxShadow && subject is "img" or "svg"
+                || property == CssProperty.BoxShadow && subject is "img" or "svg" or "thead"
                 || property == CssProperty.Opacity && subject is "img" or "hr");
         void RefuseUnpaintedEffects()
         {
@@ -2634,7 +2631,18 @@ internal sealed class CssStylesheets
                         effect.Declaration.Offset));
                 winners[(int)property] = null;
             }
+            // A page drawn as a sheet on screen has padding on html that its print rules take back.
+            if (subject != "html" || pseudo != CssPseudoElement.None) return;
+            for (var property = (int)CssProperty.PaddingTop; property <= (int)CssProperty.PaddingLeft; property++)
+            {
+                if (winners[property] is not { } padding) continue;
+                if (!ZeroLength(padding.Declaration.Value) && padding.Declaration.Value is not ("initial" or "unset" or "inherit"))
+                    throw new FactsPdfException("FPDF1201", $"CSS box property '{padding.Declaration.Name}' is only supported on block elements.", padding.Declaration.Offset);
+                winners[property] = null;
+            }
         }
+        bool RootPadding(CssProperty property) => subject == "html" && pseudo == CssPseudoElement.None
+            && property is >= CssProperty.PaddingTop and <= CssProperty.PaddingLeft;
         FactsPdfException? matchedRefusal = null;
         void Match(List<Rule> rules)
         {
@@ -2857,7 +2865,10 @@ internal sealed class CssStylesheets
         // An inline-table carries its parent's first-line indent and alignment, which the box cache
         // key does not hold; compute it per element so sibling inline tables cannot share those fields.
         var inlineTableBox = winners[(int)CssProperty.Display] is { Declaration.Value: "inline-table" };
-        var boxChecked = metricUnits || inlineTableBox; var boxShared = false; var boxKey = 0;
+        // The margin of a paragraph directly in a cell becomes padding, which the same paragraph elsewhere keeps as a margin.
+        var insetParagraph = cellParagraph && (winners[(int)CssProperty.MarginLeft] is { Declaration.Value: not "0" }
+            || winners[(int)CssProperty.MarginRight] is { Declaration.Value: not "0" });
+        var boxChecked = metricUnits || inlineTableBox || insetParagraph; var boxShared = false; var boxKey = 0;
         // An element whose text declarations all come from the user-agent sheet, on a shared parent
         // style, computes the same text style as an earlier sibling of its name: it shares that style
         // (the user-agent sheet gives every paragraph the same margins, every b the same weight).
@@ -3041,7 +3052,7 @@ internal sealed class CssStylesheets
                     || StyledControl(element.Name) || subject is "img" or "svg")
                 && declaration.Property is (CssProperty.MarginTop or CssProperty.MarginBottom))
                 CssDeclarations.ApplyPanelVerticalMargin(Own(), parentBox, declaration,
-                    rootFontSize, style.FontSize);
+                    rootFontSize, style.FontSize, allowNegative: subject == "img");
             else
             {
                 // html font-size:rem refers to the initial size; other rem
@@ -3111,8 +3122,14 @@ internal sealed class CssStylesheets
             throw new FactsPdfException("FPDF1201",
                 $"A border is not supported on {(cellParagraph ? "table cell paragraphs" : subject == "html" ? "html" : "the columns of a table with collapsed borders")}.",
                 BorderOffset(elementOffset));
+        if (cellParagraph && (box.MarginLeft.Value != 0 || box.MarginRight.Value != 0))
+        {
+            Own().PaddingLeft = new(box.PaddingLeft.Value + box.MarginLeft.Value);
+            box.PaddingRight = new(box.PaddingRight.Value + box.MarginRight.Value);
+            box.MarginLeft = box.MarginRight = default;
+        }
         CssBoxValues.Metrics = null;
-        if (boxChecked && !boxShared && !metricUnits && !inlineTableBox && owned && computedBoxes.Count < MaxComputedBoxes)
+        if (boxChecked && !boxShared && !metricUnits && !inlineTableBox && !insetParagraph && owned && computedBoxes.Count < MaxComputedBoxes)
             computedBoxes[boxKey] = new ComputedBox(subject, parentBox, rootFontSize, style.FontSize, style.Color,
                 listTypeHint, BoxWrites(subject), winners[(int)CssProperty.VerticalAlign] is { UserAgent: true }, box);
         // break-before/break-after:avoid, kept apart from the box cache (which keys box declarations
@@ -3629,7 +3646,7 @@ internal sealed class CssStylesheets
     }
 
     // The page area (page size less margins) that vw, vh, vmin and vmax are percentages of in print,
-    // as Chrome resolves them against the @page size and margins.
+    // as Chrome resolves them against the @page size and margins: in whole pixels, rounded down.
     private (double Width, double Height) Viewport()
     {
         if (X.Viewport is { } known) return known;
@@ -3637,7 +3654,8 @@ internal sealed class CssStylesheets
             ? rules.Apply(options, new TextStyle(X.MathRootFontSize, 1.2, new Rgb(0, 0, 0), TextAlignment.Left), geometryOnly: true)
             : options;
         var sides = page.SideMargins ?? new PageMargins(page.Margin, page.Margin, page.Margin, page.Margin);
-        return (X.Viewport = (page.PageWidth - sides.Left - sides.Right, page.PageHeight - sides.Top - sides.Bottom)).Value;
+        static double WholePixels(double points) => Math.Floor(points / 0.75 + 0.000001) * 0.75;
+        return (X.Viewport = (WholePixels(page.PageWidth - sides.Left - sides.Right), WholePixels(page.PageHeight - sides.Top - sides.Bottom))).Value;
     }
 
     private void Cache((CssDeclaration, CssCustomEnvironment, string?) key, CssDeclaration[] compiled, FactsPdfException? warning, long nodes)

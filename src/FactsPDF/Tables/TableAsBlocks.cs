@@ -122,7 +122,7 @@ internal static class TableAsBlocks
 
     // No border, height, clip or image: the parts a table, row or cell would lay out or paint differently from a box.
     private static bool Plain(BoxStyle box) => !box.HasBorder && box.Height is null && box.MaxHeight is null
-        && !box.ClipsX && !box.ClipsY && !box.HasBackgroundImage && !box.DisplayNone;
+        && !box.ClipsX && !box.ClipsY && !box.HasBackgroundImage && !box.DisplayNone && box.Effects.Shadows is null;
 
     private static bool Zero(CssLength length) => length is { IsPercent: false, Value: 0 };
 

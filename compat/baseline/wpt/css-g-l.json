@@ -4418,8 +4418,8 @@
     },
     "wpt/css/css-grid/grid-in-table-cell-with-img.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Percentage heights are not supported on images."
+      "code": "FPDF1201",
+      "message": "Percentage heights on flex and grid items are not supported; use a length."
     },
     "wpt/css/css-grid/grid-item-non-auto-height-stretch-001.html": {
       "outcome": "refused",
@@ -4486,8 +4486,8 @@
     },
     "wpt/css/css-grid/grid-items/grid-img-item-percent-max-height-001.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Percentage heights are not supported on images."
+      "code": "FPDF1201",
+      "message": "Percentage heights on flex and grid items are not supported; use a length."
     },
     "wpt/css/css-grid/grid-items/grid-inline-items-001.html": {
       "outcome": "refused",
@@ -6018,7 +6018,7 @@
     "wpt/css/css-grid/grid-lanes/baseline/column-grid-lanes-container-baseline-008.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "Report display supports only block, flex, grid and none."
     },
     "wpt/css/css-grid/grid-lanes/baseline/column-grid-lanes-item-baseline-001.html": {
       "outcome": "refused",
@@ -6386,192 +6386,192 @@
     "wpt/css/css-grid/grid-lanes/intrinsic-sizing/grid-lanes-intrinsic-sizing-cols-001-auto.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS box property 'padding' is only supported on block elements."
+      "message": "CSS box property 'max-width' is only supported on block elements."
     },
     "wpt/css/css-grid/grid-lanes/intrinsic-sizing/grid-lanes-intrinsic-sizing-cols-001-fr.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS box property 'padding' is only supported on block elements."
+      "message": "CSS box property 'max-width' is only supported on block elements."
     },
     "wpt/css/css-grid/grid-lanes/intrinsic-sizing/grid-lanes-intrinsic-sizing-cols-001-mix1.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS box property 'padding' is only supported on block elements."
+      "message": "CSS box property 'max-width' is only supported on block elements."
     },
     "wpt/css/css-grid/grid-lanes/intrinsic-sizing/grid-lanes-intrinsic-sizing-cols-001-mix2.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS box property 'padding' is only supported on block elements."
+      "message": "CSS box property 'max-width' is only supported on block elements."
     },
     "wpt/css/css-grid/grid-lanes/intrinsic-sizing/grid-lanes-intrinsic-sizing-cols-002-auto.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS box property 'padding' is only supported on block elements."
+      "message": "CSS box property 'max-width' is only supported on block elements."
     },
     "wpt/css/css-grid/grid-lanes/intrinsic-sizing/grid-lanes-intrinsic-sizing-cols-002-fr.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS box property 'padding' is only supported on block elements."
+      "message": "CSS box property 'max-width' is only supported on block elements."
     },
     "wpt/css/css-grid/grid-lanes/intrinsic-sizing/grid-lanes-intrinsic-sizing-cols-002-mix1.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS box property 'padding' is only supported on block elements."
+      "message": "CSS box property 'max-width' is only supported on block elements."
     },
     "wpt/css/css-grid/grid-lanes/intrinsic-sizing/grid-lanes-intrinsic-sizing-cols-002-mix2.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS box property 'padding' is only supported on block elements."
+      "message": "CSS box property 'max-width' is only supported on block elements."
     },
     "wpt/css/css-grid/grid-lanes/intrinsic-sizing/grid-lanes-intrinsic-sizing-cols-003-auto.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS box property 'padding' is only supported on block elements."
+      "message": "CSS box property 'max-width' is only supported on block elements."
     },
     "wpt/css/css-grid/grid-lanes/intrinsic-sizing/grid-lanes-intrinsic-sizing-cols-003-fr.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS box property 'padding' is only supported on block elements."
+      "message": "CSS box property 'max-width' is only supported on block elements."
     },
     "wpt/css/css-grid/grid-lanes/intrinsic-sizing/grid-lanes-intrinsic-sizing-cols-003-mix1.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS box property 'padding' is only supported on block elements."
+      "message": "CSS box property 'max-width' is only supported on block elements."
     },
     "wpt/css/css-grid/grid-lanes/intrinsic-sizing/grid-lanes-intrinsic-sizing-cols-003-mix2.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS box property 'padding' is only supported on block elements."
+      "message": "CSS box property 'max-width' is only supported on block elements."
     },
     "wpt/css/css-grid/grid-lanes/intrinsic-sizing/grid-lanes-intrinsic-sizing-cols-004-auto.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS box property 'padding' is only supported on block elements."
+      "message": "CSS box property 'max-width' is only supported on block elements."
     },
     "wpt/css/css-grid/grid-lanes/intrinsic-sizing/grid-lanes-intrinsic-sizing-cols-004-fr.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS box property 'padding' is only supported on block elements."
+      "message": "CSS box property 'max-width' is only supported on block elements."
     },
     "wpt/css/css-grid/grid-lanes/intrinsic-sizing/grid-lanes-intrinsic-sizing-cols-004-mix1.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS box property 'padding' is only supported on block elements."
+      "message": "CSS box property 'max-width' is only supported on block elements."
     },
     "wpt/css/css-grid/grid-lanes/intrinsic-sizing/grid-lanes-intrinsic-sizing-cols-004-mix2.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS box property 'padding' is only supported on block elements."
+      "message": "CSS box property 'max-width' is only supported on block elements."
     },
     "wpt/css/css-grid/grid-lanes/intrinsic-sizing/grid-lanes-intrinsic-sizing-cols-005.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS box property 'padding' is only supported on block elements."
+      "message": "CSS box property 'max-width' is only supported on block elements."
     },
     "wpt/css/css-grid/grid-lanes/intrinsic-sizing/grid-lanes-intrinsic-sizing-cols-006.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS box property 'padding' is only supported on block elements."
+      "message": "CSS box property 'max-width' is only supported on block elements."
     },
     "wpt/css/css-grid/grid-lanes/intrinsic-sizing/grid-lanes-intrinsic-sizing-cols-007.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS box property 'padding' is only supported on block elements."
+      "message": "CSS box property 'max-width' is only supported on block elements."
     },
     "wpt/css/css-grid/grid-lanes/intrinsic-sizing/grid-lanes-intrinsic-sizing-rows-001-auto.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS box property 'padding' is only supported on block elements."
+      "message": "CSS box property 'max-width' is only supported on block elements."
     },
     "wpt/css/css-grid/grid-lanes/intrinsic-sizing/grid-lanes-intrinsic-sizing-rows-001-fr.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS box property 'padding' is only supported on block elements."
+      "message": "CSS box property 'max-width' is only supported on block elements."
     },
     "wpt/css/css-grid/grid-lanes/intrinsic-sizing/grid-lanes-intrinsic-sizing-rows-001-mix1.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS box property 'padding' is only supported on block elements."
+      "message": "CSS box property 'max-width' is only supported on block elements."
     },
     "wpt/css/css-grid/grid-lanes/intrinsic-sizing/grid-lanes-intrinsic-sizing-rows-001-mix2.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS box property 'padding' is only supported on block elements."
+      "message": "CSS box property 'max-width' is only supported on block elements."
     },
     "wpt/css/css-grid/grid-lanes/intrinsic-sizing/grid-lanes-intrinsic-sizing-rows-002-auto.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS box property 'padding' is only supported on block elements."
+      "message": "CSS box property 'max-width' is only supported on block elements."
     },
     "wpt/css/css-grid/grid-lanes/intrinsic-sizing/grid-lanes-intrinsic-sizing-rows-002-fr.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS box property 'padding' is only supported on block elements."
+      "message": "CSS box property 'max-width' is only supported on block elements."
     },
     "wpt/css/css-grid/grid-lanes/intrinsic-sizing/grid-lanes-intrinsic-sizing-rows-002-mix1.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS box property 'padding' is only supported on block elements."
+      "message": "CSS box property 'max-width' is only supported on block elements."
     },
     "wpt/css/css-grid/grid-lanes/intrinsic-sizing/grid-lanes-intrinsic-sizing-rows-002-mix2.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS box property 'padding' is only supported on block elements."
+      "message": "CSS box property 'max-width' is only supported on block elements."
     },
     "wpt/css/css-grid/grid-lanes/intrinsic-sizing/grid-lanes-intrinsic-sizing-rows-003-auto.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS box property 'padding' is only supported on block elements."
+      "message": "CSS box property 'max-width' is only supported on block elements."
     },
     "wpt/css/css-grid/grid-lanes/intrinsic-sizing/grid-lanes-intrinsic-sizing-rows-003-fr.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS box property 'padding' is only supported on block elements."
+      "message": "CSS box property 'max-width' is only supported on block elements."
     },
     "wpt/css/css-grid/grid-lanes/intrinsic-sizing/grid-lanes-intrinsic-sizing-rows-003-mix1.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS box property 'padding' is only supported on block elements."
+      "message": "CSS box property 'max-width' is only supported on block elements."
     },
     "wpt/css/css-grid/grid-lanes/intrinsic-sizing/grid-lanes-intrinsic-sizing-rows-003-mix2.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS box property 'padding' is only supported on block elements."
+      "message": "CSS box property 'max-width' is only supported on block elements."
     },
     "wpt/css/css-grid/grid-lanes/intrinsic-sizing/grid-lanes-intrinsic-sizing-rows-004-auto.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS box property 'padding' is only supported on block elements."
+      "message": "CSS box property 'max-width' is only supported on block elements."
     },
     "wpt/css/css-grid/grid-lanes/intrinsic-sizing/grid-lanes-intrinsic-sizing-rows-004-fr.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS box property 'padding' is only supported on block elements."
+      "message": "CSS box property 'max-width' is only supported on block elements."
     },
     "wpt/css/css-grid/grid-lanes/intrinsic-sizing/grid-lanes-intrinsic-sizing-rows-004-mix1.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS box property 'padding' is only supported on block elements."
+      "message": "CSS box property 'max-width' is only supported on block elements."
     },
     "wpt/css/css-grid/grid-lanes/intrinsic-sizing/grid-lanes-intrinsic-sizing-rows-004-mix2.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS box property 'padding' is only supported on block elements."
+      "message": "CSS box property 'max-width' is only supported on block elements."
     },
     "wpt/css/css-grid/grid-lanes/intrinsic-sizing/grid-lanes-intrinsic-sizing-rows-005.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS box property 'padding' is only supported on block elements."
+      "message": "CSS box property 'max-width' is only supported on block elements."
     },
     "wpt/css/css-grid/grid-lanes/intrinsic-sizing/grid-lanes-intrinsic-sizing-rows-006.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS box property 'padding' is only supported on block elements."
+      "message": "CSS box property 'max-width' is only supported on block elements."
     },
     "wpt/css/css-grid/grid-lanes/intrinsic-sizing/grid-lanes-intrinsic-sizing-rows-007.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS box property 'padding' is only supported on block elements."
+      "message": "CSS box property 'max-width' is only supported on block elements."
     },
     "wpt/css/css-grid/grid-lanes/intrinsic-sizing/grid-lanes-quirks-fill-viewport.html": {
       "outcome": "refused",
@@ -6596,22 +6596,22 @@
     "wpt/css/css-grid/grid-lanes/item-placement/column-negative-margin-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "Report display supports only block, flex, grid and none."
     },
     "wpt/css/css-grid/grid-lanes/item-placement/column-negative-margin-002.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "Report display supports only block, flex, grid and none."
     },
     "wpt/css/css-grid/grid-lanes/item-placement/column-negative-margin-003.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "Box lengths require pt, px, mm, cm, in, pc, q, %, scoped rem/em/ex/ch/lh/rlh, or unitless zero."
     },
     "wpt/css/css-grid/grid-lanes/item-placement/column-negative-margin-004.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "Report display supports only block, flex, grid and none."
     },
     "wpt/css/css-grid/grid-lanes/item-placement/dense-packing/column-dense-packing-001.html": {
       "outcome": "refused",
@@ -8627,7 +8627,7 @@
     "wpt/css/css-grid/grid-lanes/tentative/intrinsic-sizing/grid-lanes-baseline-alignment-affects-intrinsic-size-007.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "Report display supports only block, flex, grid and none."
     },
     "wpt/css/css-grid/grid-lanes/tentative/intrinsic-sizing/grid-lanes-baseline-alignment-affects-intrinsic-size-008.html": {
       "outcome": "refused",
@@ -8642,17 +8642,17 @@
     "wpt/css/css-grid/grid-lanes/tentative/item-placement/column-fill-reverse-definite-size-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "Report display supports only block, flex, grid and none."
     },
     "wpt/css/css-grid/grid-lanes/tentative/item-placement/column-fill-reverse-definite-size-002.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "Report display supports only block, flex, grid and none."
     },
     "wpt/css/css-grid/grid-lanes/tentative/item-placement/column-fill-reverse-indefinite-size-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "Report display supports only block, flex, grid and none."
     },
     "wpt/css/css-grid/grid-lanes/tentative/item-placement/column-fill-reverse-orthogonal-container-001.html": {
       "outcome": "refused",
@@ -8677,12 +8677,12 @@
     "wpt/css/css-grid/grid-lanes/tentative/item-placement/column-fill-reverse-track-reverse-definite-size-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "Report display supports only block, flex, grid and none."
     },
     "wpt/css/css-grid/grid-lanes/tentative/item-placement/column-fill-reverse-track-reverse-indefinite-size-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "Report display supports only block, flex, grid and none."
     },
     "wpt/css/css-grid/grid-lanes/tentative/item-placement/column-reverse-001.html": {
       "outcome": "refused",
@@ -12318,17 +12318,17 @@
     "wpt/css/css-inline/model/phantom-line-boxes-004.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "Report display supports only block, flex, grid and none."
     },
     "wpt/css/css-inline/model/phantom-line-boxes-005.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "Report display supports only block, flex, grid and none."
     },
     "wpt/css/css-inline/model/phantom-line-boxes-006.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "Report display supports only block, flex, grid and none."
     },
     "wpt/css/css-inline/text-box-trim/border-padding-001.html": {
       "outcome": "refused",

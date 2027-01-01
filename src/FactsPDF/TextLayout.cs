@@ -147,12 +147,38 @@ internal static class TextLayout
                 continue;
             }
             right = Math.Max(right, page.LayoutRight);
+            if (page.Clips.Count > 0)
+            {
+                // What a clipping box cuts off does not make the page wider.
+                for (var i = 0; i < page.Runs.Count; i++)
+                    right = Math.Max(right, Cut(page, page.Runs[i].X + page.Runs[i].Width, i, static clip => (clip.RunStart, clip.RunEnd)));
+                foreach (var box in page.PaintBoxes)
+                {
+                    if (box.Width <= 0 || box.Height <= 0) continue;
+                    var end = box.X + box.Width;
+                    for (var number = box.Clip; number > 0; number = page.Clips[number - 1].Parent)
+                        if (page.Clips[number - 1] is { ClipX: true } clip) end = Math.Min(end, clip.X + clip.Width);
+                    right = Math.Max(right, end);
+                }
+                for (var i = 0; i < page.Images.Count; i++)
+                    right = Math.Max(right, Cut(page, page.Images[i].X + page.Images[i].Width, i, static clip => (clip.ImageStart, clip.ImageEnd)));
+                for (var i = 0; i < page.Discs.Count; i++)
+                    right = Math.Max(right, Cut(page, page.Discs[i].X + page.Discs[i].Radius, i, static clip => (clip.DiscStart, clip.DiscEnd)));
+                continue;
+            }
             foreach (var run in page.Runs) right = Math.Max(right, run.X + run.Width);
             foreach (var box in page.PaintBoxes) if (box.Width > 0 && box.Height > 0) right = Math.Max(right, box.X + box.Width);
             foreach (var image in page.Images) right = Math.Max(right, image.X + image.Width);
             foreach (var disc in page.Discs) right = Math.Max(right, disc.X + disc.Radius);
         }
         return right;
+
+        static double Cut(LayoutPage page, double end, int index, Func<ClipRegion, (int Start, int End)> range)
+        {
+            foreach (var clip in page.Clips)
+                if (clip.ClipX && range(clip) is var (start, stop) && index >= start && index < stop) end = Math.Min(end, clip.X + clip.Width);
+            return end;
+        }
     }
 
     /// <summary>The left-most x the pages paint anything at.</summary>

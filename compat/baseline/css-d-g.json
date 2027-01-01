@@ -7374,9 +7374,7 @@
       "inert": true
     },
     "css.float/block__bottom__bottom": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "float requires none, left, right, inline-start or inline-end.",
+      "outcome": "same",
       "inert": true
     },
     "css.float/block__footnote__footnote": {
@@ -7432,21 +7430,15 @@
       "message": "Content beside a float is not supported: what follows a run of floats must clear them (clear, or a clearfix on their parent)."
     },
     "css.float/block__snap-block__snap-block": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "float requires none, left, right, inline-start or inline-end.",
+      "outcome": "same",
       "inert": true
     },
     "css.float/block__snap-inline__snap-inline": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "float requires none, left, right, inline-start or inline-end.",
+      "outcome": "same",
       "inert": true
     },
     "css.float/block__top__top": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "float requires none, left, right, inline-start or inline-end.",
+      "outcome": "same",
       "inert": true
     },
     "css.float/flex-item__block-end": {
@@ -7458,9 +7450,7 @@
       "inert": true
     },
     "css.float/flex-item__bottom": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "float requires none, left, right, inline-start or inline-end.",
+      "outcome": "same",
       "inert": true
     },
     "css.float/flex-item__footnote": {
@@ -7492,21 +7482,15 @@
       "inert": true
     },
     "css.float/flex-item__snap-block": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "float requires none, left, right, inline-start or inline-end.",
+      "outcome": "same",
       "inert": true
     },
     "css.float/flex-item__snap-inline": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "float requires none, left, right, inline-start or inline-end.",
+      "outcome": "same",
       "inert": true
     },
     "css.float/flex-item__top": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "float requires none, left, right, inline-start or inline-end.",
+      "outcome": "same",
       "inert": true
     },
     "css.float/grid-item__block-end": {
@@ -7518,9 +7502,7 @@
       "inert": true
     },
     "css.float/grid-item__bottom": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "float requires none, left, right, inline-start or inline-end.",
+      "outcome": "same",
       "inert": true
     },
     "css.float/grid-item__footnote": {
@@ -7552,21 +7534,15 @@
       "inert": true
     },
     "css.float/grid-item__snap-block": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "float requires none, left, right, inline-start or inline-end.",
+      "outcome": "same",
       "inert": true
     },
     "css.float/grid-item__snap-inline": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "float requires none, left, right, inline-start or inline-end.",
+      "outcome": "same",
       "inert": true
     },
     "css.float/grid-item__top": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "float requires none, left, right, inline-start or inline-end.",
+      "outcome": "same",
       "inert": true
     },
     "css.float/inherited__block-end": {
@@ -7578,9 +7554,7 @@
       "inert": true
     },
     "css.float/inherited__bottom": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "float requires none, left, right, inline-start or inline-end.",
+      "outcome": "same",
       "inert": true
     },
     "css.float/inherited__footnote": {
@@ -7607,21 +7581,15 @@
       "outcome": "same"
     },
     "css.float/inherited__snap-block": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "float requires none, left, right, inline-start or inline-end.",
+      "outcome": "same",
       "inert": true
     },
     "css.float/inherited__snap-inline": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "float requires none, left, right, inline-start or inline-end.",
+      "outcome": "same",
       "inert": true
     },
     "css.float/inherited__top": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "float requires none, left, right, inline-start or inline-end.",
+      "outcome": "same",
       "inert": true
     },
     "css.float/inline__block-end": {
@@ -7633,9 +7601,7 @@
       "inert": true
     },
     "css.float/inline__bottom": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "float requires none, left, right, inline-start or inline-end.",
+      "outcome": "same",
       "inert": true
     },
     "css.float/inline__footnote": {
@@ -7673,21 +7639,15 @@
       "message": "float is supported on report panels (div, section, ...), paragraphs and headings, not on inline elements, images, form controls, tables and their parts, lists, list items, body, html or pseudo-elements."
     },
     "css.float/inline__snap-block": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "float requires none, left, right, inline-start or inline-end.",
+      "outcome": "same",
       "inert": true
     },
     "css.float/inline__snap-inline": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "float requires none, left, right, inline-start or inline-end.",
+      "outcome": "same",
       "inert": true
     },
     "css.float/inline__top": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "float requires none, left, right, inline-start or inline-end.",
+      "outcome": "same",
       "inert": true
     },
     "css.float/list-item__block-end": {
@@ -7699,9 +7659,7 @@
       "inert": true
     },
     "css.float/list-item__bottom": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "float requires none, left, right, inline-start or inline-end.",
+      "outcome": "same",
       "inert": true
     },
     "css.float/list-item__footnote": {
@@ -7739,21 +7697,15 @@
       "message": "float is supported on report panels (div, section, ...), paragraphs and headings, not on inline elements, images, form controls, tables and their parts, lists, list items, body, html or pseudo-elements."
     },
     "css.float/list-item__snap-block": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "float requires none, left, right, inline-start or inline-end.",
+      "outcome": "same",
       "inert": true
     },
     "css.float/list-item__snap-inline": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "float requires none, left, right, inline-start or inline-end.",
+      "outcome": "same",
       "inert": true
     },
     "css.float/list-item__top": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "float requires none, left, right, inline-start or inline-end.",
+      "outcome": "same",
       "inert": true
     },
     "css.float/overridden__block-end": {
@@ -7765,9 +7717,7 @@
       "inert": true
     },
     "css.float/overridden__bottom": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "float requires none, left, right, inline-start or inline-end.",
+      "outcome": "same",
       "inert": true
     },
     "css.float/overridden__footnote": {
@@ -7795,21 +7745,15 @@
       "outcome": "same"
     },
     "css.float/overridden__snap-block": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "float requires none, left, right, inline-start or inline-end.",
+      "outcome": "same",
       "inert": true
     },
     "css.float/overridden__snap-inline": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "float requires none, left, right, inline-start or inline-end.",
+      "outcome": "same",
       "inert": true
     },
     "css.float/overridden__top": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "float requires none, left, right, inline-start or inline-end.",
+      "outcome": "same",
       "inert": true
     },
     "css.float/page-break__block-end": {
@@ -7821,9 +7765,7 @@
       "inert": true
     },
     "css.float/page-break__bottom": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "float requires none, left, right, inline-start or inline-end.",
+      "outcome": "same",
       "inert": true
     },
     "css.float/page-break__footnote": {
@@ -7853,21 +7795,15 @@
       "outcome": "same"
     },
     "css.float/page-break__snap-block": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "float requires none, left, right, inline-start or inline-end.",
+      "outcome": "same",
       "inert": true
     },
     "css.float/page-break__snap-inline": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "float requires none, left, right, inline-start or inline-end.",
+      "outcome": "same",
       "inert": true
     },
     "css.float/page-break__top": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "float requires none, left, right, inline-start or inline-end.",
+      "outcome": "same",
       "inert": true
     },
     "css.float/page__block-end": {
@@ -7959,9 +7895,7 @@
       "inert": true
     },
     "css.float/replaced__bottom": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "float requires none, left, right, inline-start or inline-end.",
+      "outcome": "same",
       "inert": true
     },
     "css.float/replaced__footnote": {
@@ -8000,21 +7934,15 @@
       "message": "float is supported on report panels (div, section, ...), paragraphs and headings, not on inline elements, images, form controls, tables and their parts, lists, list items, body, html or pseudo-elements."
     },
     "css.float/replaced__snap-block": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "float requires none, left, right, inline-start or inline-end.",
+      "outcome": "same",
       "inert": true
     },
     "css.float/replaced__snap-inline": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "float requires none, left, right, inline-start or inline-end.",
+      "outcome": "same",
       "inert": true
     },
     "css.float/replaced__top": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "float requires none, left, right, inline-start or inline-end.",
+      "outcome": "same",
       "inert": true
     },
     "css.float/table-cell__block-end": {
@@ -8026,9 +7954,7 @@
       "inert": true
     },
     "css.float/table-cell__bottom": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "float requires none, left, right, inline-start or inline-end.",
+      "outcome": "same",
       "inert": true
     },
     "css.float/table-cell__footnote": {
@@ -8066,21 +7992,15 @@
       "message": "float is supported on report panels (div, section, ...), paragraphs and headings, not on inline elements, images, form controls, tables and their parts, lists, list items, body, html or pseudo-elements."
     },
     "css.float/table-cell__snap-block": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "float requires none, left, right, inline-start or inline-end.",
+      "outcome": "same",
       "inert": true
     },
     "css.float/table-cell__snap-inline": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "float requires none, left, right, inline-start or inline-end.",
+      "outcome": "same",
       "inert": true
     },
     "css.float/table-cell__top": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "float requires none, left, right, inline-start or inline-end.",
+      "outcome": "same",
       "inert": true
     },
     "css.flood-color/block__color__11223344": {
@@ -10294,7 +10214,7 @@
       "message": "This length requires pt, px, mm, cm, in, pc, or q units."
     },
     "css.font-size/block__length-percentage__2in": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "css.font-size/block__length-percentage__2lh": {
       "outcome": "refused",

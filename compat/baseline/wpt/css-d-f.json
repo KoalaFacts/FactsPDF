@@ -962,7 +962,7 @@
     "wpt/css/css-display/run-in/run-in-replaced-001.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Percentage heights are not supported on images."
+      "message": "Report display supports only block, flex, grid and none."
     },
     "wpt/css/css-display/run-in/run-in-run-in-between-001.xht": {
       "outcome": "refused",
@@ -1851,8 +1851,8 @@
     },
     "wpt/css/css-flexbox/flex-aspect-ratio-img-column-004.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Percentage heights are not supported on images."
+      "code": "FPDF1201",
+      "message": "Percentage heights on flex and grid items are not supported; use a length."
     },
     "wpt/css/css-flexbox/flex-aspect-ratio-img-column-005.html": {
       "outcome": "refused",
@@ -2478,13 +2478,13 @@
     },
     "wpt/css/css-flexbox/flex-minimum-width-flex-items-015.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Percentage heights are not supported on images."
+      "code": "FPDF1201",
+      "message": "Percentage heights on flex and grid items are not supported; use a length."
     },
     "wpt/css/css-flexbox/flex-minimum-width-flex-items-016.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Percentage heights are not supported on images."
+      "code": "FPDF1103",
+      "message": "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported."
     },
     "wpt/css/css-flexbox/flex-order-last-baseline-multiple.html": {
       "outcome": "same"
@@ -2583,12 +2583,12 @@
     "wpt/css/css-flexbox/flexbox-align-self-baseline-horiz-002.xhtml": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "Auto vertical margins on a flex or grid item are not supported."
     },
     "wpt/css/css-flexbox/flexbox-align-self-baseline-horiz-003.xhtml": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "Auto vertical margins on a flex or grid item are not supported."
     },
     "wpt/css/css-flexbox/flexbox-align-self-baseline-horiz-004.xhtml": {
       "outcome": "same"
@@ -4329,12 +4329,12 @@
     "wpt/css/css-flexbox/intrinsic-size/col-flex-grow-negative-margin-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "position:absolute with a negative z-index, which paints below the page's content is not supported."
     },
     "wpt/css/css-flexbox/intrinsic-size/col-negative-margin-hidden-grid-item-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "position:absolute with a negative z-index, which paints below the page's content is not supported."
     },
     "wpt/css/css-flexbox/intrinsic-size/col-wrap-001.html": {
       "outcome": "refused",
@@ -4522,8 +4522,8 @@
     },
     "wpt/css/css-flexbox/nested-flex-image-loading-invalidates-intrinsic-sizes.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Percentage heights are not supported on images."
+      "code": "FPDF1201",
+      "message": "Percentage heights on flex and grid items are not supported; use a length."
     },
     "wpt/css/css-flexbox/order-001.htm": {
       "outcome": "same"
@@ -4632,8 +4632,8 @@
     },
     "wpt/css/css-flexbox/percentage-max-height-001.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Percentage heights are not supported on images.",
+      "code": "FPDF1201",
+      "message": "Percentage heights on flex and grid items are not supported; use a length.",
       "inert": true
     },
     "wpt/css/css-flexbox/percentage-max-height-002.html": {
@@ -4789,22 +4789,16 @@
       "message": "position:absolute with a negative z-index, which paints below the page's content is not supported."
     },
     "wpt/css/css-flexbox/table-as-item-auto-min-width.html": {
-      "outcome": "refused",
-      "code": "FPDF1302",
-      "message": "Automatic table columns need at least 75pt, but only 7.5pt is available."
+      "outcome": "same"
     },
     "wpt/css/css-flexbox/table-as-item-fixed-min-width-2.html": {
       "outcome": "same"
     },
     "wpt/css/css-flexbox/table-as-item-fixed-min-width-3.html": {
-      "outcome": "refused",
-      "code": "FPDF1302",
-      "message": "Automatic table columns need at least 75pt, but only 37.5pt is available."
+      "outcome": "differs"
     },
     "wpt/css/css-flexbox/table-as-item-fixed-min-width.html": {
-      "outcome": "refused",
-      "code": "FPDF1302",
-      "message": "Automatic table columns need at least 75pt, but only 7.5pt is available."
+      "outcome": "same"
     },
     "wpt/css/css-flexbox/table-as-item-flex-cross-size.html": {
       "outcome": "refused",
@@ -4906,9 +4900,7 @@
       "message": "link rel 'bookmark' is not supported; only metadata links (icon, canonical, alternate, preconnect, ...) are accepted."
     },
     "wpt/css/css-flexbox/table-flex-item-min-width-001.html": {
-      "outcome": "refused",
-      "code": "FPDF1302",
-      "message": "Automatic table columns need at least 75pt, but only 22.5pt is available."
+      "outcome": "same"
     },
     "wpt/css/css-flexbox/table-item-flex-percentage-min-width.html": {
       "outcome": "same"
@@ -7434,7 +7426,7 @@
     "wpt/css/filter-effects/filter-outsets-do-not-escape-ancestor-clip.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "filter supports only none: the report renderer does not implement other values."
     },
     "wpt/css/filter-effects/filter-overflow-transformed-child-001.html": {
       "outcome": "refused",
@@ -8054,7 +8046,7 @@
     "wpt/css/filter-effects/will-change-blur-filter-under-clip.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "filter supports only none: the report renderer does not implement other values."
     }
   }
 }

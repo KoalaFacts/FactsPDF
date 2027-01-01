@@ -1671,6 +1671,27 @@ internal static class HtmlDocumentReader
             throw new FactsPdfException("FPDF1101", "Unclosed element 'select'.", tokens[index].Offset);
         }
 
+        // A percentage height is of the containing block's height: with an automatic one it is auto, and a limit is
+        // none (CSS 2 section 10.5). Items, positioned boxes and cells may have a height of their own all the same.
+        ImageNode ResolvePercentHeights(ImageNode node, int offset)
+        {
+            var index = stack.Count - 1;
+            while (index > 0 && stack[index].Box is null && InlineTag(stack[index].Name)) index--;
+            var around = stack[index];
+            var box = around.BoxStyle;
+            if (options.QuirksMode || around.Detached || index > 0 && stack[index - 1].BoxStyle.HasItems || box.IsFlexContainer || box.IsGridContainer || box.Height is { IsPercent: true }
+                || box.MinHeight is not null || box.MaxHeight is not null || box.Height is not null && box.BorderBoxSizing
+                || box.AbsolutePosition || !(ParagraphTag(around.Name) || Container(around.Name)))
+                throw new FactsPdfException("FPDF1202",
+                    "A percentage height on an image is supported in a block with an automatic height or a content-box length.", offset);
+            CssLength? Of(CssLength? length) => length is not { IsPercent: true } percent ? length
+                : box.Height is { } height ? new CssLength(height.Value * percent.Value / 100) : null;
+            return node with { BoxStyle = node.BoxStyle with
+            {
+                Height = Of(node.BoxStyle.Height), MinHeight = Of(node.BoxStyle.MinHeight), MaxHeight = Of(node.BoxStyle.MaxHeight)
+            } };
+        }
+
         // An img or svg with display:inline is an atomic inline in the current paragraph, aligned
         // to (and linked by) its parent inline; display:block makes it a block box, which cannot
         // sit inside a paragraph, inline element or list here.
@@ -1679,6 +1700,8 @@ internal static class HtmlDocumentReader
             // display:none (or a hidden ancestor without a box) removes the replaced box; its resource and
             // CSS were validated already.
             if (suppressed > 0 || node.BoxStyle.DisplayNone) return;
+            if (node.BoxStyle.Height is { IsPercent: true } || node.BoxStyle.MinHeight is { IsPercent: true } || node.BoxStyle.MaxHeight is { IsPercent: true })
+                node = ResolvePercentHeights(node, offset);
             // The picture takes the opacity as its constant alpha. Paint under it, or shapes on one another, would need a group.
             if (node.BoxStyle.Effects.Opacity < 1 && (node.Vector is not null || node.BoxStyle.HasPaint))
                 throw new FactsPdfException("FPDF1201",
@@ -1692,6 +1715,8 @@ internal static class HtmlDocumentReader
                     throw new FactsPdfException("FPDF1101", name == "svg"
                         ? "An svg with display:block must be a standalone block outside lists."
                         : "An img with display:block must be a standalone block outside lists.", offset);
+                if (node.BoxStyle.MarginTop.Value < 0 || node.BoxStyle.MarginBottom.Value < 0)
+                    throw new FactsPdfException("FPDF1201", $"A negative vertical margin is supported on an inline {name}, not on a block one.", offset);
                 // Inside inline elements the block splits them (CSS 2.1 section 9.2.1.1).
                 SplitInlines(offset);
                 Flush();
@@ -1700,8 +1725,13 @@ internal static class HtmlDocumentReader
                     var box = node.BoxStyle;
                     if (box.MarginTop.Value != 0 || box.MarginRight.Value != 0 || box.MarginBottom.Value != 0 || box.MarginLeft.Value != 0
                         || box.MarginLeftAuto || box.MarginRightAuto)
-                        throw new FactsPdfException("FPDF1201", $"Margins on a block {name} directly in a table cell are not supported; wrap it in a div.", offset);
-                    cell.Contents.Add(new TableCellImage(node));
+                    {
+                        // The margins are laid out by the block tree, in a block of the cell's width.
+                        var around = new BlockNode("div", stack[^1].Style, BoxStyle.Initial, offset);
+                        around.Children.Add(node);
+                        cell.Contents.Add(new TableCellBlock(around));
+                    }
+                    else cell.Contents.Add(new TableCellImage(node));
                 }
                 else children.Add(node);
                 return;
@@ -3140,7 +3170,7 @@ internal static class HtmlDocumentReader
             // The width that fills the containing block leaves room for the svg's own margins.
             var margins = (box.MarginLeftAuto || box.MarginLeft.IsPercent ? 0 : box.MarginLeft.Value)
                 + (box.MarginRightAuto || box.MarginRight.IsPercent ? 0 : box.MarginRight.Value);
-            width = new CssLength(100, IsPercent: true, Fixed: -margins);
+            return box with { Width = new CssLength(100, IsPercent: true, Fixed: -margins), FillsWidth = true };
         }
         return width == box.Width && height == box.Height ? box : box with { Width = width, Height = height };
     }

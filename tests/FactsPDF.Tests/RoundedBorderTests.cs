@@ -195,6 +195,5 @@ public sealed class RoundedBorderTests
     [TestCase("<table style='border-radius:6pt;overflow:clip;border-collapse:collapse'><tr><td>A</table>")]
     [TestCase("<table><tr><td style='border-radius:6pt;overflow:hidden'>A</table>")]
     [TestCase("<hr style='border-radius:4pt'>")]
-    [TestCase("<body style='border-radius:4pt'>A</body>")]
     public void BoxesThatDoNotRoundTheirCornersFail(string html) => Assert.That(Failure(html), Is.EqualTo("FPDF1201"));
 }

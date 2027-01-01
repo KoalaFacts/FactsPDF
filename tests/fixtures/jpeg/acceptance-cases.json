@@ -269,7 +269,7 @@
     },
     {
       "id": "D1-css-height-refusal",
-      "html": "<style>body{margin:0}</style><img src=\"chart\" style=\"height:100%\">",
+      "html": "<style>body{margin:0}</style><img src=\"chart\" style=\"height:-1pt\">",
       "resources": {
         "chart": "rgb-420.jpg"
       },

@@ -373,6 +373,13 @@ internal static class CssDeclarations
                     rootFontSize, style.FontSize, style.Color);
                 return style;
             }
+            // -webkit-match-parent is the parent's alignment with start and end resolved for the parent's direction.
+            if (property == CssProperty.TextAlign && declaration.Value == "-webkit-match-parent")
+            {
+                style.Alignment = parent.Alignment;
+                style.Direction = (byte)(style.Direction & ~TextDirection.AlignMask | TextDirection.PhysicalAlign | parent.Direction & TextDirection.BlockAlign);
+                return style;
+            }
             InlineCss.Apply(style, declaration.Name, declaration.Value, paragraph, inline: false, declaration.Offset);
             // A decoration propagates: a descendant's value adds to the ancestors' lines and never removes them.
             if (property == CssProperty.TextDecoration) style.Decoration |= parent.Decoration;
@@ -501,14 +508,14 @@ internal static class CssDeclarations
     // outside decorations. Paragraphs/headings retain TextStyle margins.
     // Assigns into current, which must be the caller's private copy (see BoxStyle), and returns it.
     internal static BoxStyle ApplyPanelVerticalMargin(BoxStyle current, BoxStyle parent,
-        CssDeclaration declaration, double rootFontSize, double elementFontSize)
+        CssDeclaration declaration, double rootFontSize, double elementFontSize, bool allowNegative = false)
     {
         var wide = declaration.Value is "inherit" or "initial" or "unset";
         // Vertical auto margins compute to zero in normal block flow.
         var auto = declaration.Value == "auto";
         var inherited = declaration.Value == "inherit" ? parent : BoxStyle.Initial;
         var length = wide || auto ? default : CssBoxValues.Length(declaration.Value, declaration.Offset,
-            rootFontSize, allowRem: true, elementFontSize: elementFontSize, allowEm: true);
+            rootFontSize, allowRem: true, elementFontSize: elementFontSize, allowEm: true, allowNegative: allowNegative);
         // Preserve percentage units until the box layout knows the actual
         // containing content width; rem/em have already resolved to points.
         switch (declaration.Property)

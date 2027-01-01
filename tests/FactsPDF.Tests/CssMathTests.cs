@@ -215,11 +215,12 @@ public sealed class CssMathTests
     }
 
     // Viewport units are percentages of the page area: the page size less the margins.
-    [TestCase("width:50vw;height:25vh", "width:130pt;height:90pt")]
-    [TestCase("width:50vmin;height:25vmax", "width:130pt;height:90pt")]
-    [TestCase("width:100vw", "width:260pt")]
-    [TestCase("width:calc(100vw - 20pt)", "width:240pt")]
-    [TestCase("width:50svw;height:50dvh", "width:130pt;height:180pt")]
+    // The page area is 260pt by 360pt: 346 whole pixels by 480, as in Chrome.
+    [TestCase("width:50vw;height:25vh", "width:129.75pt;height:90pt")]
+    [TestCase("width:50vmin;height:25vmax", "width:129.75pt;height:90pt")]
+    [TestCase("width:100vw", "width:259.5pt")]
+    [TestCase("width:calc(100vw - 20pt)", "width:239.5pt")]
+    [TestCase("width:50svw;height:50dvh", "width:129.75pt;height:180pt")]
     [TestCase("width:clamp(50pt, 10vw, 200pt)", "width:50pt")]
     [TestCase("width:min(100vw, 150pt)", "width:150pt")]
     public void ViewportUnitsAreRelativeToThePageArea(string written, string folded)
@@ -239,11 +240,11 @@ public sealed class CssMathTests
     [Test]
     public void ViewportLengthsWorkInFontSizeAndTextIndent()
     {
-        Assert.That(Pdf("<p style='font-size:5vw'>A</p>"), Is.EqualTo(Pdf("<p style='font-size:13pt'>A</p>")));
-        Assert.That(Pdf("<p style='font-size:clamp(8pt, 4vw, 20pt)'>A</p>"), Is.EqualTo(Pdf("<p style='font-size:10.4pt'>A</p>")));
+        Assert.That(Pdf("<p style='font-size:5vw'>A</p>"), Is.EqualTo(Pdf("<p style='font-size:12.975pt'>A</p>")));
+        Assert.That(Pdf("<p style='font-size:clamp(8pt, 4vw, 20pt)'>A</p>"), Is.EqualTo(Pdf("<p style='font-size:10.38pt'>A</p>")));
         // The font shorthand resolves viewport lengths for its size and line height like the longhands.
-        Assert.That(Pdf("<p style='font:5vw/2vw serif'>A</p>"), Is.EqualTo(Pdf("<p style='font:13pt/5.2pt serif'>A</p>")));
-        Assert.That(Pdf("<p style='font:5vmin serif'>A</p>"), Is.EqualTo(Pdf("<p style='font:13pt serif'>A</p>")));
+        Assert.That(Pdf("<p style='font:5vw/2vw serif'>A</p>"), Is.EqualTo(Pdf("<p style='font:12.975pt/5.19pt serif'>A</p>")));
+        Assert.That(Pdf("<p style='font:5vmin serif'>A</p>"), Is.EqualTo(Pdf("<p style='font:12.975pt serif'>A</p>")));
     }
 
     [TestCase("width:calc(10pt+5pt)")]

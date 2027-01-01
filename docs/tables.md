@@ -175,7 +175,8 @@ and those widths with the automatic table layout browsers use:
    within one span, widens the columns it covers: its min-content width is
    shared out over their minimums and maximums exactly as a table width is in
    step 4, and each column keeps the larger minimum; its max-content width then
-   raises their maximums the same way.
+   raises their maximums the same way. The cell's maximum
+   does not raise the maximum of a column that has a length.
 3. The table's content width is its explicit width, or with `width:auto` the
    sum of the column maximums capped at the available width (the table shrinks
    to its content). It never drops below the sum of the minimums: an explicit
@@ -384,8 +385,8 @@ cell's text alignment. Formatting whitespace between items adds no paragraph;
 Cell paragraphs must be explicitly closed and cannot contain another paragraph,
 an image, a list, heading, block container or table.
 
-Cell paragraphs support text styling, `margin-top`/`margin-bottom` and padding on
-all four sides. An unstyled paragraph has Chrome's 1em top and bottom margins (the [user-agent stylesheet](css-stylesheets.md#user-agent-stylesheet)).
+Cell paragraphs support text styling, margins and padding on all four sides, in
+lengths, `em` and `rem`; a percentage or `auto` side margin fails (`FPDF1201`). An unstyled paragraph has Chrome's 1em top and bottom margins (the [user-agent stylesheet](css-stylesheets.md#user-agent-stylesheet)).
 Between occupied items, the larger adjacent margin is used. The first top and
 final bottom margin remain inside the cell: a cell is its own formatting context,
 so no margin collapses through its edges. Empty paragraphs

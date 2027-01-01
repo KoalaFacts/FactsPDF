@@ -733,6 +733,8 @@ internal sealed record BoxStyle
     // Auto is distinguished from an explicit zero without changing legacy lengths.
     public bool MarginLeftAuto { get; set; }
     public bool MarginRightAuto { get; set; }
+    // An svg with only a ratio fills its container: Width is still automatic and follows a height limit.
+    public bool FillsWidth { get; set; }
     // Explicit width includes padding/borders when requested; defaults unchanged.
     public bool BorderBoxSizing { get; set; }
     // Only ordinary block display:none is modelled. The parser removes the

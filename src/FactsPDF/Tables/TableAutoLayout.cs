@@ -194,7 +194,7 @@ internal static class TableAutoLayout
     /// Fills <paramref name="tracks"/> with the automatic column widths and returns the table's used
     /// content width, or throws FPDF1302 when the columns cannot fit the available width.
     /// </summary>
-    internal static double Resolve(TableNode table, double? specifiedWidth, double availableWidth, double[] tracks,
+    internal static double Resolve(TableNode table, double? specifiedWidth, double availableWidth, double room, double[] tracks,
         PdfOptions options, Dictionary<(FontRole Role, int Scalar), (PdfFont? Font, double Width)> resolved,
         CancellationToken cancellation, double? minWidth = null, double? maxWidth = null)
     {
@@ -202,7 +202,7 @@ internal static class TableAutoLayout
         var columns = Collect(table, tracks, options, resolved, cancellation);
         var minimum = 0d;
         for (var i = 0; i < count; i++) minimum += tracks[i];
-        if (minimum > availableWidth + 0.000001)
+        if (minimum > Math.Max(availableWidth, room) + 0.000001)
             throw Geometry(string.Create(CultureInfo.InvariantCulture,
                 $"Automatic table columns need at least {minimum:0.###}pt, but only {availableWidth:0.###}pt is available."),
                 table.SourceOffset);
@@ -260,7 +260,11 @@ internal static class TableAutoLayout
         Distribute(shares, covered, width, constrainedTarget: false);
         for (var i = 0; i < covered.Count; i++)
         {
-            if (raiseMaximums) covered.Maximums[i] = Math.Max(covered.Maximums[i], shares[i]);
+            if (raiseMaximums)
+            {
+                // A column with a length keeps it as its maximum, as in Chrome.
+                if (!covered.Constrained[i]) covered.Maximums[i] = Math.Max(covered.Maximums[i], shares[i]);
+            }
             else
             {
                 covered.Minimums[i] = Math.Max(covered.Minimums[i], shares[i]);

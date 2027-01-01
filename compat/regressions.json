@@ -678,5 +678,25 @@
     "from": "refused",
     "to": "differs",
     "reason": "The color attribute of a font is now accepted. Read as HTML by both, the text, its colours and its lines are the same as Chrome's but for a few pixels of an underline where the text colour changes (an open mismatch)."
+  },
+  "wpt/css/css-borders/border-radius-different-width-001.htm": {
+    "from": "refused",
+    "to": "differs",
+    "reason": "The table of boxes is wider than the page, which was refused and now prints scaled down. The borders have Chrome's shapes; Chrome leaves hairlines between the sides of the last box."
+  },
+  "wpt/css/css-flexbox/table-as-item-fixed-min-width-3.html": {
+    "from": "refused",
+    "to": "differs",
+    "reason": "Refused before because the table is wider than its flex item. A table that is a flex item with a min-width below its min-content width does not push the next item aside yet (an open mismatch)."
+  },
+  "wpt/css/css-sizing/stretch/fixed-table-1.html": {
+    "from": "refused",
+    "to": "differs",
+    "reason": "Refused before because the table is wider than its container. table-layout:fixed does not take effect for width:stretch on a display:table yet (an open mismatch)."
+  },
+  "wpt/css/css-tables/table-intrinsic-size-002.html": {
+    "from": "refused",
+    "to": "differs",
+    "reason": "Refused before because the table is wider than its container. A min-content container does not count the margins of a display:table yet (an open mismatch)."
   }
 }
