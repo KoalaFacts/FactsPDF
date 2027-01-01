@@ -9700,7 +9700,7 @@
     "wpt/css/CSS2/generated-content/content-142.xht": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "display:block is supported only on paragraphs, headings, pre, report panels and rules."
+      "message": "A tbody that is not display:block, flex, grid or none in a table made a block by its display (which a browser wraps in anonymous table boxes) is not supported."
     },
     "wpt/css/CSS2/generated-content/content-143.xht": {
       "outcome": "same"
