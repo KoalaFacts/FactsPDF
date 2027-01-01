@@ -23931,7 +23931,7 @@
       "message": "Report display supports only block, flex, grid and none."
     },
     "wpt/css/CSS2/tables/border-collapse-empty-row.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/CSS2/tables/border-collapse-inherited-001.xht": {
       "outcome": "refused",
@@ -26928,14 +26928,10 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/tables/table-anonymous-block-018.xht": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Horizontal margins on an inline-table are not supported."
+      "outcome": "same"
     },
     "wpt/css/CSS2/tables/table-anonymous-block-019.xht": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Horizontal margins on an inline-table are not supported."
+      "outcome": "same"
     },
     "wpt/css/CSS2/tables/table-anonymous-objects-000.xht": {
       "outcome": "same"
