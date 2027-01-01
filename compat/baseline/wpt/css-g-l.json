@@ -2795,7 +2795,7 @@
     "wpt/css/css-grid/abspos/descendant-static-position-002.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "A flex, grid or multi-column container in right-to-left content is not supported."
+      "message": "A column flex, grid or multi-column container in right-to-left content is not supported."
     },
     "wpt/css/css-grid/abspos/descendant-static-position-003.html": {
       "outcome": "refused",
@@ -2805,7 +2805,7 @@
     "wpt/css/css-grid/abspos/descendant-static-position-004.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "A flex, grid or multi-column container in right-to-left content is not supported."
+      "message": "A column flex, grid or multi-column container in right-to-left content is not supported."
     },
     "wpt/css/css-grid/abspos/grid-abspos-staticpos-align-items-center-large-border-padding.html": {
       "outcome": "refused",
@@ -2940,22 +2940,22 @@
     "wpt/css/css-grid/abspos/grid-abspos-staticpos-align-self-rtl-last-baseline-001.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "A flex, grid or multi-column container in right-to-left content is not supported."
+      "message": "A column flex, grid or multi-column container in right-to-left content is not supported."
     },
     "wpt/css/css-grid/abspos/grid-abspos-staticpos-align-self-rtl-last-baseline-002.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "A flex, grid or multi-column container in right-to-left content is not supported."
+      "message": "A column flex, grid or multi-column container in right-to-left content is not supported."
     },
     "wpt/css/css-grid/abspos/grid-abspos-staticpos-align-self-rtl-last-baseline-003.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "A flex, grid or multi-column container in right-to-left content is not supported."
+      "message": "A column flex, grid or multi-column container in right-to-left content is not supported."
     },
     "wpt/css/css-grid/abspos/grid-abspos-staticpos-align-self-rtl-last-baseline-004.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "A flex, grid or multi-column container in right-to-left content is not supported."
+      "message": "A column flex, grid or multi-column container in right-to-left content is not supported."
     },
     "wpt/css/css-grid/abspos/grid-abspos-staticpos-align-self-safe-001.html": {
       "outcome": "refused",
@@ -3180,7 +3180,7 @@
     "wpt/css/css-grid/abspos/grid-positioned-items-background-rtl-001.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "A flex, grid or multi-column container in right-to-left content is not supported."
+      "message": "A column flex, grid or multi-column container in right-to-left content is not supported."
     },
     "wpt/css/css-grid/abspos/orthogonal-positioned-grid-items-001.html": {
       "outcome": "refused",
@@ -3469,7 +3469,7 @@
     "wpt/css/css-grid/abspos/positioned-grid-items-025.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "A flex, grid or multi-column container in right-to-left content is not supported."
+      "message": "A column flex, grid or multi-column container in right-to-left content is not supported."
     },
     "wpt/css/css-grid/abspos/positioned-grid-items-negative-indices-001.html": {
       "outcome": "refused",
@@ -4653,7 +4653,7 @@
     "wpt/css/css-grid/grid-items/grid-item-direction-rtl-001.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "A flex, grid or multi-column container in right-to-left content is not supported."
+      "message": "A column flex, grid or multi-column container in right-to-left content is not supported."
     },
     "wpt/css/css-grid/grid-items/grid-item-margins-and-writing-modes-001.html": {
       "outcome": "refused",
@@ -11982,7 +11982,7 @@
     "wpt/css/css-inline/initial-letter/Initial-letter-breaking-rtl.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "A flex, grid or multi-column container in right-to-left content is not supported."
+      "message": "A column flex, grid or multi-column container in right-to-left content is not supported."
     },
     "wpt/css/css-inline/initial-letter/Initial-letter-breaking-vlr.html": {
       "outcome": "refused",
