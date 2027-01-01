@@ -57,6 +57,41 @@ internal static class HtmlDocumentReader
         };
     }
 
+    // An absolutely positioned img: the box that is placed, which takes its position, margins and the percentage
+    // widths that refer to the containing block, and the picture as the block that fills it.
+    private static (BoxStyle Holder, BoxStyle Picture) AbsoluteImage(BoxStyle box, int offset)
+    {
+        if (box.Height is { IsPercent: true } || box.MinHeight is { IsPercent: true } || box.MaxHeight is { IsPercent: true })
+            throw new FactsPdfException("FPDF1202", "A percentage height on an absolutely positioned img is not supported.", offset);
+        var percent = box.Width is { IsPercent: true } || box.MinWidth is { IsPercent: true } || box.MaxWidth is { IsPercent: true };
+        if (percent && (box.PaddingLeft.Value != 0 || box.PaddingRight.Value != 0 || box.BorderLeft.EffectiveWidth != 0 || box.BorderRight.EffectiveWidth != 0
+                || box.PaddingLeft.IsPercent || box.PaddingRight.IsPercent))
+            throw new FactsPdfException("FPDF1202", "A percentage width on an absolutely positioned img with padding or borders is not supported.", offset);
+        if (box.InsetLeft is not null && box.InsetRight is not null && box.Width is null)
+            throw new FactsPdfException("FPDF1202", "An absolutely positioned img with left and right and no width is not supported.", offset);
+        if (box.InsetTop is not null && box.InsetBottom is not null && box.Height is null)
+            throw new FactsPdfException("FPDF1202", "An absolutely positioned img with top and bottom and no height is not supported.", offset);
+        var full = new CssLength(100, true);
+        var holder = BoxStyle.Initial with
+        {
+            Offsets = box.Offsets,
+            MarginTop = box.MarginTop, MarginRight = box.MarginRight, MarginBottom = box.MarginBottom, MarginLeft = box.MarginLeft,
+            MarginLeftAuto = box.MarginLeftAuto, MarginRightAuto = box.MarginRightAuto,
+            Width = box.Width is { IsPercent: true } ? box.Width : null,
+            MinWidth = box.MinWidth is { IsPercent: true } ? box.MinWidth : null,
+            MaxWidth = box.MaxWidth is { IsPercent: true } ? box.MaxWidth : null,
+        };
+        var picture = box with
+        {
+            Offsets = BoxOffsets.Initial, DisplayBlock = true, Float = BoxFloat.None,
+            MarginTop = default, MarginRight = default, MarginBottom = default, MarginLeft = default, MarginLeftAuto = false, MarginRightAuto = false,
+            Width = box.Width is { IsPercent: true } ? full : box.Width,
+            MinWidth = box.MinWidth is { IsPercent: true } ? full : box.MinWidth,
+            MaxWidth = box.MaxWidth is { IsPercent: true } ? full : box.MaxWidth,
+        };
+        return (holder, picture);
+    }
+
     private sealed class OuterParagraph(Paragraph? current, bool anonymous, BoxStyle? padding, bool trimLeading, TableCellText? lastCellText)
     {
         internal readonly Paragraph? Current = current;
@@ -93,6 +128,7 @@ internal static class HtmlDocumentReader
         TextStyle parent, bool atomic = false)
     {
         internal readonly TextStyle Parent = parent;
+        internal bool After { get; init; }
         internal readonly bool Atomic = atomic;
         internal readonly HtmlAttributes Attributes = attributes;
         internal readonly bool Block = block;
@@ -1058,7 +1094,12 @@ internal static class HtmlDocumentReader
             for (var i = 0; i < ancestors.Length; i++) ancestors[i] = stack[i].SourceOffset;
             var absolute = new AbsoluteBox(node, between?.ToArray(), box.FixedPosition && host == 0,
                 sheets.LastMarginAuto(CssProperty.MarginTop), sheets.LastMarginAuto(CssProperty.MarginBottom),
-                PlaceInStack(box, offset), ancestors, offset);
+                PlaceInStack(box, offset), ancestors, offset)
+            {
+                // Nothing stands before it in its containing block: the flow would put it at the top of the content box.
+                StaticTop = host > 0 && host == stack.Count - 1 && stack[host].ChildStart == children.Count && current is null
+                    && stack[host].BoxStyle.PaddingTop is { IsPercent: false } above ? above.Value : null
+            };
             var boxes = result.Absolutes ??= new();
             boxes.All.Add(absolute);
             if (host == 0) boxes.OnPage.Add(absolute);
@@ -1299,7 +1340,10 @@ internal static class HtmlDocumentReader
                     || content[0] != '"' || !content.AsSpan(1).IsWhiteSpace() || content.Length > 1 && style.PreserveSpaces))
                 throw new FactsPdfException("FPDF1201",
                     "display:table on ::before or ::after is supported only as the blank box of a clearfix (content \"\" or spaces) in a report panel outside tables, lists and flex or grid containers.", offset);
-            var block = box.HasItems || display is "block" or "flex" || clearfix;
+            // An absolutely positioned box is a block box whatever its display.
+            var outOfFlow = sheets.PseudoOutOfFlow && !clearfix && display is not "flex";
+            var block = box.HasItems || display is "block" or "flex" || clearfix || outOfFlow;
+            if (outOfFlow) display = "block";
             if (display is not (null or "block" or "flex" or "inline" or "inline-block" or "table"))
                 throw new FactsPdfException("FPDF1201",
                     "::before and ::after support only display inline, inline-block, block, flex or none, and table for a clearfix.", offset);
@@ -1338,6 +1382,13 @@ internal static class HtmlDocumentReader
                 throw new FactsPdfException("FPDF1202", "Computed font size is outside the supported range.", offset);
             if (generatedStyle.RightToLeft != style.RightToLeft || generatedStyle.RightToLeft && generatedBox.HasItems)
                 throw new FactsPdfException("FPDF1201", "A flex ::before or ::after box in right-to-left content, or a ::before or ::after box with a direction of its own, is not supported.", offset);
+            if (generatedBox.Effects.CreatesStackingContext && !generatedBox.AbsolutePosition)
+                throw new FactsPdfException("FPDF1201", "opacity and transforms on a ::before or ::after box are supported only on an absolutely positioned one.", offset);
+            if (block && generatedBox.RelativePosition)
+                throw new FactsPdfException("FPDF1201", "position:relative on a ::before or ::after box is not supported.", offset);
+            if (generatedBox.AbsolutePosition && (!outOfFlow || box.HasItems))
+                throw new FactsPdfException("FPDF1202",
+                    "position:absolute or fixed on ::before or ::after is supported on a box that is not a flex container and not in one, with the position written without var().", offset);
             if (clearfix)
             {
                 if (generatedBox.MarginTop.Value != 0 || generatedBox.MarginBottom.Value != 0
@@ -1348,7 +1399,7 @@ internal static class HtmlDocumentReader
                         "The display:table box of a clearfix supports no margins, padding, borders, background, height or float.", offset);
                 return new PendingPseudo(true, "\"", generatedStyle, generatedBox with { Floats = FloatRole.Barrier }, offset, path[^1].Attributes, style);
             }
-            return new PendingPseudo(block, content, generatedStyle, generatedBox, offset, path[^1].Attributes, style, atomic);
+            return new PendingPseudo(block, content, generatedStyle, generatedBox, offset, path[^1].Attributes, style, atomic) { After = pseudo == CssPseudoElement.After };
         }
         // The ::marker of the open element (the last entry of path): its text style, the item's with the
         // marker's own color, font and spacing, and its content, or null when no ::marker rule changes either.
@@ -1415,6 +1466,7 @@ internal static class HtmlDocumentReader
             };
             return pseudo.Background is { } background ? styled with { TextBackground = background } : styled;
         }
+        var readOffset = 0;
         // Places a pseudo-element box: applies its own counter properties, evaluates its content against
         // the counters in scope (the stack's innermost frame is its originating element) and builds the
         // inline text or block box. Done once; ::after is realised when its element closes.
@@ -1458,6 +1510,15 @@ internal static class HtmlDocumentReader
                 var paragraph = new Paragraph(pseudo.Style, pseudo.Offset) { IsAnonymous = true };
                 paragraph.Runs.Add(new(text, pseudo.Style, false, pseudo.Offset));
                 node.Add(paragraph);
+            }
+            if (pseudo.Box.AbsolutePosition)
+            {
+                // Its place in the paint order: right after its element's start for ::before, after everything in
+                // the element for ::after. Neither is the offset of another element.
+                if (suppressed == 0 && !InHiddenSubtree())
+                    PlaceOutOfFlow("div", node with { BoxStyle = pseudo.Box with { Float = BoxFloat.None } }, pseudo.Style, pseudo.Box,
+                        pseudo.After ? Math.Max(pseudo.Offset + 2, readOffset - 1) : pseudo.Offset + 1);
+                return pseudo.Result = null;
             }
             return pseudo.Result = pseudo.Atomic ? new GeneratedAtom(node) : node;
         }
@@ -1893,6 +1954,7 @@ internal static class HtmlDocumentReader
         for (var t = 0; t < tokens.Count; t++)
         {
             var token = tokens[t];
+            readOffset = token.Offset;
             cancellation.ThrowIfCancellationRequested();
             if (token.Kind == HtmlTokenKind.Start) sheets.InHiddenSubtree = !options.Strict && (suppressed > 0 || InHiddenSubtree());
             if (fosterTag is not null)
@@ -2007,12 +2069,23 @@ internal static class HtmlDocumentReader
                 && (table is null || cellBlocks > 0) && stack[^1].Box is { BoxStyle.HasItems: true };
             if (token.Kind == HtmlTokenKind.Start && !token.SelfClosing && !blockTable && (IsCustomElement(name) || spanItem
                 || (InlineDisplayHost(name) || InlinedBlockHost(name))
-                    && (sheets.HasDisplayRules || CssStylesheets.CouldShowElement((token as StyledHtmlToken)?.InlineDeclarations ?? default))))
+                    && (sheets.HasDisplayRules || CssStylesheets.CouldShowElement((token as StyledHtmlToken)?.InlineDeclarations ?? default))
+                || InlineDisplayHost(name) && !IsCustomElement(name)
+                    && (sheets.HasOutOfFlowRules || CssStylesheets.PlacesOutOfFlow((token as StyledHtmlToken)?.InlineDeclarations ?? default))))
             {
                 preRead = CssElement.From(token, t);
                 path.Add(preRead.Value);
                 var authorDisplay = sheets.AuthorDisplay(path, (token as StyledHtmlToken)?.InlineDeclarations ?? default);
+                // An absolutely positioned inline element is a block box: read as a div, like a flex item.
+                // Only as the child of a block with no line open, and not when empty (an empty one paints nothing).
+                var lifted = InlineDisplayHost(name) && !IsCustomElement(name) && suppressed == 0 && table is null
+                    && current is null && stack[^1].Box is not null
+                    && !(t + 1 < tokens.Count && tokens[t + 1].Kind == HtmlTokenKind.End)
+                    && authorDisplay is null or "inline" or "block"
+                    && (sheets.HasOutOfFlowRules || CssStylesheets.PlacesOutOfFlow((token as StyledHtmlToken)?.InlineDeclarations ?? default))
+                    && sheets.AuthorOutOfFlow(path, (token as StyledHtmlToken)?.InlineDeclarations ?? default);
                 path.RemoveAt(path.Count - 1);
+                if (lifted) { spanItem = true; authorDisplay = authorDisplay == "block" ? "block" : null; }
                 if (authorDisplay == "none" && IsCustomElement(name))
                 {
                     // display:none removes the whole subtree, unread, as it does for datalist.
@@ -2629,7 +2702,7 @@ internal static class HtmlDocumentReader
             if (name == "br") { path.RemoveAt(path.Count - 1); if (!boxStyle.DisplayNone) Add("", parent, true); continue; }
             if (stack.Count - impliedOpen > options.MaxDepth) throw new FactsPdfException("FPDF1003", "Nesting limit exceeded.", token.Offset);
             if (token.Kind == HtmlTokenKind.Start && !implied && boxStyle.AbsolutePosition && !boxStyle.DisplayNone && suppressed == 0
-                && !InHiddenSubtree() && !InClosedDetails(firstSummary))
+                && name != "img" && !InHiddenSubtree() && !InClosedDetails(firstSummary))
             {
                 var absoluteEnd = EndOfElement(tokens, t, name, null);
                 if (AbsentAbsoluteBox(boxStyle, sheets, tokens, t, absoluteEnd))
@@ -2676,7 +2749,7 @@ internal static class HtmlDocumentReader
                 {
                     if (name != "table" && !ListTag(name) && !ParagraphTag(name) && !Container(name))
                         throw new FactsPdfException("FPDF1202",
-                            $"position:{(boxStyle.FixedPosition ? "fixed" : "absolute")} is supported on blocks, paragraphs, lists and tables, not on {source}; wrap it in a div.", token.Offset);
+                            $"position:{(boxStyle.FixedPosition ? "fixed" : "absolute")} is supported on blocks, paragraphs, lists, tables and images, not on {source}; wrap it in a div.", token.Offset);
                     outOfFlow = true;
                     atomic = false;
                     boxStyle = boxStyle with { Float = BoxFloat.None };
@@ -2897,6 +2970,24 @@ internal static class HtmlDocumentReader
                     : (svgImages ??= new(options, cancellation)).Draw(image, resourceName, ref boxStyle, path.Exists(open => open.Name is "td" or "th"), token.Offset);
                 if (drawing is not null) drawing.IsImage = true;
                 if (boxStyle.Float != BoxFloat.None) throw new FactsPdfException("FPDF1201", CssStylesheets.FloatHosts, token.Offset);
+                if (boxStyle.RelativePosition)
+                    throw new FactsPdfException("FPDF1201", "position:relative on an img is not supported; put it on a div around the image.", token.Offset);
+                if (boxStyle.AbsolutePosition)
+                {
+                    var shown = !boxStyle.DisplayNone && suppressed == 0 && !InHiddenSubtree() && !InClosedDetails(false);
+                    var (placed, picture) = AbsoluteImage(boxStyle, token.Offset);
+                    var pictureNode = new ImageNode(image, style, picture, token.Offset, token.Attributes.GetValueOrDefault("alt"), drawing);
+                    if (shown)
+                    {
+                        if (picture.Effects.Opacity < 1 && (drawing is not null || picture.HasPaint))
+                            throw new FactsPdfException("FPDF1201",
+                                "opacity is supported on a JPEG or PNG image without a background, border, outline or shadow of its own; put it on a div around the image.", token.Offset);
+                        var holderNode = new BlockNode("div", style, placed, token.Offset);
+                        holderNode.Add(pictureNode);
+                        PlaceOutOfFlow("div", holderNode, style, placed, token.Offset);
+                    }
+                    path.RemoveAt(path.Count - 1); continue;
+                }
                 AddReplaced(new ImageNode(image, style, boxStyle, token.Offset, token.Attributes.GetValueOrDefault("alt"), drawing),
                     name, token.Offset);
                 path.RemoveAt(path.Count - 1); continue;
@@ -3080,6 +3171,7 @@ internal static class HtmlDocumentReader
         }
         // The end of the input closes every element: HtmlImpliedElements has written the end tags of
         // all but body and html, which close here.
+        readOffset = html.Length;
         while (table is null && stack.Count > 1 && stack[^1].Name is "p" or "body" or "html")
         {
             Close(); // attach under the correct parent BEFORE popping

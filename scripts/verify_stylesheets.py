@@ -365,7 +365,7 @@ def main():
         run('qpdf', '--check', short_pdf)
 
         bad = temp / 'invalid.html'
-        bad.write_text("<p style='margin:-1mm'>Invalid negative margin</p>", encoding='utf-8')
+        bad.write_text("<p style='margin-top:-1%'>Invalid negative margin</p>", encoding='utf-8')
         sample_pdf.write_bytes(b'keep-existing')
         proc = subprocess.run([str(exe), str(bad), str(sample_pdf), '--overwrite'],
                               capture_output=True, timeout=120)
@@ -691,7 +691,7 @@ def main():
             if phrase not in text:
                 raise AssertionError('Native rem margin report lost text: ' + phrase)
         bad, dest = temp / 'bad.html', temp / 'existing.pdf'
-        for declaration, code in (('margin:-1rem', b'FPDF1202'),
+        for declaration, code in (('padding:-1rem', b'FPDF1202'),
                                   ('margin-left:1rex', b'FPDF1202')):
             bad.write_text("<p style='" + declaration + "'>Keep existing</p>", encoding='utf-8')
             dest.write_bytes(b'keep-existing')
@@ -875,7 +875,7 @@ def main():
         for html, code in (
             ("<section style='margin-top:auto'>A</section>", b'FPDF1202'),
             ("<article style='margin-bottom:-10%'>A</article>", b'FPDF1202'),
-            ("<div style='margin-top:-1pt'>A</div>", b'FPDF1202'),
+            ("<div style='margin-top:-1%'>A</div>", b'FPDF1202'),
             ("<html style='margin-top:4pt'>A</html>", b'FPDF1201')
         ):
             bad.write_text(html, encoding='utf-8')
@@ -1091,7 +1091,7 @@ def main():
         destination = temp / 'existing.pdf'
         for html, code in (
             ("<pre>Invalid<hr></pre>", b'FPDF1101'),
-            ("<hr style='margin-top:-2pt'>", b'FPDF1202')
+            ("<hr style='margin-top:-2%'>", b'FPDF1202')
         ):
             bad.write_text(html, encoding='utf-8')
             destination.write_bytes(b'previous-report')
@@ -1134,7 +1134,7 @@ def main():
         for html, code in (
             ("<section style='margin-block:0 auto'>A</section>", b'FPDF1202'),
             ("<section style='padding-inline:env(x)'>A</section>", b'FPDF1202'),
-            ("<section style='margin-block:-1pt'>A</section>", b'FPDF1202'),
+            ("<section style='margin-block:-1%'>A</section>", b'FPDF1202'),
             ("<html style='margin-inline:4pt'>A</html>", b'FPDF1201')
         ):
             bad.write_text(html, encoding='utf-8')
@@ -1218,7 +1218,7 @@ def main():
         existing = temp / 'existing.pdf'
         for html, code in (
             ("<ol><blockquote>Bad list nesting</blockquote></ol>", b'FPDF1101'),
-            ("<blockquote style='margin-top:-2pt'>Bad margin</blockquote>", b'FPDF1202')
+            ("<blockquote style='margin-top:-2%'>Bad margin</blockquote>", b'FPDF1202')
         ):
             bad.write_text(html, encoding='utf-8')
             existing.write_bytes(b'previous-quote-report')

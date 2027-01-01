@@ -221,7 +221,8 @@ public sealed class AbsolutePositionTests
         var page = Layout($"<div style='display:flex'><div style='flex:none;width:30pt'>A</div><div class=p style='flex:none;overflow:hidden'>{box}</div></div>").Single();
         var clip = page.Clips[Box(page).Clip - 1];
         Assert.That((clip.X, clip.Top, clip.Width, clip.Height), Is.EqualTo((56d, 26d, 120d, 80d)).Within(0.01));
-        Refused($"<div style='display:flex'><div style='overflow:hidden'><div style='position:relative'>A</div>{box}</div></div>", "right or bottom edge", "FPDF1302");
+        // That clip is not around a box whose containing block is the page area: it reaches past the right edge.
+        Assert.That(Layout($"<div style='display:flex'><div style='overflow:hidden'><div style='position:relative'>A</div>{box}</div></div>").Single().LayoutRight, Is.EqualTo(320).Within(0.01));
     }
 
     [Test]
@@ -243,20 +244,70 @@ public sealed class AbsolutePositionTests
         else Assert.DoesNotThrow(() => Layout(body));
     }
 
-    [TestCase("<div class=a>A</div>", "without top or bottom")]
+    [TestCase("<p>B</p><div class=a>A</div>", "without top or bottom")]
+    [TestCase("<div class=p><div class=a style='left:0'>A</div></div>", "without top or bottom")]
     [TestCase("<div class=a style='top:0;z-index:-1'>A</div>", "negative z-index")]
     [TestCase("<p>A <span class=a style='top:0'>B</span></p>", "not on span")]
+    [TestCase("<div class=p>A <span class=a style='top:0'>B</span></div>", "not on span")]
     [TestCase("<table><tr><td><div class=a style='top:0'>B</div></table>", "position:absolute")]
     [TestCase("<p>A <span style='position:relative'>B</span></p><span style='position:relative'><div class=a style='top:0'>B</div></span>", "", "FPDF1201")]
     [TestCase("<div style='columns:2'><div class=p><div class=a style='top:0'>B</div></div></div>", "columns")]
     [TestCase("<div class=p><div class=a style='top:0;opacity:.5'><div class=a style='top:0'>B</div></div></div>", "translucent")]
     [TestCase("<div style='height:220pt'></div><div style='display:flex'><div style='position:relative'>A<br>B<br>C<br>D<br>E<br>F<div class=a style='top:0;left:0'>B</div></div></div>", "pages")]
-    [TestCase("<div style='display:flex'><div class=p><div class=a style='top:0;left:190pt;width:20pt;height:9pt'></div></div></div>", "right or bottom edge", "FPDF1302")]
     [TestCase("<div class=p><div class=a style='top:0;left:0'><div class=a style='top:0;left:0'>B</div><div style='position:relative'>C</div></div></div>", "inside another one", "FPDF1201")]
     [TestCase("<div class=p><div style='opacity:.5'><div class=a style='top:0'>B</div></div></div>", "translucent")]
-    [TestCase("<div class=a style='top:0;left:190pt;width:20pt;height:9pt'></div>", "right or bottom edge", "FPDF1302")]
-    [TestCase("<div class=a style='top:255pt;left:0;width:20pt;height:9pt'></div>", "right or bottom edge", "FPDF1302")]
+    [TestCase("<div class=a style='top:255pt;left:0;width:20pt;height:9pt'></div>", "bottom edge", "FPDF1302")]
     [TestCase("<div style='position:relative'><div class=a style='top:0;left:0'>B</div></div><p>A</p>", "empty containing block")]
     [TestCase("<div style='position:relative'><p style='height:200pt'>A</p><p style='height:200pt'>B</p><div class=a style='top:0;left:0'>B</div></div>", "spans pages")]
     public void WhatCannotBePlacedLikeChromeFails(string body, string message, string code = "FPDF1202") => Refused(body, message, code);
+
+    // Read from Chrome: with no top and no bottom the first box of its containing block starts at the top of the content box.
+    [TestCase("width:20pt;height:10pt", 36, 36)]
+    [TestCase("width:20pt;height:10pt;margin-top:4pt", 36, 40)]
+    public void ABoxWithoutTopAndBottomThatIsFirstInItsContainingBlockStartsWhereItsContentDoes(string style, double x, double top)
+    {
+        var box = Box(Layout($"<div class=p><div class=a style='{style}'></div>text</div>").Single());
+        Assert.That(new[] { box.X, box.Top }, Is.EqualTo(new[] { x, top }).Within(0.001));
+    }
+
+    // ::before and ::after with position:absolute are block boxes placed like any other (compared with Chrome).
+    [TestCase("before", "content:'';top:5pt;left:7pt;width:20pt;height:10pt", 33, 31, 20, 10)]
+    [TestCase("after", "content:'';bottom:5pt;right:7pt;width:20pt;height:10pt", 119, 91, 20, 10)]
+    [TestCase("before", "content:'';top:0;left:15pt;right:0;height:10pt", 41, 26, 105, 10, TestName = "a generated box stretched by left and right")]
+    public void AGeneratedBoxIsPlacedInThePaddingBoxOfItsElement(string pseudo, string style, double x, double top, double width, double height)
+    {
+        var box = Box(Layout($"<style>.p::{pseudo}{{position:absolute;background:#abc;{style}}}</style><div class=p>text</div>").Single());
+        Assert.That(new[] { box.X, box.Top, box.Width, box.Height }, Is.EqualTo(new[] { x, top, width, height }).Within(0.001));
+    }
+
+    [Test]
+    public void AGeneratedBoxTakesItsTextAndLeavesTheFlowAsItWas()
+    {
+        var with = Layout("<style>.p::after{content:'note';position:absolute;right:0;bottom:0}</style><div class=p>text</div><p>after</p>").Single();
+        var without = Layout("<div class=p>text</div><p>after</p>").Single();
+        Assert.That(with.Runs.Select(run => run.Text), Is.EquivalentTo(new[] { "text", "after", "note" }));
+        Assert.That(with.Runs.Single(run => run.Text == "after").Baseline, Is.EqualTo(without.Runs.Single(run => run.Text == "after").Baseline));
+    }
+
+    [TestCase("<style>.p::before{content:'';position:relative;top:2pt;display:block}</style><div class=p>x</div>", "FPDF1201")]
+    [TestCase("<style>.p::before{content:'';display:block;opacity:.5;height:5pt}</style><div class=p>x</div>", "FPDF1201")]
+    [TestCase("<style>span::before{content:'';position:absolute;top:0}</style><div class=p><span>x</span></div>", "FPDF1201")]
+    [TestCase("<style>.p::after{content:'';position:absolute;top:0;display:inline}</style><div class=p>x</div>", "FPDF1202")]
+    public void AGeneratedBoxThatIsNotLaidOutFails(string body, string code) =>
+        Assert.That(Assert.Throws<FactsPdfException>(() => Layout(body))!.Code, Is.EqualTo(code));
+
+    // A box past the right edge of the page area is layout overflow like any block's, which shrinks the page as
+    // Chrome does (compared with Chrome on a template whose boxes are wider than the page).
+    [TestCase("<div class=a style='top:0;left:190pt;width:20pt;height:9pt'></div>", 230)]
+    [TestCase("<div style='display:flex'><div class=p><div class=a style='top:0;left:190pt;width:20pt;height:9pt'></div></div></div>", 236)]
+    public void ABoxPastTheRightEdgeOfThePageAreaWidensTheLayout(string body, double right) =>
+        Assert.That(Layout(body).Single().LayoutRight, Is.EqualTo(right).Within(0.01));
+
+    [Test]
+    public void AnInlineElementIsPlacedAsABlock()
+    {
+        var page = Layout("<div class=p><span class=a style='bottom:0;right:0;width:20pt;height:10pt'>x</span>text</div>").Single();
+        var box = Box(page);
+        Assert.That(new[] { box.X, box.Top, box.Width, box.Height }, Is.EqualTo(new[] { 126d, 96, 20, 10 }).Within(0.001));
+    }
 }

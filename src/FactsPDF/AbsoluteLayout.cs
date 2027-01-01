@@ -23,6 +23,10 @@ internal sealed class AbsoluteBox(BlockChild child, BoxStyle[]? between, bool fi
     internal readonly int SourceOffset = sourceOffset;
     internal readonly StackPlace Stack = stack;
 
+    /// <summary>With no top and no bottom, where the flow would put its top margin edge, from the top of its containing
+    /// block's padding box. Null when that place is not known.</summary>
+    internal double? StaticTop { get; init; }
+
     /// <summary>Whether a box inside this one has a z-index that this one, without a z-index, does not contain.</summary>
     internal bool HoldsLevels { get; set; }
 
@@ -157,8 +161,8 @@ internal static partial class FlexLayout
         double? left = Inset(source.InsetLeft, width), right = Inset(source.InsetRight, width),
             top = Inset(source.InsetTop, height), bottom = Inset(source.InsetBottom, height);
         if (top is null && bottom is null)
-            throw new FactsPdfException("FPDF1202",
-                "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom.", offset);
+            top = (left is null && right is null ? absolute.StaticTop : null) ?? throw new FactsPdfException("FPDF1202",
+                "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom.", offset);
 
         // Percentages refer to the padding box of the containing block, vertical margins and padding to its width.
         var style = source with

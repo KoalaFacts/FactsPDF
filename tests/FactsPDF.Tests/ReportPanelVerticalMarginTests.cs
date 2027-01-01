@@ -136,7 +136,7 @@ public sealed class ReportPanelVerticalMarginTests
     }
 
     [TestCase("<div style='margin-top:auto'>A</div>", "FPDF1202")]
-    [TestCase("<article style='margin-top:-1pt'>A</article>", "FPDF1202")]
+    [TestCase("<article style='margin-top:-1%'>A</article>", "FPDF1202")]
     [TestCase("<article style='margin-top:env(x)'>A</article>", "FPDF1202")]
     [TestCase("<div style='margin:15000pt 0'>A</div>", "FPDF1202")]
     [TestCase("<ul style='margin-top:4%'><li>A</li></ul>", "FPDF1201")]
@@ -158,7 +158,7 @@ public sealed class ReportPanelVerticalMarginTests
         const string updated = stylesheet +
             "<div class='panel' style='padding:2pt;background:blue'><p style='margin:0'>BASE</p></div>";
         Assert.That(Render(updated), Is.EqualTo(Render(original)));
-        Reject("<style>section{margin-top:-2pt;margin-top:0}</style><section>A</section>", "FPDF1202");
+        Reject("<style>section{margin-top:-2%;margin-top:0}</style><section>A</section>", "FPDF1202");
     }
 
     [TestCase("p")]

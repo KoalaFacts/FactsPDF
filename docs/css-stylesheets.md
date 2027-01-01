@@ -2005,14 +2005,17 @@ the box's ink out of the page area; and the paint-order overlaps above (all `FPD
 
 ## Absolute and fixed positioning
 
-`position:absolute` and `position:fixed` take a block, a paragraph or heading, a list or a table out of the flow and
-place it as Chrome does:
+`position:absolute` and `position:fixed` take a block, a paragraph or heading, a list, a table, an image, an inline
+element (`span`, `a`, `b`, which becomes a block box; only one with content, written in a block before or after its
+text lines, not within one) or the `::before` or `::after` box of a report panel out of the
+flow and place it as Chrome does:
 
 - The containing block is the padding box of the nearest ancestor with `position:relative` or `absolute`, or a
   transform. Without one it is the page area of the first page, cut down to whole CSS pixels; a `fixed` box is printed
   on every page. Where that ancestor is a grid and the box has a `grid-row`, `grid-column` or `grid-area`, Chrome
   uses the grid area instead, which fails with `FPDF1202`.
-- `top` or `bottom` is required. Offsets and percentages, `inset`, `width`, `height` and their limits, opposite offsets
+- `top` or `bottom` is required, except on a box without `left` and `right` that nothing precedes in its containing
+  block, which starts at the top left of that block's content box as the flow would put it. Offsets and percentages, `inset`, `width`, `height` and their limits, opposite offsets
   that stretch the box, auto margins that share the free space, and shrink-to-fit widths follow CSS 2.1 sections 10.3.7
   and 10.6.4. Without `left` and `right` the box starts where the flow would put it. Vertical auto margins need
   `Strict = false`, as on every block.
@@ -2022,11 +2025,19 @@ place it as Chrome does:
   placed where that part lands on the page, and `overflow` boxes inside the part clip it too.
 - The PDF of a document with such boxes is untagged.
 
+An absolutely positioned `img` is a block box of its own size; a percentage width refers to the containing block, and
+a percentage height, or opposite offsets without a size between them, fail `FPDF1202`. A generated box takes `content`
+text or `""`, its own `opacity` and `transform`, and is painted after its element's start (`::before`) or after
+everything in the element (`::after`); `position:relative`, and `opacity` or a transform on one that stays in the flow,
+fail `FPDF1201`.
+
 Text beyond the page area is kept, where Chrome cuts it off. Failing with `FPDF1201`, `FPDF1202` or `FPDF1302`: a box
-without `top` and `bottom`; a negative `z-index`; a box on or inside inline text, a table, an inline-block or columns; a
+without `top` and `bottom` that something precedes in its containing block or that sets `left` or `right`; an inline element whose `display` is
+`inline-block`, `inline-flex` or `inline-grid`; a generated box of an inline element or with a `display` other than
+`block`; a negative `z-index`; a box on or inside inline text, a table, an inline-block or columns; a
 containing block that is empty or spans pages, or lies in a row of items or floats split between pages; a translucent
 box between the two; a box inside a translucent or transformed absolutely positioned one, or inside one that holds a
-later positioned, translucent or transformed element; right-to-left content; a box past the right or bottom edge of the page area, where Chrome would shrink the page
+later positioned, translucent or transformed element; right-to-left content; a box past the bottom edge of the page area, a fixed box or a shadow or text past the right edge (an absolute box whose own edge passes the right edge shrinks the page as any wide block does), where Chrome would shrink the page
 or add one; and a box that a later positioned, translucent or transformed element covers. Pinned by
 `AbsolutePositionTests`.
 
@@ -3657,6 +3668,12 @@ AOT. Source `0518b51d7a34457798c748db6753c4270ce20996` adds `PercentagePanelMarg
 native `verify_stylesheets.py` acceptance block. Exact final-head CI,
 independent review, human reference approval, private software and
 commercial distribution rights are **separate**.
+
+## Negative vertical margins on blocks
+
+`margin-top` and `margin-bottom` take a negative length on a rule (`hr`) and on a report panel (`div`, `section`, `article`, `header`, `footer`, `blockquote` and the like) in block flow outside lists and tables: a label pulled up over a rule, a block moved up under the one before it. Adjoining margins collapse to the largest positive one plus the most negative one (CSS 2.1 section 8.3.1), through the edges of boxes without padding or borders as positive margins do. Inside a flex or grid item, a float or an absolutely positioned box, a box may be pulled above the top edge of that part. What is pulled over the content before it must paint only text: a background, a border or an image pulled there, or text pulled onto text, fails `FPDF1302`, because its place in the paint order is not modelled.
+
+Still refused: a negative percentage (`FPDF1202`); a negative vertical margin on a paragraph or heading, a list, a list item, a table, an image, `body`, a flex or grid container or item, a float or an absolutely positioned box (`FPDF1202`, `FPDF1201` or `FPDF1302`); a negative margin next to or after a page break (`FPDF1302`); and a box pulled above the top of the page area (`FPDF1302`). Pinned by `NegativeMarginTests`.
 
 ## Negative horizontal margins on blocks
 

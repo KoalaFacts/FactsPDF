@@ -553,11 +553,6 @@
     "code": "FPDF1101",
     "reason": "A block inside a paragraph, heading or pre (p, h1-h6, pre) would split that element into anonymous blocks, which is not supported yet; close the element before the block."
   },
-  "html.hr/hr-neg-margin": {
-    "outcome": "refused",
-    "code": "FPDF1202",
-    "reason": "Box length is outside the bounded nonnegative range."
-  },
   "html.hr/hr-only-li": {
     "outcome": "refused",
     "code": "FPDF1201",

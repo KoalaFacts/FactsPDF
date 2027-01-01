@@ -209,7 +209,7 @@ public sealed class ReportPrintSpacingTests
         using var target = new MemoryStream();
         target.Write("still intact"u8);
         var error = Assert.Throws<FactsPdfException>(() =>
-            PdfConverter.Convert("<style>.unmatched{margin:-1mm}</style><p>safe</p>", target, Page));
+            PdfConverter.Convert("<style>.unmatched{margin:-1%}</style><p>safe</p>", target, Page));
         Assert.That(error!.Code, Is.EqualTo("FPDF1202"));
         Assert.That(Encoding.ASCII.GetString(target.ToArray()), Is.EqualTo("still intact"));
     }

@@ -1186,7 +1186,7 @@
     "wpt/css/css-flexbox/abspos/flexbox-abspos-child-002.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without left or right stays where the flow would put it, which is supported only for a block box in block flow; set left or right."
     },
     "wpt/css/css-flexbox/abspos/flexbox_absolute-atomic.html": {
       "outcome": "refused",
@@ -1196,7 +1196,7 @@
     "wpt/css/css-flexbox/abspos/flexbox_inline-abspos.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "wpt/css/css-flexbox/abspos/position-absolute-006.html": {
       "outcome": "refused",
@@ -1231,12 +1231,12 @@
     "wpt/css/css-flexbox/abspos/position-absolute-containing-block-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without left or right stays where the flow would put it, which is supported only for a block box in block flow; set left or right."
     },
     "wpt/css/css-flexbox/abspos/position-absolute-containing-block-002.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without left or right stays where the flow would put it, which is supported only for a block box in block flow; set left or right."
     },
     "wpt/css/css-flexbox/align-baseline.html": {
       "outcome": "differs"
@@ -1307,7 +1307,7 @@
     "wpt/css/css-flexbox/align-items-006.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "wpt/css/css-flexbox/align-items-007.html": {
       "outcome": "refused",
@@ -1322,18 +1322,18 @@
     },
     "wpt/css/css-flexbox/align-self-001.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1302",
+      "message": "A negative margin that pulls a background, a border or an image over the content before it is not supported."
     },
     "wpt/css/css-flexbox/align-self-002.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1302",
+      "message": "A negative margin that pulls a background, a border or an image over the content before it is not supported."
     },
     "wpt/css/css-flexbox/align-self-003.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1302",
+      "message": "A negative margin that pulls a background, a border or an image over the content before it is not supported."
     },
     "wpt/css/css-flexbox/align-self-004.html": {
       "outcome": "same"
@@ -1346,18 +1346,18 @@
     },
     "wpt/css/css-flexbox/align-self-007.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1302",
+      "message": "A negative margin that pulls a background, a border or an image over the content before it is not supported."
     },
     "wpt/css/css-flexbox/align-self-008.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1302",
+      "message": "A negative margin that pulls a background, a border or an image over the content before it is not supported."
     },
     "wpt/css/css-flexbox/align-self-009.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1302",
+      "message": "A negative margin that pulls a background, a border or an image over the content before it is not supported."
     },
     "wpt/css/css-flexbox/align-self-010.html": {
       "outcome": "same"
@@ -1370,8 +1370,8 @@
     },
     "wpt/css/css-flexbox/align-self-013.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1302",
+      "message": "A negative margin that pulls a background, a border or an image over the content before it is not supported."
     },
     "wpt/css/css-flexbox/align-self-015.html": {
       "outcome": "same"
@@ -1432,7 +1432,7 @@
     "wpt/css/css-flexbox/anonymous-flex-item-004.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "wpt/css/css-flexbox/aspect-ratio-intrinsic-size-003.html": {
       "outcome": "differs"
@@ -1983,8 +1983,8 @@
     },
     "wpt/css/css-flexbox/flex-basis-002.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1302",
+      "message": "A negative margin that pulls a background, a border or an image over the content before it is not supported."
     },
     "wpt/css/css-flexbox/flex-basis-003.html": {
       "outcome": "refused",
@@ -2148,8 +2148,8 @@
     },
     "wpt/css/css-flexbox/flex-grow-002.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1302",
+      "message": "A negative margin that pulls a background, a border or an image over the content before it is not supported."
     },
     "wpt/css/css-flexbox/flex-grow-003.html": {
       "outcome": "refused",
@@ -2183,8 +2183,8 @@
     },
     "wpt/css/css-flexbox/flex-inline.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1302",
+      "message": "Resolved box length exceeds supported bounds."
     },
     "wpt/css/css-flexbox/flex-item-and-percentage-abspos.html": {
       "outcome": "same"
@@ -2500,8 +2500,8 @@
     },
     "wpt/css/css-flexbox/flex-shrink-001.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1302",
+      "message": "A negative margin that pulls a background, a border or an image over the content before it is not supported."
     },
     "wpt/css/css-flexbox/flex-shrink-002.html": {
       "outcome": "refused",
@@ -2510,26 +2510,26 @@
     },
     "wpt/css/css-flexbox/flex-shrink-003.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1302",
+      "message": "A negative margin that pulls a background, a border or an image over the content before it is not supported."
     },
     "wpt/css/css-flexbox/flex-shrink-004.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1302",
+      "message": "A negative margin that pulls a background, a border or an image over the content before it is not supported."
     },
     "wpt/css/css-flexbox/flex-shrink-005.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1302",
+      "message": "A negative margin that pulls a background, a border or an image over the content before it is not supported."
     },
     "wpt/css/css-flexbox/flex-shrink-006.html": {
       "outcome": "same"
     },
     "wpt/css/css-flexbox/flex-shrink-007.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1302",
+      "message": "A negative margin that pulls a background, a border or an image over the content before it is not supported."
     },
     "wpt/css/css-flexbox/flex-shrink-008.html": {
       "outcome": "same"
@@ -2560,7 +2560,7 @@
     "wpt/css/css-flexbox/flex-wrap-005.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "wpt/css/css-flexbox/flexbox-align-items-center-nested-001.html": {
       "outcome": "refused",
@@ -2583,12 +2583,12 @@
     "wpt/css/css-flexbox/flexbox-align-self-baseline-horiz-002.xhtml": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "Auto vertical margins on a flex or grid item are not supported."
     },
     "wpt/css/css-flexbox/flexbox-align-self-baseline-horiz-003.xhtml": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "Auto vertical margins on a flex or grid item are not supported."
     },
     "wpt/css/css-flexbox/flexbox-align-self-baseline-horiz-004.xhtml": {
       "outcome": "same"
@@ -2940,7 +2940,7 @@
     "wpt/css/css-flexbox/flexbox-gap-position-absolute.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "wpt/css/css-flexbox/flexbox-items-as-stacking-contexts-001.xhtml": {
       "outcome": "refused",
@@ -3175,7 +3175,7 @@
     "wpt/css/css-flexbox/flexbox-paint-ordering-003.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "wpt/css/css-flexbox/flexbox-root-node-001a.html": {
       "outcome": "refused",
@@ -3475,8 +3475,8 @@
     },
     "wpt/css/css-flexbox/flexbox_block.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1302",
+      "message": "Resolved box length exceeds supported bounds."
     },
     "wpt/css/css-flexbox/flexbox_box-clear.html": {
       "outcome": "same"
@@ -3858,13 +3858,13 @@
     },
     "wpt/css/css-flexbox/flexbox_inline-float.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1201",
+      "message": "A float is supported among block boxes, not as an inline-block or directly in a table cell."
     },
     "wpt/css/css-flexbox/flexbox_inline.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1302",
+      "message": "Resolved box length exceeds supported bounds."
     },
     "wpt/css/css-flexbox/flexbox_item-bottom-float.html": {
       "outcome": "same"
@@ -3961,7 +3961,7 @@
     "wpt/css/css-flexbox/flexbox_order-abspos-space-around.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "wpt/css/css-flexbox/flexbox_order-box.html": {
       "outcome": "differs"
@@ -4014,12 +4014,12 @@
     "wpt/css/css-flexbox/flexbox_stf-abspos.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "wpt/css/css-flexbox/flexbox_stf-fixpos.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "wpt/css/css-flexbox/flexbox_stf-float.html": {
       "outcome": "same"
@@ -4329,12 +4329,12 @@
     "wpt/css/css-flexbox/intrinsic-size/col-flex-grow-negative-margin-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "position:absolute with a negative z-index, which paints below the page's content is not supported."
     },
     "wpt/css/css-flexbox/intrinsic-size/col-negative-margin-hidden-grid-item-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "position:absolute with a negative z-index, which paints below the page's content is not supported."
     },
     "wpt/css/css-flexbox/intrinsic-size/col-wrap-001.html": {
       "outcome": "refused",
@@ -4535,8 +4535,8 @@
     },
     "wpt/css/css-flexbox/order/order-abs-children-painting-order-different-container.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1302",
+      "message": "Resolved box length exceeds supported bounds."
     },
     "wpt/css/css-flexbox/order/order-abs-children-painting-order.html": {
       "outcome": "differs"
@@ -4674,7 +4674,7 @@
     "wpt/css/css-flexbox/position-fixed-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "wpt/css/css-flexbox/position-relative-percentage-top-002.html": {
       "outcome": "refused",
@@ -5516,7 +5516,7 @@
     "wpt/css/css-fonts/font-size-adjust-013.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "font-size-adjust supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-fonts/font-size-adjust-014.html": {
       "outcome": "refused",
@@ -6484,7 +6484,7 @@
     "wpt/css/css-fonts/variations/font-weight-metrics.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is supported only for the first box in its containing block when left and right are not set either; set top or bottom."
     },
     "wpt/css/css-fonts/variations/ital-variable.html": {
       "outcome": "refused",
@@ -7434,7 +7434,7 @@
     "wpt/css/filter-effects/filter-outsets-do-not-escape-ancestor-clip.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "filter supports only none: the report renderer does not implement other values."
     },
     "wpt/css/filter-effects/filter-overflow-transformed-child-001.html": {
       "outcome": "refused",
@@ -8054,7 +8054,7 @@
     "wpt/css/filter-effects/will-change-blur-filter-under-clip.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "filter supports only none: the report renderer does not implement other values."
     }
   }
 }

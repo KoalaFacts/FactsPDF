@@ -678,5 +678,20 @@
     "from": "refused",
     "to": "differs",
     "reason": "The color attribute of a font is now accepted. Read as HTML by both, the text, its colours and its lines are the same as Chrome's but for a few pixels of an underline where the text colour changes (an open mismatch)."
+  },
+  "css.position/replaced__static": {
+    "from": "refused",
+    "to": "differs",
+    "reason": "position is now read on an img, so position:static, which changes nothing, is accepted and the case is compared for the first time. Why it differs has not been examined; other inert declarations on the same replaced fixture (css.float/replaced__none) are recorded the same way."
+  },
+  "wpt/css/css-backgrounds/box-shadow-radius-001.html": {
+    "from": "refused",
+    "to": "differs",
+    "reason": "The case was refused only because some of its reference boxes are absolutely positioned without offsets, which are now placed where the flow puts them. Seen in a local comparison with Chrome: the corners of the inset box-shadow with a negative spread are drawn with a different radius, so the red reference border shows; that is in boxes that set top and left."
+  },
+  "wpt/css/css-sizing/aspect-ratio/abspos-008.html": {
+    "from": "refused",
+    "to": "differs",
+    "reason": "The case was refused only because its absolutely positioned box has no offsets, which is now placed where the flow puts it. Seen in a local comparison with Chrome: the box is wider than in Chrome, so the width that aspect-ratio with a percentage max-height gives an absolutely positioned box is not matched."
   }
 }
