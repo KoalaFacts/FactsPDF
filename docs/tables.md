@@ -58,6 +58,12 @@ Tables nest at most eight levels deep (each in a cell of the one around it); a n
 
 Chrome repeats a `thead` and a `tfoot` on every page of a table that continues; a `tfoot` is laid out once, after the body rows (an existing difference), so a table with a header or body rows and a `tfoot` matches Chrome page for page only when it fits one page; a table of only a `tfoot` matches, as Chrome repeats nothing there.
 
+## Inline tables
+
+`display:inline-table` on a `table` makes it a box of its line, as in Chrome. A table alone in its line is laid out as the block table it looks like, so it still splits between pages. A table that shares its line with text, inline elements or other inline-tables stands beside them as one atomic box, like an [inline-block](css-stylesheets.md#inline-block-inline-flex-and-inline-grid): the line wraps between such boxes, `text-align` and `text-indent` of the block place the line, the table's margins and a percentage width (of the containing block) apply to the box, and the box sits on the baseline of the table's first row. Without a baseline-aligned cell, that baseline is the lowest bottom content edge of the row's cells. Such a box is never split between pages (`FPDF1302` when it is taller than a page), automatic horizontal margins and percentage vertical margins on it fail `FPDF1201`, and what an inline-block cannot hold fails the same way.
+
+Not laid out this way yet, and drawn as block tables: `vertical-align` on the inline-table, an inline-table inside an inline element, and inline-tables directly in a table cell. A block whose line strut is taller than the table's first row (a larger font on the parent) also places a lone table slightly higher than Chrome.
+
 ## Tables made with `display`
 
 `display: table`, `table-row` and `table-cell` on a report panel (`div`, `section`, `article`, `header`, `footer`,
