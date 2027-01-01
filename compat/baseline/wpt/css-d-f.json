@@ -1096,7 +1096,7 @@
     "wpt/css/css-flexbox/abspos/abspos-autopos-htb-rtl.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "A flex, grid or multi-column container in right-to-left content is not supported."
+      "message": "A positioned box with a horizontal offset in right-to-left content is not supported."
     },
     "wpt/css/css-flexbox/abspos/abspos-autopos-vlr-ltr.html": {
       "outcome": "refused",
@@ -1384,7 +1384,7 @@
     "wpt/css/css-flexbox/alignment/flex-align-baseline-column-rtl-direction.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "A flex, grid or multi-column container in right-to-left content is not supported."
+      "message": "A column flex, grid or multi-column container in right-to-left content is not supported."
     },
     "wpt/css/css-flexbox/alignment/flex-align-baseline-column-vert-lr-rtl-wrap-reverse.html": {
       "outcome": "refused",
@@ -2084,9 +2084,7 @@
       "outcome": "same"
     },
     "wpt/css/css-flexbox/flex-direction-row-002-visual.html": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "A flex, grid or multi-column container in right-to-left content is not supported."
+      "outcome": "same"
     },
     "wpt/css/css-flexbox/flex-direction-row-reverse-001-visual.html": {
       "outcome": "same"
@@ -2656,27 +2654,27 @@
     "wpt/css/css-flexbox/flexbox-align-self-vert-rtl-001.xhtml": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "A flex, grid or multi-column container in right-to-left content is not supported."
+      "message": "A column flex, grid or multi-column container in right-to-left content is not supported."
     },
     "wpt/css/css-flexbox/flexbox-align-self-vert-rtl-002.xhtml": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "A flex, grid or multi-column container in right-to-left content is not supported."
+      "message": "A column flex, grid or multi-column container in right-to-left content is not supported."
     },
     "wpt/css/css-flexbox/flexbox-align-self-vert-rtl-003.xhtml": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "A flex, grid or multi-column container in right-to-left content is not supported."
+      "message": "A column flex, grid or multi-column container in right-to-left content is not supported."
     },
     "wpt/css/css-flexbox/flexbox-align-self-vert-rtl-004.xhtml": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "A flex, grid or multi-column container in right-to-left content is not supported."
+      "message": "A column flex, grid or multi-column container in right-to-left content is not supported."
     },
     "wpt/css/css-flexbox/flexbox-align-self-vert-rtl-005.xhtml": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "A flex, grid or multi-column container in right-to-left content is not supported."
+      "message": "A column flex, grid or multi-column container in right-to-left content is not supported."
     },
     "wpt/css/css-flexbox/flexbox-anonymous-items-001.html": {
       "outcome": "same"
@@ -3032,12 +3030,12 @@
     "wpt/css/css-flexbox/flexbox-mbp-horiz-001-rtl-reverse.xhtml": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "A flex, grid or multi-column container in right-to-left content is not supported."
+      "message": "An inline-block or inline-table in right-to-left content is not supported."
     },
     "wpt/css/css-flexbox/flexbox-mbp-horiz-001-rtl.xhtml": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "A flex, grid or multi-column container in right-to-left content is not supported."
+      "message": "An inline-block or inline-table in right-to-left content is not supported."
     },
     "wpt/css/css-flexbox/flexbox-mbp-horiz-001.xhtml": {
       "outcome": "differs"
@@ -3302,7 +3300,7 @@
     "wpt/css/css-flexbox/flexbox-writing-mode-004.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "A flex, grid or multi-column container in right-to-left content is not supported."
+      "message": "A column flex, grid or multi-column container in right-to-left content is not supported."
     },
     "wpt/css/css-flexbox/flexbox-writing-mode-005.html": {
       "outcome": "refused",
@@ -3361,8 +3359,8 @@
     },
     "wpt/css/css-flexbox/flexbox-writing-mode-016.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "A flex, grid or multi-column container in right-to-left content is not supported."
+      "code": "FPDF1202",
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-flexbox/flexbox-writing-mode-slr-row-mix.html": {
       "outcome": "refused",
@@ -3891,7 +3889,7 @@
     "wpt/css/css-flexbox/flexbox_justifycontent-end-rtl.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "A flex, grid or multi-column container in right-to-left content is not supported."
+      "message": "A column flex, grid or multi-column container in right-to-left content is not supported."
     },
     "wpt/css/css-flexbox/flexbox_justifycontent-end.html": {
       "outcome": "same"
@@ -3937,7 +3935,7 @@
     "wpt/css/css-flexbox/flexbox_justifycontent-start-rtl.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "A flex, grid or multi-column container in right-to-left content is not supported."
+      "message": "A column flex, grid or multi-column container in right-to-left content is not supported."
     },
     "wpt/css/css-flexbox/flexbox_justifycontent-start.html": {
       "outcome": "same"
@@ -3996,22 +3994,22 @@
     "wpt/css/css-flexbox/flexbox_rtl-direction.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "A flex, grid or multi-column container in right-to-left content is not supported."
+      "message": "A column flex, grid or multi-column container in right-to-left content is not supported."
     },
     "wpt/css/css-flexbox/flexbox_rtl-flow-reverse.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "A flex, grid or multi-column container in right-to-left content is not supported."
+      "message": "A column flex, grid or multi-column container in right-to-left content is not supported."
     },
     "wpt/css/css-flexbox/flexbox_rtl-flow.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "A flex, grid or multi-column container in right-to-left content is not supported."
+      "message": "A column flex, grid or multi-column container in right-to-left content is not supported."
     },
     "wpt/css/css-flexbox/flexbox_rtl-order.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "A flex, grid or multi-column container in right-to-left content is not supported."
+      "message": "A column flex, grid or multi-column container in right-to-left content is not supported."
     },
     "wpt/css/css-flexbox/flexbox_stf-abspos.html": {
       "outcome": "refused",
@@ -4114,9 +4112,7 @@
       "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-flexbox/gap-001-rtl.html": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "A flex, grid or multi-column container in right-to-left content is not supported."
+      "outcome": "same"
     },
     "wpt/css/css-flexbox/gap-002-lr.html": {
       "outcome": "refused",
@@ -4134,7 +4130,7 @@
     "wpt/css/css-flexbox/gap-002-rtl.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "A flex, grid or multi-column container in right-to-left content is not supported."
+      "message": "A column flex, grid or multi-column container in right-to-left content is not supported."
     },
     "wpt/css/css-flexbox/gap-003-lr.html": {
       "outcome": "refused",
@@ -4150,9 +4146,7 @@
       "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-flexbox/gap-003-rtl.html": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "A flex, grid or multi-column container in right-to-left content is not supported."
+      "outcome": "same"
     },
     "wpt/css/css-flexbox/gap-004-lr.html": {
       "outcome": "refused",
@@ -4170,7 +4164,7 @@
     "wpt/css/css-flexbox/gap-004-rtl.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "A flex, grid or multi-column container in right-to-left content is not supported."
+      "message": "An inline-block or inline-table in right-to-left content is not supported."
     },
     "wpt/css/css-flexbox/gap-005-lr.html": {
       "outcome": "refused",
@@ -4188,7 +4182,7 @@
     "wpt/css/css-flexbox/gap-005-rtl.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "A flex, grid or multi-column container in right-to-left content is not supported."
+      "message": "A column flex, grid or multi-column container in right-to-left content is not supported."
     },
     "wpt/css/css-flexbox/gap-006-lr.html": {
       "outcome": "refused",
@@ -4206,7 +4200,7 @@
     "wpt/css/css-flexbox/gap-006-rtl.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "A flex, grid or multi-column container in right-to-left content is not supported."
+      "message": "An inline-block or inline-table in right-to-left content is not supported."
     },
     "wpt/css/css-flexbox/gap-007-lr.html": {
       "outcome": "refused",
@@ -4226,7 +4220,7 @@
     "wpt/css/css-flexbox/gap-007-rtl.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "A flex, grid or multi-column container in right-to-left content is not supported."
+      "message": "A column flex, grid or multi-column container in right-to-left content is not supported."
     },
     "wpt/css/css-flexbox/gap-008-ltr.html": {
       "outcome": "same"
@@ -4566,7 +4560,7 @@
     "wpt/css/css-flexbox/overflow-top-left.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "A flex, grid or multi-column container in right-to-left content is not supported."
+      "message": "A column flex, grid or multi-column container in right-to-left content is not supported."
     },
     "wpt/css/css-flexbox/padding-overflow.html": {
       "outcome": "same"

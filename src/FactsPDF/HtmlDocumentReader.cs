@@ -428,7 +428,8 @@ internal static class HtmlDocumentReader
     {
         var refused = InlineTag(name) && !atomic && (directed || name is "bdi" or "bdo" || style.RightToLeft != parent.RightToLeft)
                 ? "direction on inline text"
-            : box.HasItems || box.Flex.IsMultiColumn ? "a flex, grid or multi-column container"
+            : box.HasItems && !(box.Flex.Display == BoxDisplay.Flex && box.Flex.Direction is FlexFlowDirection.Row or FlexFlowDirection.RowReverse)
+                || box.Flex.IsMultiColumn ? "a column flex, grid or multi-column container"
             : atomic || box.Flex.InlineTable ? "an inline-block or inline-table"
             : box.AbsolutePosition || box.RelativePosition && (box.InsetLeft is not null || box.InsetRight is not null)
                 ? "a positioned box with a horizontal offset"

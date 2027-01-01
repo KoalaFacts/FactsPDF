@@ -192,6 +192,34 @@ public sealed class RightToLeftLayoutTests
         Assert.That(page.PaintBoxes.Single().X, Is.EqualTo(Right - 50).Within(1e-6));
     }
 
+    // The first item stands at the main start, which is the right; left and right stay sides of the page.
+    [TestCase("", "ba", 280, 380)]
+    [TestCase("justify-content:flex-end", "ba", 20, 120)]
+    [TestCase("justify-content:end", "ba", 20, 120)]
+    [TestCase("justify-content:left", "ba", 20, 120)]
+    [TestCase("justify-content:right", "ba", 280, 380)]
+    [TestCase("justify-content:center", "ba", 150, 250)]
+    [TestCase("justify-content:space-between", "ba", 20, 380)]
+    [TestCase("flex-direction:row-reverse", "ab", 20, 120)]
+    [TestCase("flex-direction:row-reverse;justify-content:start", "ab", 280, 380)]
+    [TestCase("flex-direction:row-reverse;justify-content:left", "ab", 20, 120)]
+    public void AFlexRowRunsFromTheRight(string style, string fromTheLeft, double left, double right)
+    {
+        var page = Page($"<div dir=rtl style='display:flex;{style}'><div style='width:40pt;height:10pt;background:#abc'>a</div><div style='width:60pt;height:10pt;background:#abc'>b</div></div>");
+        Assert.That(string.Concat(page.Runs.OrderBy(run => run.X).Select(run => run.Text)), Is.EqualTo(fromTheLeft));
+        Assert.That((page.PaintBoxes.Min(box => box.X), page.PaintBoxes.Max(box => box.X + box.Width)), Is.EqualTo((left, right)));
+    }
+
+    [Test]
+    public void AnAutoMarginAndAWrappedLineFollowTheRowFromTheRight()
+    {
+        static string Item(string style) => $"<div style='height:10pt;background:#abc;{style}'></div>";
+        var pushed = Page($"<div dir=rtl style='display:flex'>{Item("width:40pt")}{Item("width:60pt;margin-right:auto")}</div>").PaintBoxes;
+        Assert.That(pushed.Select(box => box.X).Order(), Is.EqualTo(new[] { 20d, 340d }));
+        var wrapped = Page($"<div dir=rtl style='display:flex;flex-wrap:wrap'>{Item("width:200pt")}{Item("width:200pt")}</div>").PaintBoxes;
+        Assert.That(wrapped.Select(box => (box.X, box.Top)), Is.EqualTo(new[] { (180d, 20d), (180d, 30d) }));
+    }
+
     private const string Boxed = "<span style='background:#ff0;border:0 solid red;border-left-width:4.5pt;padding:0 12pt 0 3pt;margin:0 6pt 0 9pt'>";
 
     [Test]
@@ -246,7 +274,9 @@ public sealed class RightToLeftLayoutTests
     [TestCase("<p dir=rtl>a <bdi>b</bdi></p>")]
     [TestCase("<p dir=rtl>a <span style='padding:2px'>b \u05D0</span></p>", TestName = "a box whose text the writing direction takes apart, right to left")]
     [TestCase("<ul dir=rtl><li>a</ul>")]
-    [TestCase("<div dir=rtl style='display:flex'><p>a</p></div>")]
+    [TestCase("<div dir=rtl style='display:flex;flex-direction:column'><p>a</p></div>")]
+    [TestCase("<div dir=rtl style='display:grid'><p>a</p></div>")]
+    [TestCase("<div dir=rtl style='columns:2'><p>a</p></div>")]
     [TestCase("<div dir=rtl><div style='float:left'>a</div>b</div>", TestName = "text beside a float, as in left-to-right content")]
     [TestCase("<style>div::after{content:'a';display:block;direction:ltr}</style><div dir=rtl>a</div>")]
     [TestCase("<div dir=rtl><p style='margin-inline-start:5px'>a</p></div>")]
