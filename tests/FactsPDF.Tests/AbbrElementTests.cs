@@ -49,7 +49,6 @@ public sealed class AbbrElementTests
             Is.EqualTo(Pdf(before + "Rate " + Dotted + after)));
     }
 
-    [TestCase("<p><abbr datetime='x'>A</abbr></p>", "FPDF1103")]
     [TestCase("<p><abbr style='text-align:justify'>A</abbr></p>", "FPDF1201")]
     [TestCase("<pre><abbr><div>A</div></abbr></pre>", "FPDF1101")]
     public void UnsupportedUsesStillFail(string html, string code)

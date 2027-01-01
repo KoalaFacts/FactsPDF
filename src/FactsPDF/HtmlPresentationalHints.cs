@@ -72,60 +72,115 @@ internal static class HtmlPresentationalHints
             ? CssDeclaration.Create(CssProperty.BorderSpacing, "cellspacing", css, false, 0, offset)
             : null;
 
-    /// <summary>The CSS colour a legacy HTML colour attribute (bgcolor, text) stands for, or null when
-    /// the value is not a named colour or #rgb/#rrggbb.</summary>
+    /// <summary>The CSS colour a legacy HTML colour attribute (bgcolor, text, color) stands for, by HTML's rules
+    /// for parsing a legacy colour value, or null for an empty value and for transparent.</summary>
     internal static string? LegacyColor(string value)
     {
         var colour = value.Trim();
-        if (colour.Length == 0) return null;
-        if (colour[0] == '#')
-        {
-            if (colour.Length is not (4 or 7)) return null;
-            foreach (var ch in colour.AsSpan(1))
-                if (!char.IsAsciiHexDigit(ch)) return null;
-            return colour.ToLowerInvariant();
-        }
+        if (colour.Length == 0 || colour.Equals("transparent", StringComparison.OrdinalIgnoreCase)) return null;
         if (CssNamedColors.Hex(colour.ToLowerInvariant()) is { } named) return named;
-        // Chromium also accepts quirky non-hex legacy colour strings: up to three characters are
-        // treated as one hex nibble per component, and four to six characters as pairs of nibbles
-        // (an invalid nibble is zero). The generated text="compat" fixture relies on this (#c000a0).
-        if (colour.Length <= 3)
-        {
-            var r = Nibble(colour[0]);
-            var g = colour.Length > 1 ? Nibble(colour[1]) : 0;
-            var b = colour.Length > 2 ? Nibble(colour[2]) : 0;
-            return $"#{r:x2}{g:x2}{b:x2}";
-        }
-        if (colour.Length <= 6)
-        {
-            var r = (Nibble(colour[0]) << 4) | Nibble(colour[1]);
-            var g = colour.Length > 3 ? (Nibble(colour[2]) << 4) | Nibble(colour[3]) : 0;
-            var b = colour.Length > 5 ? (Nibble(colour[4]) << 4) | Nibble(colour[5]) : 0;
-            return $"#{r:x2}{g:x2}{b:x2}";
-        }
-        return null;
+        var hash = colour[0] == '#';
+        if (hash && colour.Length is 4 or 7 && !colour.AsSpan(1).ContainsAnyExcept(HexDigits)) return colour.ToLowerInvariant();
+        // Any other text is a colour too: what is not a hex digit counts as 0, and the text is cut in three parts.
+        var digits = new StringBuilder(colour, hash ? 1 : 0, Math.Min(colour.Length, 128) - (hash ? 1 : 0), 130);
+        for (var i = 0; i < digits.Length; i++)
+            if (!char.IsAsciiHexDigit(digits[i])) digits[i] = '0';
+        while (digits.Length == 0 || digits.Length % 3 != 0) digits.Append('0');
+        var part = digits.Length / 3;
+        var from = Math.Max(0, part - 8);
+        while (part - from > 2 && digits[from] == '0' && digits[part + from] == '0' && digits[2 * part + from] == '0') from++;
+        var length = Math.Min(2, part - from);
+        return string.Concat("#", Part(0), Part(1), Part(2)).ToLowerInvariant();
 
-        static int Nibble(char ch) => ch switch
+        string Part(int index) => digits.ToString(index * part + from, length).PadLeft(2, '0');
+    }
+
+    private static readonly System.Buffers.SearchValues<char> HexDigits = System.Buffers.SearchValues.Create("0123456789abcdefABCDEF");
+
+    private static bool RowOrCell(string element) => element is "thead" or "tbody" or "tfoot" or "tr" or "td" or "th";
+
+    /// <summary>
+    /// The hints of the legacy attributes of tables, font and body. False for any other attribute; true without
+    /// hints for a value that changes nothing.
+    /// </summary>
+    internal static bool Legacy(string element, string attribute, string value, int offset, out List<CssDeclaration>? hints)
+    {
+        var found = hints = null;
+        void Add(CssProperty property, string name, string css) => (found ??= []).Add(CssDeclaration.Create(property, name, css, false, 0, offset));
+        switch (attribute)
         {
-            >= '0' and <= '9' => ch - '0',
-            >= 'a' and <= 'f' => ch - 'a' + 10,
-            >= 'A' and <= 'F' => ch - 'A' + 10,
-            _ => 0
+            case "bgcolor" when element is "table" or "body" || RowOrCell(element):
+                if (LegacyColor(value) is { } background) Add(CssProperty.BackgroundColor, "background-color", background);
+                break;
+            case "text" when element == "body":
+            case "color" when element == "font":
+                if (LegacyColor(value) is { } ink) Add(CssProperty.Color, "color", ink);
+                break;
+            case "bordercolor" when element == "table":
+                // With a border attribute the border is solid too (see the reader).
+                if (LegacyColor(value) is not { } border) break;
+                Add(CssProperty.BorderTopColor, "border-top-color", border);
+                Add(CssProperty.BorderRightColor, "border-right-color", border);
+                Add(CssProperty.BorderBottomColor, "border-bottom-color", border);
+                Add(CssProperty.BorderLeftColor, "border-left-color", border);
+                break;
+            case "valign" when RowOrCell(element):
+                if (value.ToLowerInvariant() is "top" or "middle" or "bottom" or "baseline") Add(CssProperty.VerticalAlign, "vertical-align", value.ToLowerInvariant());
+                break;
+            case "nowrap" when element is "td" or "th":
+                Add(CssProperty.WhiteSpaceCollapse, "white-space-collapse", "collapse");
+                Add(CssProperty.TextWrapMode, "text-wrap-mode", "nowrap");
+                break;
+            case "align" when element == "table":
+                if (value.ToLowerInvariant() is "left" or "right") Add(CssProperty.Float, "float", value.ToLowerInvariant());
+                break;
+            case "face" when element == "font":
+                if (!string.IsNullOrWhiteSpace(value)) Add(CssProperty.FontFamily, "font-family", value.Trim());
+                break;
+            case "size" when element == "font":
+                if (FontSize(value) is { } size) Add(CssProperty.FontSize, "font-size", size);
+                break;
+            case "marginwidth" or "leftmargin" when element == "body":
+                if (Dimension(value) is not { } side) break;
+                Add(CssProperty.MarginLeft, "margin-left", side);
+                Add(CssProperty.MarginRight, "margin-right", side);
+                break;
+            case "marginheight" or "topmargin" when element == "body":
+                if (Dimension(value) is not { } end) break;
+                Add(CssProperty.MarginTop, "margin-top", end);
+                Add(CssProperty.MarginBottom, "margin-bottom", end);
+                break;
+            default: return false;
+        }
+        hints = found;
+        return true;
+    }
+
+    /// <summary>The size of a font element: 1 to 7, or relative to 3 with a sign, as a font-size keyword.</summary>
+    private static string? FontSize(string value)
+    {
+        var text = value.AsSpan().Trim();
+        if (text.Length == 0) return null;
+        var sign = text[0] == '+' ? 1 : text[0] == '-' ? -1 : 0;
+        if (sign != 0) text = text[1..];
+        var digits = 0;
+        while (digits < text.Length && digits < 4 && char.IsAsciiDigit(text[digits])) digits++;
+        if (digits == 0) return null;
+        var number = int.Parse(text[..digits], CultureInfo.InvariantCulture);
+        return Math.Clamp(sign == 0 ? number : 3 + sign * number, 1, 7) switch
+        {
+            1 => "x-small", 2 => "small", 3 => "medium", 4 => "large", 5 => "x-large", 6 => "xx-large", _ => "xxx-large"
         };
     }
 
-    /// <summary>A presentational colour hint below every author declaration, or null when HTML ignores the value.</summary>
-    internal static CssDeclaration? Colour(CssProperty property, string value, int offset)
-        => LegacyColor(value) is { } css ? CssDeclaration.Create(property, property == CssProperty.Color ? "color" : "background-color", css, false, 0, offset) : null;
-
     /// <summary>The legacy align attribute maps to text-align on block text containers, rows and cells; other
-    /// values and elements are ignored by HTML's presentational hint rules (or rejected by the reader). On all but
-    /// headings the sides and center also place the blocks inside, as Chrome's -webkit- keywords do.</summary>
+    /// values are ignored by HTML's presentational hint rules. On p, div and table parts the sides and center
+    /// also place the blocks inside, as Chrome's -webkit- keywords do.</summary>
     internal static CssDeclaration? Align(string element, string value, int offset)
     {
         var keyword = value.ToLowerInvariant();
         if (keyword == "middle") keyword = "center";
-        if (element[0] != 'h' && keyword is "left" or "right" or "center")
+        if ((element is "p" or "div" || RowOrCell(element)) && keyword is "left" or "right" or "center")
             return CssDeclaration.Create(CssProperty.TextAlign, "text-align", "-webkit-" + keyword, false, 0, offset);
         return keyword is "left" or "right" or "center" or "justify" or "start" or "end"
             ? CssDeclaration.Create(CssProperty.TextAlign, "text-align", keyword, false, 0, offset) : null;
@@ -181,7 +236,7 @@ internal static class HtmlPresentationalHints
     }
 
     /// <summary>Borders of one width and style in the current text colour on all four sides, below author CSS.</summary>
-    internal static CssDeclaration[] Borders(string width, string style, int offset)
+    internal static CssDeclaration[] Borders(string width, string style, int offset, string color = "currentcolor")
     {
         return
         [
@@ -193,10 +248,10 @@ internal static class HtmlPresentationalHints
             CssDeclaration.Create(CssProperty.BorderRightStyle, "border-right-style", style, false, 0, offset),
             CssDeclaration.Create(CssProperty.BorderBottomStyle, "border-bottom-style", style, false, 0, offset),
             CssDeclaration.Create(CssProperty.BorderLeftStyle, "border-left-style", style, false, 0, offset),
-            CssDeclaration.Create(CssProperty.BorderTopColor, "border-top-color", "currentcolor", false, 0, offset),
-            CssDeclaration.Create(CssProperty.BorderRightColor, "border-right-color", "currentcolor", false, 0, offset),
-            CssDeclaration.Create(CssProperty.BorderBottomColor, "border-bottom-color", "currentcolor", false, 0, offset),
-            CssDeclaration.Create(CssProperty.BorderLeftColor, "border-left-color", "currentcolor", false, 0, offset),
+            CssDeclaration.Create(CssProperty.BorderTopColor, "border-top-color", color, false, 0, offset),
+            CssDeclaration.Create(CssProperty.BorderRightColor, "border-right-color", color, false, 0, offset),
+            CssDeclaration.Create(CssProperty.BorderBottomColor, "border-bottom-color", color, false, 0, offset),
+            CssDeclaration.Create(CssProperty.BorderLeftColor, "border-left-color", color, false, 0, offset),
         ];
     }
 

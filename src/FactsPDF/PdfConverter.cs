@@ -111,7 +111,7 @@ internal static class PdfConverter
         if (document.PageRules is { } printPage)
             options = printPage.SnapContentArea(options);
         var authored = options;
-        options = CssPageRules.GrowRemainingHeight(document.PageRules, options);
+        var grown = options = CssPageRules.GrowRemainingHeight(document.PageRules, options);
         // Page furniture is drawn in fixed black text, which Chrome would draw in the dark scheme's CanvasText.
         if (document.Dark && (options.PageFurniture is not null || options.PageNumbers || options.HeaderText is not null
             || options.FooterText is not null || document.PageRules?.HasMarginBoxes == true))
@@ -209,10 +209,13 @@ internal static class PdfConverter
             if (displayCommands > options.MaxDisplayCommands)
                 throw new FactsPdfException("FPDF1401", "PDF display command limit exceeded.");
         }
+        // Headers, footers and page numbers stand in the margins the caller asked for, whole pixels or not.
+        var furniture = options.SideMargins == grown.SideMargins
+            ? options with { SideMargins = authored.SideMargins, AreaRounding = authored.AreaRounding } : options;
         if (options.PageFurniture is not null)
-            PageFurnitureLayout.Append(pages, options, displayCommands, cancellationToken);
+            PageFurnitureLayout.Append(pages, furniture, displayCommands, cancellationToken);
         else if (options.PageNumbers || options.HeaderText is not null || options.FooterText is not null)
-            PageMarginLayout.Append(pages, options, displayCommands, cancellationToken);
+            PageMarginLayout.Append(pages, furniture, displayCommands, cancellationToken);
         var pdf = pages.Any(p => p.Runs.Any(r => r.Font is not null))
             ? UnicodePdfSerializer.Build(pages, options, cancellationToken)
             : PdfSerializer.Build(pages, options, cancellationToken);

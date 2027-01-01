@@ -47,8 +47,12 @@ public sealed class OrphansWidowsTests
     {
         var html = $"<style>body{{margin:0;font-size:12px;line-height:20px}}p{{margin:0}}</style><div style='height:{height}px'></div>"
             + $"<div style='{style}'><div><p>A</p><p>B</p></div></div>";
-        using var output = new MemoryStream();
-        Assert.That(PdfConverter.Convert(html, output, new() { PageWidth = 595.28, PageHeight = 841.89, Margin = 36 }).PageCount, Is.EqualTo(pages));
+        foreach (var numbers in new[] { false, true })
+        {
+            using var output = new MemoryStream();
+            var options = new PdfOptions { PageWidth = 595.28, PageHeight = 841.89, Margin = 36, PageNumbers = numbers };
+            Assert.That(PdfConverter.Convert(html, output, options).PageCount, Is.EqualTo(pages), $"page numbers: {numbers}");
+        }
     }
 
     public static IEnumerable<TestCaseData> ChromeSplits()

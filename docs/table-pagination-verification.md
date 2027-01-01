@@ -34,13 +34,13 @@ The existing protected WASM workflow also runs this native inspector and a 100-r
 | Authored case | Pages | Body rows on each page |
 | --- | --- | --- |
 | 10 rows | 1 | 10 |
-| 30 rows | 2 | 26, 4 |
-| 100 rows | 4 | 26, 26, 26, 22 |
-| 30 rows after 35 preceding lines | 3 | 1, 26, 3 |
-| 100 rows without header | 4 | 27, 27, 27, 19 |
-| 30 bilingual rows | 2 | 26, 4 |
+| 30 rows | 2 | 27, 3 |
+| 100 rows | 4 | 27, 27, 27, 19 |
+| 30 rows after 35 preceding lines | 3 | 1, 27, 2 |
+| 100 rows without header | 4 | 28, 28, 28, 16 |
+| 30 bilingual rows | 2 | 27, 3 |
 
-These counts derive from the authored A4 usable height 769.89pt and 28pt rows, not a snapshot copied from the renderer. Local evidence is in `artifacts/e2/{output,e1-regression,compatibility}/report.json`, corresponding PDFs, extracted text, bounding-box XML and PNGs. CI retains its generated public artifacts under `browser-wasm-evidence`.
+These counts derive from the A4 usable height, 769.89pt rounded up to 1027 whole CSS pixels (770.25pt), and 27.5pt rows, not a snapshot copied from the renderer; Chrome 158 prints the same rows on each page. Local evidence is in `artifacts/e2/{output,e1-regression,compatibility}/report.json`, corresponding PDFs, extracted text, bounding-box XML and PNGs. CI retains its generated public artifacts under `browser-wasm-evidence`.
 
 Implementation choices: short/long classification uses the table's complete height against an empty usable page, keeping required ancestor-leading-space failure behavior for short tables. Long-table decoration follows existing sliced blocks (top first / bottom last), and the last row reserves bottom decoration. These choices preserve the approved E1 defaults while implementing E2 without a new API.
 

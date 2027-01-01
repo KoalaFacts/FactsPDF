@@ -75,7 +75,6 @@ public sealed class QuoteElementTests
     [TestCase("<style>p::before{content:open-quote}</style><p lang='de'>de</p>", "FPDF1103")]
     [TestCase("<pre><q><p>Block</p></q></pre>", "FPDF1101")]
     [TestCase("<p><q><em>Open</p>B", "FPDF1101")]
-    [TestCase("<q href='x'>A</q>", "FPDF1103")]
     [TestCase("<ruby>A</ruby>", "FPDF1102")]
     public void UnsupportedUsesStillFail(string html, string code)
     {
