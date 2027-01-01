@@ -496,7 +496,9 @@ internal static class TextLayout
         // row of the same container (dropped when the row starts a new page). A row of short items
         // that does not fit moves whole to the next page; any other row that does not fit is split
         // between pages as a browser fragments its items (MeasuredFlex.Split), when it can be.
-        void PlaceItemRow(MeasuredFlex measured, int sourceOffset, double rowGap)
+        // closingEdges, the padding and border of the boxes that end with the row, stay with it: a row that would
+        // end on this page moves whole when they do not fit, unless even a fresh page could not hold both.
+        void PlaceItemRow(MeasuredFlex measured, int sourceOffset, double rowGap, double closingEdges = 0)
         {
             // A container without items has no line; its box keeps any minimum height.
             if (measured.Height == 0 && measured.Runs.Count == 0 && measured.PaintBoxes.Count == 0 &&
@@ -512,6 +514,14 @@ internal static class TextLayout
             }
             breakNext = false;
             var rowLead = Gap() + rowGap;
+            if (measured.Height + closingEdges > bottom - o.MarginTop + 0.000001) closingEdges = 0;
+            if (closingEdges > 0 && y + rowLead + measured.Height <= bottom + 0.000001
+                && y + rowLead + measured.Height + closingEdges > bottom + 0.000001 && CurrentPageOccupied())
+            {
+                NewPage(sourceOffset);
+                MoveUnconsumedBlocksToNewPage();
+                rowLead = Gap();
+            }
             if (y + rowLead + measured.Height > bottom + 0.000001 && CurrentPageOccupied()
                 && (measured.KeepWhole || measured.Split is null))
             {
@@ -529,7 +539,16 @@ internal static class TextLayout
                     throw new FactsPdfException("FPDF1302",
                         "A flex or grid row and its required leading decoration cannot fit on one page, and its items cannot be split across pages.",
                         sourceOffset);
+                var commands = budget.DisplayCommands;
                 var slices = split(Math.Max(0, bottom - y - rowLead), bottom - o.MarginTop);
+                if (closingEdges > 0 && slices[0].CutsMargins && CurrentPageOccupied())
+                {
+                    budget.DisplayCommands = commands;
+                    NewPage(sourceOffset);
+                    MoveUnconsumedBlocksToNewPage();
+                    PlaceItemSlice(measured, Gap());
+                    return;
+                }
                 // A fixed-height box does not fragment here, so a row holding one may still not fit.
                 if (y + rowLead + slices[0].Height > bottom + 0.000001)
                     throw new FactsPdfException("FPDF1302",
@@ -1288,10 +1307,13 @@ internal static class TextLayout
                         scope = scope with { FixedOuterHeight = cap };
                     }
                 }
+                // Whether nothing but its content's bottom margin stands between y and the end of this box.
+                var marginOnly = false;
                 if (!scope.IsParagraph && (closing.PaddingBottom > 0 || scope.MinimumOuterHeight > 0 ||
                     scope.FixedOuterHeight.HasValue || scope.ClosesEdges))
                 {
                     ResolveOpenTops(edgeTop);
+                    marginOnly = pendingTopPadding + pendingClosedPadding == 0 && closing.PaddingBottom == 0;
                     // The end of a quirks-mode cell drops a paragraph's user-agent bottom margin.
                     pendingClosedPadding += end is { QuirkContainer: true } && opened.Count == 0 ? Math.Min(strut, plainStrut) : strut;
                     strut = 0;
@@ -1333,6 +1355,7 @@ internal static class TextLayout
                     // with the same geometry the paint below would use.
                     end.RootBlockEnd = Math.Max(scope.StartPage == pages.Count - 1 ? scope.StartY + scope.Top : o.MarginTop,
                         y + pendingTopPadding + pendingClosedPadding) + closing.PaddingBottom + minimumExtra;
+                    end.RootMarginTop = marginOnly && minimumExtra == 0 ? y : double.PositiveInfinity;
                 }
                 if (minimumExtra > 0)
                 {
@@ -1369,6 +1392,8 @@ internal static class TextLayout
                     var finish = Math.Max(minimumEnd,
                         y + pendingTopPadding + pendingClosedPadding);
                     finish += closing.PaddingBottom + minimumExtra;
+                    // A bottom margin that crosses the page end is cut off there, and the box with it.
+                    if (marginOnly && minimumExtra == 0 && y <= bottom + 0.000001) finish = Math.Min(finish, bottom);
                     if (budget.DisplayCommands == o.MaxDisplayCommands)
                     {
                         // With no allowance left, a definitely nonzero paint
@@ -1591,7 +1616,7 @@ internal static class TextLayout
                 {
                     if (i > 0) lead += unitGap;
                     if (FlexLayout.IsEmpty(units[i])) continue;
-                    PlaceItemRow(units[i], flex.Container.SourceOffset, lead);
+                    PlaceItemRow(units[i], flex.Container.SourceOffset, lead, i == units.Count - 1 ? flex.ClosingEdges : 0);
                     lead = 0;
                 }
                 if (flow.Opened is { } before)
@@ -1623,7 +1648,7 @@ internal static class TextLayout
                 {
                     if (i > 0) lead += rowGap;
                     if (FlexLayout.IsEmpty(rows[i])) continue;
-                    PlaceItemRow(rows[i], grid.Container.SourceOffset, lead);
+                    PlaceItemRow(rows[i], grid.Container.SourceOffset, lead, i == rows.Count - 1 ? grid.ClosingEdges : 0);
                     lead = 0;
                 }
                 return;
@@ -3012,6 +3037,8 @@ internal sealed class LayoutBudget
 internal sealed class FragmentEnd
 {
     public double RootBlockEnd = -1;
+    /// <summary>Where the bottom margin that alone ends the root box starts; not set when anything else ends it.</summary>
+    public double RootMarginTop = double.PositiveInfinity;
     public double EndY;
     public double ContentEndY;
     public double FirstLineBaseline = double.NaN;

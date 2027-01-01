@@ -86,7 +86,7 @@ internal static partial class FlexLayout
         // The unit is placed as these slices instead, which are charged below.
         budget.DisplayCommands -= charged;
         var offset = Math.Max(0, fresh - first);
-        var laid = new (List<LayoutPage> Pages, double End)[items.Count];
+        var laid = new (List<LayoutPage> Pages, double End, bool OnlyMargins)[items.Count];
         var count = 1;
         // The slice of the row an item's first page stands on: a float never starts above an earlier one.
         var skip = new int[items.Count];
@@ -126,6 +126,19 @@ internal static partial class FlexLayout
         for (var i = 0; i < items.Count; i++)
             if (laid[i].Pages.Count + skip[i] == count) last = Math.Max(last, laid[i].End - (count == 1 ? offset : 0));
         heights[count - 1] = Math.Max(0, last);
+        var cutsMargins = false;
+        if (floats is null && count == 1 && last > first + Epsilon
+            && Enumerable.Range(0, items.Count).All(i => laid[i].End <= fresh + Epsilon || laid[i].OnlyMargins))
+        {
+            // Only bottom margins inside the items cross the page end. A stretched item's box goes on below it for the
+            // rest of the margin; any other item ends with the page.
+            var rest = 0d;
+            for (var i = 0; i < items.Count; i++)
+                if (items[i].Align == FlexAlign.Stretch && CanStretch(items[i])) rest = Math.Max(rest, laid[i].End - fresh);
+            cutsMargins = rest <= Epsilon;
+            heights = cutsMargins ? [first] : [first, rest];
+            count = heights.Length;
+        }
         // Nothing stays on the first page: it takes no room there.
         if (floats is not null && count > 1 && !Enumerable.Range(0, items.Count).Any(i => skip[i] == 0 && Used(laid[i].Pages[0])))
             heights[0] = 0;
@@ -268,15 +281,19 @@ internal static partial class FlexLayout
                 extents[index] = extent with { RunEnd = runs.Count, DiscEnd = discs.Count, ImageEnd = images.Count };
             }
             budget.Charge(commands, items[0].SourceOffset, options);
-            var slice = new MeasuredFlex(heights[s], runs, boxes, images, discs, KeepWhole: false, Clips: clips) { Holds = holds, LayoutRight = layoutRight };
+            var slice = new MeasuredFlex(heights[s], runs, boxes, images, discs, KeepWhole: false, Clips: clips) 
+            {
+                Holds = holds, LayoutRight = layoutRight, CutsMargins = cutsMargins,
+            };
             slices.Add(PaintLayers(items, extents, slice, inner, cancellation) is { } regions ? slice with { Regions = regions } : slice);
         }
         return slices;
     }
 
     // Lays an item out (unstretched) across pages of the given height, the first page shortened by
-    // firstOffset from the top; End is where it ends on its last page.
-    private static (List<LayoutPage> Pages, double End) LayoutItemPages(Item item, PdfOptions options,
+    // firstOffset from the top; End is where it ends on its last page, and OnlyMargins whether nothing but its
+    // content's bottom margin reaches past that page.
+    private static (List<LayoutPage> Pages, double End, bool OnlyMargins) LayoutItemPages(Item item, PdfOptions options,
         Dictionary<(FontRole Role, int Scalar), (PdfFont? Font, double Width)> resolved,
         double fresh, double firstOffset, CancellationToken cancellation)
     {
@@ -294,6 +311,6 @@ internal static partial class FlexLayout
         var pages = TextLayout.LayoutFragment(fragment, fragmentOptions, resolved, new LayoutBudget(), end, cancellation,
             index => index == 0 ? firstOffset : 0);
         var finish = node is null || ParagraphTag(node.Name) ? end.EndY : Math.Max(0, end.RootBlockEnd) + item.MarginBottom;
-        return (pages, finish);
+        return (pages, finish, finish > fresh + Epsilon && end.RootMarginTop <= fresh + Epsilon);
     }
 }
