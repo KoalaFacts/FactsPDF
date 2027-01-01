@@ -125,7 +125,8 @@ internal static class TextLines
         var structure = DocumentStructure.Active;
         line = VisualOrder(line, structure);
         var atom = 0;
-        var lineLeft = x;
+        // The glyph the walk below is at.
+        var start = 0;
         var nextFragment = 0;
         // The boxes open at this point, innermost last: the fragment, where its box began and where its
         // paint goes among the line's images (a box paints under everything inside it).
@@ -133,11 +134,11 @@ internal static class TextLines
         open?.Clear();
         if (line.Fragments is { } continued)
             while (nextFragment < continued.Count && continued[nextFragment].Continued)
-                open!.Add((nextFragment++, x, images?.Count ?? 0));
+                open!.Add((nextFragment++, x, images?.Count ?? 0, 0, 0));
         var shift = open is { Count: > 0 } ? line.Fragments![open[^1].Fragment].Shift : 0;
         void Close(bool continues, double right)
         {
-            var (index, left, imageIndex) = open![^1];
+            var (index, left, imageIndex, firstGlyph, firstAtom) = open![^1];
             continues |= line.Fragments![index].OmitRight;
             open.RemoveAt(open.Count - 1);
             shift = open.Count > 0 ? line.Fragments![open[^1].Fragment].Shift : 0;
@@ -157,7 +158,7 @@ internal static class TextLines
             if (!outlined) return;
             // Chrome joins the outlines of a box's lines, and of the images in it, into one contour.
             if (omitLeft || continues || width <= 0 || box.Box.HasRoundedCorners
-                || HoldsTallerAtom(topOrigin - top, height, boxLeft, boxRight))
+                || HoldsTallerAtom(topOrigin - top, height, firstGlyph, firstAtom))
                 throw new FactsPdfException("FPDF1201",
                     "An outline on an inline element is supported around text on one line, without rounded corners or a taller image or inline-block inside.", box.SourceOffset);
             // Chrome draws the focus ring of an inline box one CSS pixel further out than that of a block.
@@ -177,26 +178,23 @@ internal static class TextLines
                     new PlacedImage(null, boxLeft - grow, topOrigin - top - grow, painted.Width, painted.Height, SourceOffset: box.SourceOffset, Decoration: painted) { IsOutline = at == int.MaxValue });
             }
         }
-        // Whether an image or inline-block between two places of the line reaches above or below a box.
-        bool HoldsTallerAtom(double top, double height, double left, double right)
+        // Whether an image or inline-block in the box that closes here reaches above or below it: the atoms
+        // since the glyph the box opened at, so a line costs its length times the nesting of its boxes.
+        bool HoldsTallerAtom(double top, double height, int firstGlyph, int firstAtom)
         {
-            if (line.Atoms is null) return false;
-            var at = lineLeft;
-            var next = 0;
-            foreach (var glyph in line.Glyphs)
+            if (firstAtom == atom) return false;
+            for (var index = firstGlyph; index < start; index++)
             {
-                if (glyph.IsAtom)
-                {
-                    var held = line.Atoms[next++];
-                    var heldTop = topOrigin - baseline - held.Top + (held.Block is null ? held.Geometry.Margin.Top : 0);
-                    var heldHeight = held.Block?.OuterHeight ?? held.Geometry.OuterHeight;
-                    if (at >= left - 0.01 && at < right && (heldTop < top - 0.01 || heldTop + heldHeight > top + height + 0.01)) return true;
-                }
-                at += glyph.Width;
+                if ((index & 1023) == 0) cancellation.ThrowIfCancellationRequested();
+                if (!line.Glyphs[index].IsAtom) continue;
+                var held = line.Atoms![firstAtom++];
+                var heldTop = topOrigin - baseline - held.Top + (held.Block is null ? held.Geometry.Margin.Top : 0);
+                var heldHeight = held.Block?.OuterHeight ?? held.Geometry.OuterHeight;
+                if (heldTop < top - 0.01 || heldTop + heldHeight > top + height + 0.01) return true;
             }
             return false;
         }
-        for (var start = 0; start < line.Glyphs.Count;)
+        while (start < line.Glyphs.Count)
         {
             var first = line.Glyphs[start];
             if (first.Kind == GlyphKind.BoxStart)
@@ -213,7 +211,7 @@ internal static class TextLines
                             + fragment.Box.Box.BorderTop.EffectiveWidth;
                         targets.Place(fragment.Box.SourceOffset, pageIndex, left, topOrigin - top);
                     }
-                    open!.Add((nextFragment, x, images?.Count ?? 0));
+                    open!.Add((nextFragment, x, images?.Count ?? 0, start, atom));
                     shift = fragment.Shift;
                     nextFragment++;
                 }
@@ -562,7 +560,7 @@ internal static class TextLines
         return visual;
     }
 
-    [ThreadStatic] private static List<(int Fragment, double Left, int ImageIndex)>? OpenFragments;
+    [ThreadStatic] private static List<(int Fragment, double Left, int ImageIndex, int FirstGlyph, int FirstAtom)>? OpenFragments;
 
     internal const int ZeroWidthNonJoiner = 0x200C;
 
