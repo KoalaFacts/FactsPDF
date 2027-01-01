@@ -7,7 +7,7 @@ namespace FactsPDF;
 /// Declarations a CSS specification defines and Google Chrome does not read, so Chrome drops them like
 /// any declaration it cannot parse: the properties of <see cref="CssKnownProperties"/> for which
 /// CSS.supports(name, "inherit") is false in the reference Chrome (156), and three values of properties
-/// it does read (a leader(), string() or element() function in content, float:footnote and
+/// it does read (a leader(), string() or element() function in content, float:footnote, float:bottom and other page floats, and
 /// position:running()). Non-strict mode drops them with a warning; strict mode refuses them as
 /// before, because a page that relies on them is not the page its author meant.
 /// </summary>
@@ -28,7 +28,7 @@ internal static class CssChromeSupport
                 if (name == "position" && called == "running") return true;
             }
             else if (name == "float" && value is CssTokenComponent { Token: { Kind: CssSyntaxTokenKind.Ident } ident }
-                && ident.Value.Equals("footnote", StringComparison.OrdinalIgnoreCase))
+                && ident.Value.ToLowerInvariant() is "footnote" or "top" or "bottom" or "block-start" or "block-end" or "snap-block" or "snap-inline")
                 return true;
         }
         return false;

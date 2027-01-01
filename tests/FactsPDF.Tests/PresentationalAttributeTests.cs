@@ -63,6 +63,20 @@ public sealed class PresentationalAttributeTests
     public void AnEffectThatCannotBePaintedStillFails(string html) =>
         Assert.That(Assert.Throws<FactsPdfException>(() => Draw(html))!.Code, Is.EqualTo("FPDF1201"));
 
+    // A page drawn as a sheet on screen has padding on html that its print rules take back.
+    [Test]
+    public void PaddingOnHtmlIsRefusedOnlyWhenItApplies()
+    {
+        Assert.That(Draw("<style>html{padding:36pt}@media print{html{padding:0}}</style><p>A</p>"), Is.EqualTo(Draw("<p>A</p>")));
+        Assert.That(Assert.Throws<FactsPdfException>(() => Draw("<style>html{padding:0}@media print{html{padding:36pt}}</style><p>A</p>"))!.Code, Is.EqualTo("FPDF1201"));
+    }
+
+    // Without a background on html the one on body is the page's, and its corners round nothing.
+    [TestCase("background:#fde", "background:#fde;border-radius:30px", true)]
+    [TestCase("border:4px solid #08f", "border:4px solid #08f;border-radius:30px", false)]
+    public void TheCornersOfBodyShowOnlyOnItsOwnPaint(string square, string round, bool same) =>
+        Assert.That(Draw($"<body style='{round}'><p>A</p>").AsSpan().SequenceEqual(Draw($"<body style='{square}'><p>A</p>")), Is.EqualTo(same));
+
     [Test]
     public void AHiddenImageNeedsNoSource()
     {

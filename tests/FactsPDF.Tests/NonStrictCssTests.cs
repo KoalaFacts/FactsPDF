@@ -147,6 +147,7 @@ public sealed class NonStrictCssTests
     [TestCase("h1{bookmark-level:1}", "FPDF1201")]
     [TestCase("p{footnote-display:inline}", "FPDF1201")]
     [TestCase("p{float:footnote}", "FPDF1202")]
+    [TestCase("p{float:bottom}", "FPDF1202")]
     [TestCase("p{position:running(header)}", "FPDF1202")]
     [TestCase("p{text-spacing:none}", "FPDF1201")]
     public void DeclarationsChromeDoesNotReadAreDroppedInNonStrictModeOnly(string css, string code)

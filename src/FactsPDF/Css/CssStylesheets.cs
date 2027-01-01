@@ -2066,7 +2066,8 @@ internal sealed class CssStylesheets
             // nothing and is dropped; inherit is dropped only when the parent's value is the initial one.
             if (declaration.Property is CssProperty.Opacity or CssProperty.Transform or CssProperty.TransformOrigin or CssProperty.BoxShadow
                 or CssProperty.Translate or CssProperty.Rotate or CssProperty.Scale
-                && !EffectHost(declaration.Property))
+                && !EffectHost(declaration.Property)
+                || RootPadding(declaration.Property))
             {
                 // Only the declaration that wins the cascade is refused (see RefuseUnpaintedEffects).
                 var effect = new Winner(declaration, isInline, specificity, layer); var known = winners[(int)declaration.Property];
@@ -2221,15 +2222,15 @@ internal sealed class CssStylesheets
                 throw new FactsPdfException("FPDF1201",
                     "display:block is supported only on paragraphs, headings, pre, report panels, list items and rules.", declaration.Offset);
             // A row, row group or column paints its background cell by cell, so a radius there does nothing, as
-            // in Chrome, except that the shadow of a thead follows it. Rules, embedded elements and the page's own boxes do not round their corners here.
+            // in Chrome, except that the shadow of a thead follows it. Rules, embedded elements and html do not round their corners here.
             if (declaration.Property is CssProperty.BorderTopLeftRadius or CssProperty.BorderTopRightRadius
                 or CssProperty.BorderBottomRightRadius or CssProperty.BorderBottomLeftRadius)
             {
                 if (subject is "tr" or "tbody" or "tfoot" or "col" or "colgroup") return;
                 if (!inlineBox && !HtmlDocumentReader.ParagraphTag(subject) && !ReportPanel(subject)
-                    && subject is not ("table" or "thead" or "td" or "th" or "caption" or "ul" or "ol" or "menu" or "li" or "img" or "svg") && !StyledControl(element.Name))
+                    && subject is not ("body" or "table" or "thead" or "td" or "th" or "caption" or "ul" or "ol" or "menu" or "li" or "img" or "svg") && !StyledControl(element.Name))
                     throw new FactsPdfException("FPDF1201",
-                        "border-radius is not supported on rules, html, body, canvas, iframe and media elements.", declaration.Offset);
+                        "border-radius is not supported on rules, html, canvas, iframe and media elements.", declaration.Offset);
             }
             // Block boxes (paragraphs, headings, pre, report panels, lists, list items, body) take height,
             // min-height and max-height, including percentages of a definite containing block height, which
@@ -2609,7 +2610,18 @@ internal sealed class CssStylesheets
                         effect.Declaration.Offset);
                 winners[(int)property] = null;
             }
+            // A page drawn as a sheet on screen has padding on html that its print rules take back.
+            if (subject != "html" || pseudo != CssPseudoElement.None) return;
+            for (var property = (int)CssProperty.PaddingTop; property <= (int)CssProperty.PaddingLeft; property++)
+            {
+                if (winners[property] is not { } padding) continue;
+                if (!ZeroLength(padding.Declaration.Value) && padding.Declaration.Value is not ("initial" or "unset" or "inherit"))
+                    throw new FactsPdfException("FPDF1201", $"CSS box property '{padding.Declaration.Name}' is only supported on block elements.", padding.Declaration.Offset);
+                winners[property] = null;
+            }
         }
+        bool RootPadding(CssProperty property) => subject == "html" && pseudo == CssPseudoElement.None
+            && property is >= CssProperty.PaddingTop and <= CssProperty.PaddingLeft;
         FactsPdfException? matchedRefusal = null;
         void Match(List<Rule> rules)
         {
