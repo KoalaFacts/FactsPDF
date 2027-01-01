@@ -289,26 +289,6 @@
     "to": "differs",
     "reason": "Open mismatch: refused before #515 (Place position:absolute and position:fixed boxes as Chrome does), prints a page that differs from Chrome's since."
   },
-  "wpt/css/css-break/table/break-avoidance-001.html": {
-    "from": "refused",
-    "to": "differs",
-    "reason": "Open mismatch: refused before #515 (Place position:absolute and position:fixed boxes as Chrome does), prints a page that differs from Chrome's since."
-  },
-  "wpt/css/css-break/table/break-avoidance-002.html": {
-    "from": "refused",
-    "to": "differs",
-    "reason": "Open mismatch: refused before #515 (Place position:absolute and position:fixed boxes as Chrome does), prints a page that differs from Chrome's since."
-  },
-  "wpt/css/css-break/table/break-avoidance-004.html": {
-    "from": "refused",
-    "to": "differs",
-    "reason": "Open mismatch: refused before #515 (Place position:absolute and position:fixed boxes as Chrome does), prints a page that differs from Chrome's since."
-  },
-  "wpt/css/css-break/table/break-avoidance-005.html": {
-    "from": "refused",
-    "to": "differs",
-    "reason": "Open mismatch: refused before #515 (Place position:absolute and position:fixed boxes as Chrome does), prints a page that differs from Chrome's since."
-  },
   "wpt/css/css-flexbox/align-baseline.html": {
     "from": "refused",
     "to": "differs",
@@ -468,11 +448,6 @@
     "from": "refused",
     "to": "differs",
     "reason": "Open mismatch: refused before #519 (Lay out the margins of inline images and round the corners of images), prints a page that differs from Chrome's since."
-  },
-  "wpt/css/css-tables/anonymous-table-ws-001.html": {
-    "from": "refused",
-    "to": "differs",
-    "reason": "Open mismatch: refused before #520 (Lay out display:table, table-row and table-cell panels as tables, as Chrome does), prints a page that differs from Chrome's since."
   },
   "wpt/css/css-tables/col-definite-size-001.html": {
     "from": "refused",
