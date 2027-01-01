@@ -32,6 +32,16 @@ public sealed class TableAutoLayoutTests
     }
 
     [Test]
+    public void ASpanningCellLeavesTheMaximumOfAColumnWithALength()
+    {
+        // The spanning cell needs 60pt, which the first two columns have; its maximum of 96pt does not widen them.
+        // 160pt then shares 60pt over the lengths 30, 30 and 40.
+        var widths = Widths(Table("<tr><td style='width:30pt'>A</td><td style='width:30pt'>B</td><td style='width:40pt'>C</td></tr>"
+            + "<tr><td colspan=2>ABCDEFGHIJ KLMNO</td><td>D</td></tr>", "font-size:10pt;width:160pt"));
+        Assert.That(widths, Is.EqualTo(new[] { 48d, 48d, 64d }).Within(1e-9));
+    }
+
+    [Test]
     public void WidthBetweenMinimumAndMaximumGrowsColumnsByTheirMaxMinusMinRange()
     {
         // Column 1: min "AAAA" 24, max "AAAA BBBB" 54. Column 2: min 12, max "CC DD EE FF" 66.

@@ -76,7 +76,7 @@ public sealed class TransformOriginTests
     {
         static string Box(string origin) =>
             $"<div style='font-size:10pt;width:100pt;transform:rotate(10deg);transform-origin:{origin}'>A</div>";
-        Assert.That(Pdf(Box("10vw 0")), Is.EqualTo(Pdf(Box("26pt 0"))));
+        Assert.That(Pdf(Box("10vw 0")), Is.EqualTo(Pdf(Box("25.95pt 0"))));
         Assert.That(Pdf(Box("2ex 0")), Is.EqualTo(Pdf(Box("2ex 0ex"))));
         Assert.That(Pdf(Box("2ex 0")), Is.Not.EqualTo(Pdf(Box("2pt 0"))));
         Assert.That(Pdf(Box("1ch 3pt")), Is.EqualTo(Pdf(Box("1ch 3pt 0ch"))));

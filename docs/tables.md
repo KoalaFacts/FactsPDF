@@ -175,7 +175,8 @@ and those widths with the automatic table layout browsers use:
    within one span, widens the columns it covers: its min-content width is
    shared out over their minimums and maximums exactly as a table width is in
    step 4, and each column keeps the larger minimum; its max-content width then
-   raises their maximums the same way.
+   raises their maximums the same way. The cell's maximum
+   does not raise the maximum of a column that has a length.
 3. The table's content width is its explicit width, or with `width:auto` the
    sum of the column maximums capped at the available width (the table shrinks
    to its content). It never drops below the sum of the minimums: an explicit

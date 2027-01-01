@@ -3599,7 +3599,7 @@ internal sealed class CssStylesheets
     }
 
     // The page area (page size less margins) that vw, vh, vmin and vmax are percentages of in print,
-    // as Chrome resolves them against the @page size and margins.
+    // as Chrome resolves them against the @page size and margins: in whole pixels, rounded down.
     private (double Width, double Height) Viewport()
     {
         if (X.Viewport is { } known) return known;
@@ -3607,7 +3607,8 @@ internal sealed class CssStylesheets
             ? rules.Apply(options, new TextStyle(X.MathRootFontSize, 1.2, new Rgb(0, 0, 0), TextAlignment.Left), geometryOnly: true)
             : options;
         var sides = page.SideMargins ?? new PageMargins(page.Margin, page.Margin, page.Margin, page.Margin);
-        return (X.Viewport = (page.PageWidth - sides.Left - sides.Right, page.PageHeight - sides.Top - sides.Bottom)).Value;
+        static double WholePixels(double points) => Math.Floor(points / 0.75 + 0.000001) * 0.75;
+        return (X.Viewport = (WholePixels(page.PageWidth - sides.Left - sides.Right), WholePixels(page.PageHeight - sides.Top - sides.Bottom))).Value;
     }
 
     private void Cache((CssDeclaration, CssCustomEnvironment, string?) key, CssDeclaration[] compiled, FactsPdfException? warning, long nodes)

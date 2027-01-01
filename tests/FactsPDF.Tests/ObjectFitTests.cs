@@ -165,7 +165,7 @@ public sealed partial class ObjectFitTests
     [Test]
     public void ViewportAndFontRelativeTermsPlaceTheContent()
     {
-        Expect("object-fit:none;object-position:10vw 0", 26, 0, 60, 30);
+        Expect("object-fit:none;object-position:10vw 0", 25.95, 0, 60, 30);
         Assert.That(Placed("object-fit:none;font-size:10pt;object-position:2ex 0"),
             Is.EqualTo(Placed("object-fit:none;font-size:10pt;object-position:2ex 0ex")));
         Assert.That(Placed("object-fit:none;font-size:10pt;object-position:1ch 0"),
