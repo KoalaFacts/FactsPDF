@@ -29220,9 +29220,7 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/text/white-space-applies-to-006.xht": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "display:table-cell boxes that share a row are aligned on their baselines by default, which is not supported: set vertical-align to top, middle or bottom on each."
+      "outcome": "same"
     },
     "wpt/css/CSS2/text/white-space-applies-to-007.xht": {
       "outcome": "refused",
@@ -29245,9 +29243,7 @@
       "message": "Report display supports only block, flex, grid and none."
     },
     "wpt/css/CSS2/text/white-space-applies-to-011.xht": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "display:table-cell boxes that share a row are aligned on their baselines by default, which is not supported: set vertical-align to top, middle or bottom on each."
+      "outcome": "same"
     },
     "wpt/css/CSS2/text/white-space-applies-to-012.xht": {
       "outcome": "refused",

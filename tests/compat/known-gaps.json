@@ -24,11 +24,6 @@
     "code": "FPDF1201",
     "reason": "CSS property 'break-before' is not supported on table cell paragraphs."
   },
-  "css.break-before/tr-avoid": {
-    "outcome": "refused",
-    "code": "FPDF1202",
-    "reason": "break-before/break-after:avoid is not supported on table rows; use auto or page."
-  },
   "css.break-inside/inside-span": {
     "outcome": "refused",
     "code": "FPDF1201",

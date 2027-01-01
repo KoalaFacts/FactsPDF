@@ -2132,7 +2132,11 @@ Measured on the Chrome 158 C15 reference pack (headless `--print-to-pdf`):
   and on the last row after it (CSS Fragmentation 3 propagates a box's first and
   last breaks to its parent's edges). Chrome ignores forced breaks on `td` and
   `th`, so they are validated and dropped.
-- **avoid.** `break-before:avoid`, `break-after:avoid` and `avoid-page` work on
+- **avoid.** Between the rows of a table, `break-before:avoid` and
+  `break-after:avoid` on a `tr` or on one of its cells move a page break that
+  would fall there to the last earlier row boundary of the page that nothing
+  avoids; when the page has none, the break is taken, as in Chrome.
+  `break-before:avoid`, `break-after:avoid` and `avoid-page` also work on
   paragraphs, headings, panels, lists and list items outside tables. The
   boundary includes the breaks of every box closing before it and every box
   opening after it, so a last child's `break-after:avoid` reaches its parent's

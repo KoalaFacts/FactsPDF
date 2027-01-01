@@ -153,6 +153,19 @@ public sealed class CssTableTests
         => Assert.That(Layout("<div class='t' style='visibility:hidden'><div class='r'><div class='c'>a</div></div></div><p>after</p>").Runs.Select(run => run.Text),
             Is.EqualTo(new[] { "after" }));
 
+    // Compared with Chrome on 11 pages: white space directly in a table or row box makes no box.
+    [TestCase("<div class='t'><span>a</span> <span>b</span></div>", "<div class='t'><span>a</span><span>b</span></div>")]
+    [TestCase("<div class='t' style='white-space:pre'><span>a</span>\n <span>b</span></div>", "<div class='t' style='white-space:pre'><span>a</span><span>b</span></div>")]
+    [TestCase("<div class='t'><div class='r'><span>a</span> <span>b</span></div></div>", "<div class='t'><div class='r'><span>a</span><span>b</span></div></div>")]
+    public void WhiteSpaceDirectlyInATableOrRowBoxSeparatesNothing(string spaced, string joined)
+        => Assert.That(Geometry(spaced), Is.EqualTo(Geometry(joined)));
+
+    [TestCase("<div class='t'><span>a</span> b</div>", "<div class='t'><span>a</span>b</div>")]
+    [TestCase("<div class='t'><span>a </span><span>b</span></div>", "<div class='t'><span>a</span><span>b</span></div>")]
+    [TestCase("<div class='t'><div class='r'><div class='c'><span>a</span> <span>b</span></div></div></div>", "<div class='t'><div class='r'><div class='c'><span>a</span><span>b</span></div></div></div>")]
+    public void OtherWhiteSpaceInATableBoxStillSeparates(string spaced, string joined)
+        => Assert.That(Geometry(spaced), Is.Not.EqualTo(Geometry(joined)));
+
     [Test]
     public void DirectlyInATableCellItIsTheCellsBlockContent()
         => Assert.That(Geometry("<table style='width:100%'><tr><td><div class='t b'><div class='c p'>a</div></div>after</td><td>x</td></tr></table>"),

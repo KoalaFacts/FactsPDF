@@ -53,7 +53,7 @@ internal static class TableAsBlocks
         var root = new BlockNode("div", table.Style, box, table.SourceOffset);
         foreach (var row in table.Rows)
         {
-            if (row.IsHeader || row.IsFooter || row.Cells.Count != 1 || row.BreakBefore || row.BreakAfter || row.AvoidBreakInside
+            if (row.IsHeader || row.IsFooter || row.Cells.Count != 1 || row.BreakBefore || row.BreakAfter || row.AvoidBefore || row.AvoidAfter || row.AvoidBreakInside
                 || !Plain(row.Box) || row.Box.HasLayoutPaint || !Plain(row.GroupBox) || row.GroupBox.HasLayoutPaint)
                 return null;
             var cell = row.Cells[0];
@@ -88,7 +88,7 @@ internal static class TableAsBlocks
             || TableSpacing.Horizontal(table) != 0 || TableSpacing.Vertical(table) != 0)
             return null;
         var row = table.Rows[0];
-        if (row.IsHeader || row.IsFooter || row.Cells.Count != table.Columns.Count || row.BreakBefore || row.BreakAfter
+        if (row.IsHeader || row.IsFooter || row.Cells.Count != table.Columns.Count || row.BreakBefore || row.BreakAfter || row.AvoidBefore || row.AvoidAfter
             || row.AvoidBreakInside || !Plain(row.Box) || row.Box.HasLayoutPaint || !Plain(row.GroupBox) || row.GroupBox.HasLayoutPaint)
             return null;
         var root = new BlockNode("div", table.Style, box with

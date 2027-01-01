@@ -108,6 +108,16 @@ internal static class TablePagination
                 : new Fragment(plan.Next.RowIndex, plan.Height);
             fragment = fragment with { Height = fragment.Height + spanLead };
             var progress = plan is null ? fragment.EndRow > cursor.RowIndex : plan.Parts.Count > 0;
+            // A break between rows that break-before or break-after:avoid asks to avoid moves to the last
+            // earlier break between rows of this fragment that nothing avoids, as in Chrome; without one the
+            // avoided break is taken.
+            if (progress && plan?.Next.Continuation is null && fragment.EndRow > cursor.RowIndex && fragment.EndRow < table.BodyEnd
+                && AvoidedBreak(table, fragment.EndRow))
+            {
+                var earlier = fragment.EndRow - 1;
+                while (earlier > cursor.RowIndex && (AvoidedBreak(table, earlier) || table.Rows[earlier].Height == 0 || table.Rows[earlier - 1].Height == 0)) earlier--;
+                if (earlier > cursor.RowIndex) { limit = earlier; continue; }
+            }
             if (!progress || spans is null) return new(fragment, plan, null, progress, spanLead);
             var tops = RowTops(table, cursor.RowIndex, fragment.EndRow, plan, first, spanLead);
             var (pieces, retreat, growRow, growBy) = TableRowSpans.Plan(table, spans, cursor.RowIndex, tops, spanLead, available - table.FooterHeight, freshStart, cancellation);
@@ -125,6 +135,10 @@ internal static class TablePagination
             limit = retreat;
         }
     }
+
+    // Whether the break above a row is one to avoid: a forced break there wins.
+    private static bool AvoidedBreak(MeasuredTable table, int row)
+        => (table.Rows[row].AvoidBefore || table.Rows[row - 1].AvoidAfter) && !ForcedBreakAbove(table, row);
 
     internal static bool ForcedBreakAbove(MeasuredTable table, int row)
         => table.Rows[row].BreakBefore || row > 0 && table.Rows[row - 1].BreakAfter;
