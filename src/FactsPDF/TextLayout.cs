@@ -707,8 +707,12 @@ internal static class TextLayout
                     throw new FactsPdfException("FPDF1302",
                         "An absolutely positioned box that reaches past the bottom edge of the page area is not supported.", absolute.SourceOffset);
                 // Past the right edge it is layout overflow like any block's: Chrome shrinks the page to fit it.
-                var reach = Math.Max(ink.IsEmpty ? 0 : x + ink.Right, x + box.Left + box.Width);
-                if (reach > o.MarginLeft + o.ContentWidth + 0.01 && reach > page.LayoutRight) page.LayoutRight = reach;
+                // A fixed box, or ink past the box's own edge (a shadow is not layout overflow, overflowing text is), is not modelled.
+                var (edge, reach) = (o.MarginLeft + o.ContentWidth + 0.01, x + box.Left + box.Width);
+                if (!ink.IsEmpty && x + ink.Right > edge && (absolute.Fixed || x + ink.Right > reach + 0.01))
+                    throw new FactsPdfException("FPDF1302",
+                        "An absolutely positioned box whose content reaches past the right edge of the page area is not supported.", absolute.SourceOffset);
+                if (reach > edge && !absolute.Fixed && reach > page.LayoutRight) page.LayoutRight = reach;
             }
             var (runBase, discBase, imageBase, boxBase, clipBase) =
                 (page.Runs.Count, page.Discs.Count, page.Images.Count, page.PaintBoxes.Count, page.Clips.Count);

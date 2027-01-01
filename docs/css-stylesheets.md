@@ -2034,7 +2034,7 @@ without `top` and `bottom` that something precedes in its containing block; an i
 `block`; a negative `z-index`; a box on or inside inline text, a table, an inline-block or columns; a
 containing block that is empty or spans pages, or lies in a row of items or floats split between pages; a translucent
 box between the two; a box inside a translucent or transformed absolutely positioned one, or inside one that holds a
-later positioned, translucent or transformed element; right-to-left content; a box past the bottom edge of the page area, where Chrome would shrink the page
+later positioned, translucent or transformed element; right-to-left content; a box past the bottom edge of the page area, a fixed box or a shadow or text past the right edge (an absolute box whose own edge passes the right edge shrinks the page as any wide block does), where Chrome would shrink the page
 or add one; and a box that a later positioned, translucent or transformed element covers. Pinned by
 `AbsolutePositionTests`.
 
