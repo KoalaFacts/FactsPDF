@@ -157,14 +157,16 @@ internal static class TextLines
             if (!outlined) return;
             // Chrome joins the outlines of a box's lines, and of the images in it, into one contour.
             if (omitLeft || continues || width <= 0 || box.Box.HasRoundedCorners
-                || box.Box.Outline.Pattern == BorderPattern.Auto || HoldsTallerAtom(topOrigin - top, height, boxLeft, boxRight))
+                || HoldsTallerAtom(topOrigin - top, height, boxLeft, boxRight))
                 throw new FactsPdfException("FPDF1201",
-                    "An outline on an inline element is supported around text on one line, without outline-style:auto, rounded corners or a taller image or inline-block inside.", box.SourceOffset);
-            Place(BoxStyle.Initial with { Outline = box.Box.Outline, OutlineOffset = box.Box.OutlineOffset }, int.MaxValue);
+                    "An outline on an inline element is supported around text on one line, without rounded corners or a taller image or inline-block inside.", box.SourceOffset);
+            // Chrome draws the focus ring of an inline box one CSS pixel further out than that of a block.
+            var ring = box.Box.Outline.Pattern == BorderPattern.Auto ? 0.75 : 0;
+            Place(BoxStyle.Initial with { Outline = box.Box.Outline, OutlineOffset = box.Box.OutlineOffset }, int.MaxValue, ring);
 
-            void Place(BoxStyle style, int at)
+            void Place(BoxStyle style, int at, double grow = 0)
             {
-                var painted = new PaintedBox(0, 0, width, height, style, box.Style.Color, 0, SourceOffset: box.SourceOffset,
+                var painted = new PaintedBox(0, 0, width + 2 * grow, height + 2 * grow, style, box.Style.Color, 0, SourceOffset: box.SourceOffset,
                     OmitLeftEdge: omitLeft, OmitRightEdge: continues);
                 var commands = painted.CommandCount;
                 if (commands == 0) return;
@@ -172,7 +174,7 @@ internal static class TextLines
                 if (images is null)
                     throw new FactsPdfException("FPDF1201", "A background, border or outline on an inline element is not supported here (table captions and page headers and footers).", box.SourceOffset);
                 images.Insert(Math.Min(at, images.Count),
-                    new PlacedImage(null, boxLeft, topOrigin - top, width, height, SourceOffset: box.SourceOffset, Decoration: painted) { IsOutline = at == int.MaxValue });
+                    new PlacedImage(null, boxLeft - grow, topOrigin - top - grow, painted.Width, painted.Height, SourceOffset: box.SourceOffset, Decoration: painted) { IsOutline = at == int.MaxValue });
             }
         }
         // Whether an image or inline-block between two places of the line reaches above or below a box.

@@ -111,6 +111,10 @@ em/rem/percentage widths and offsets (`FPDF1202`) and outlines on boxes with rou
 `outline-style:none|initial|unset`, any width, colour or offset) leave the PDF bytes unchanged
 (`OutlineNoneResetTests.cs`).
 
+An outline on an inline element (`<span style="outline:1px solid red">`) surrounds the element's own
+border box on its line, takes no room and paints above the text, as in Chrome. Still failing
+(`FPDF1201`): an element on more than one line, rounded corners, a taller image or inline-block inside, a block inside, and an empty element (`InlineOutlineTests.cs`).
+
 [44-record report](../examples/report-outlines.html),
 [independent longhand oracle](../examples/report-outlines-oracle.html),
 [NUnit/CLI/TrueType/negative tests](../tests/FactsPDF.Tests/ReportOutlineTests.cs),

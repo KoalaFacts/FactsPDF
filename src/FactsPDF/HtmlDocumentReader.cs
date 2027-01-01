@@ -1996,6 +1996,7 @@ internal static class HtmlDocumentReader
                     table!.End(name, token.Offset);
                     if (name == "table")
                     {
+                        table.Node.IgnoresPositions = sheets.IgnoredRelative;
                         if (table.EmptyTable && table.FosterHost is { } trimmedHost)
                         {
                             for (var hi = trimmedHost.Count - 1; hi >= 0; hi--)

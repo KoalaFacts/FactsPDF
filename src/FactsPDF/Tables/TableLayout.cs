@@ -549,7 +549,7 @@ internal static class TableLayout
                         runs.Add(run with { X = run.X + originX, Baseline = run.Baseline - block.PageHeight - originY });
                     foreach (var box in output.PaintBoxes.OrderBy(box => box.Order))
                         imageBoxes.Add(box with { X = box.X + originX, Top = box.Top + originY,
-                            Clip = box.Clip > 0 ? box.Clip + cellClipStart : 0 });
+                            Clip = box.Clip > 0 ? box.Clip + cellClipStart : 0, IsGridLine = false, InCell = true });
                     foreach (var image in output.Images)
                         images.Add(image with { X = image.X + originX, Top = image.Top + originY });
                     foreach (var disc in output.Discs)
@@ -569,12 +569,12 @@ internal static class TableLayout
                         pending = committed = 0;
                         trailingQuirky = false;
                         CheckHeight(height + geometry.OuterHeight + cellEdges.Bottom, image.SourceOffset);
-                        var imageX = x + cellEdges.Left + (cell.Style.Alignment switch
-                        {
-                            TextAlignment.Center => (contentWidth - geometry.OuterWidth) / 2,
-                            TextAlignment.Right => contentWidth - geometry.OuterWidth,
-                            _ => 0
-                        });
+                        // text-align does not move a block; the align attribute does (TextDirection.BlockShare),
+                        // but not an image wider than the cell, which overflows at the end of the line.
+                        var free = contentWidth - geometry.OuterWidth;
+                        var startShare = cell.Style.RightToLeft ? 1d : 0d;
+                        var imageX = x + cellEdges.Left
+                            + free * (free > 0 ? TextDirection.BlockShare(cell.Style) ?? startShare : startShare);
                         charge(image.CommandCount, image.SourceOffset);
                         images.Add(new PlacedImage(image.Image, imageX + geometry.Left, top + height + geometry.Top,
                             geometry.Width, geometry.Height, image.Vector, Placement: image.Placement)
@@ -584,7 +584,7 @@ internal static class TableLayout
                         var imageBox = new PaintedBox(imageX, top + height, geometry.OuterWidth,
                             geometry.OuterHeight, image.BoxStyle, image.Style.Color, 0, SourceOffset: image.SourceOffset);
                         charge(imageBox.CommandCount, image.SourceOffset);
-                        if (imageBox.CommandCount > 0) imageBoxes.Add(imageBox);
+                        if (imageBox.CommandCount > 0) imageBoxes.Add(imageBox with { InCell = true });
                         units.Add(new(TableCellUnitKind.Image, image.SourceOffset, top + height,
                             geometry.OuterHeight, gap, units.Count == 0, runs.Count, 0, imageIndex,
                             decorationStart, imageBoxes.Count - decorationStart));
@@ -1067,7 +1067,7 @@ internal static class TableLayout
                     var end = next + Reach(edge, VerticalJoin(grid, line, c + 1));
                     if (end <= start) { x = next; continue; }
                     segments.Add(new PaintedBox(start, y - edge.Width / 2, end - start, edge.Width,
-                        new BoxStyle { BorderTop = Stroke(edge) }, edge.Color, 0, SourceOffset: sourceOffset));
+                        new BoxStyle { BorderTop = Stroke(edge) }, edge.Color, 0, SourceOffset: sourceOffset) { IsGridLine = true });
                 }
                 x = next;
             }
@@ -1096,7 +1096,7 @@ internal static class TableLayout
             if (end <= start) continue;
             var x = GridX(tracks, left, line);
             segments.Add(new PaintedBox(x - edge.Width / 2, start, edge.Width, end - start,
-                new BoxStyle { BorderLeft = Stroke(edge) }, edge.Color, 0, SourceOffset: sourceOffset));
+                new BoxStyle { BorderLeft = Stroke(edge) }, edge.Color, 0, SourceOffset: sourceOffset) { IsGridLine = true });
         }
         return segments;
     }

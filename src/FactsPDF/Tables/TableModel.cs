@@ -27,6 +27,9 @@ internal sealed record TableNode(TextStyle Style, BoxStyle BoxStyle, int SourceO
     /// <summary>The row heights last computed for the spanning cells and the width they were computed for,
     /// so that measuring a table again, as an enclosing table does, does not repeat the extra pass.</summary>
     internal (double Width, TableRowSizes Sizes)? RowSpanSizes { get; set; }
+    /// <summary>Whether position:relative without an effect on the layout may have been left out in the table's cells,
+    /// where it still changes the paint order (<see cref="CollapsedPaintOrder"/>).</summary>
+    internal bool IgnoresPositions { get; set; }
     /// <summary>The boxes the table is laid out as instead, once it could not stay whole on a page (TableAsBlocks).</summary>
     internal BlockNode? AsBlocks { get; set; }
 
