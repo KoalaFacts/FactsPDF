@@ -6,6 +6,10 @@ namespace FactsPDF;
 internal readonly record struct CssElement(string Name, string? Id, CssClassList Classes,
     HtmlAttributes Attributes, int Token = -1)
 {
+    /// <summary>The element this one is laid out as where that is not its own name: a div for a table and its parts whose
+    /// author display makes them blocks. Selectors match the element's own name, layout rules read this one.</summary>
+    internal string BoxName { get => field ?? Name; init; }
+
     internal static CssElement From(HtmlToken token, int index = -1)
     {
         token.Attributes!.TryGetValue("id", out var id);

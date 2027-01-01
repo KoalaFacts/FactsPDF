@@ -159,7 +159,7 @@ public sealed class BlockBoxTreeTests
     public void InvalidBlockInsideSpanStillFailsWithOriginalCode()
     {
         var ex = Assert.Throws<FactsPdfException>(() =>
-            Tree("<h2><span><p>bad</p></span></h2>")); // the span would be split (C6), the heading is not
+            Tree("<pre><span><p>bad</p></span></pre>")); // the span would be split (C6), the pre is not
         Assert.That(ex!.Code, Is.EqualTo("FPDF1101"));
     }
 

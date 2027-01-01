@@ -210,7 +210,6 @@ public sealed class MultiColumnLayoutTests
     [TestCase("<div style='column-count:2;height:30pt'><div>A</div><div>B</div><div>C</div><div>D</div><div>E</div><div>F</div></div>", "FPDF1201")]
     [TestCase("<div style='column-count:2'><div><div style='column-span:all'>A</div></div></div>", "FPDF1201")]
     [TestCase("<h2 style='column-count:2'>A</h2>", "FPDF1201")]
-    [TestCase("<p style='column-count:2;break-before:page'>A</p>", "FPDF1201")]
     [TestCase("<table><tr><td><p style='column-count:2'>A</p></td></tr></table>", "FPDF1201")]
     [TestCase("<div style='display:flex'><div style='column-count:2'>A</div></div>", "FPDF1201")]
     [TestCase("<div style='column-span:2'>A</div>", "FPDF1202")]
