@@ -176,7 +176,7 @@ internal sealed class PdfImageWriter
     }
 
     internal void Append(StringBuilder content, LayoutPage page, PdfOptions options, CancellationToken cancellation,
-        ref PdfAlphaStates alpha, TagPlan? plan = null, MarkedContent? marks = null, int pageIndex = 0)
+        ref PdfAlphaStates alpha, TagPlan? plan = null, MarkedContent? marks = null, int pageIndex = 0, bool outlines = false)
     {
         var clipping = page.Clips.Count == 0 ? null : new PdfClipping(page, PdfClipping.Kind.Images, options.PageHeight);
         var pageClip = page.IsTransformed ? null : PdfPageClip.For(page.Images, options);
@@ -184,6 +184,7 @@ internal sealed class PdfImageWriter
         for (var index = 0; index < page.Images.Count; index++)
         {
             var placed = page.Images[index];
+            if (placed.IsOutline != outlines) continue;
             clipping?.Enter(content, index);
             cancellation.ThrowIfCancellationRequested();
             if (placed.Decoration is { } decoration)
@@ -219,6 +220,14 @@ internal sealed class PdfImageWriter
         }
         clipping?.Finish(content);
         if (pageClip is not null) PdfPageClip.Close(content);
+    }
+
+    /// <summary>Paints the outlines of the page's inline boxes; the caller does so after the page's text.</summary>
+    internal void AppendOutlines(StringBuilder content, LayoutPage page, PdfOptions options, CancellationToken cancellation,
+        ref PdfAlphaStates alpha, MarkedContent? marks = null)
+    {
+        if (page.Images.Exists(static image => image.IsOutline))
+            Append(content, page, options, cancellation, ref alpha, marks: marks, outlines: true);
     }
 
     /// <summary>Clips to the content box of an image with its rounded corners.</summary>

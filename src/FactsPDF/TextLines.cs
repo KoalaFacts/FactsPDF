@@ -156,9 +156,10 @@ internal static class TextLines
             Place(box.Box.Outline.EffectiveWidth > 0 ? box.Box with { Outline = BorderEdge.Initial } : box.Box, imageIndex);
             if (!outlined) return;
             // Chrome joins the outlines of a box's lines, and of the images in it, into one contour.
-            if (omitLeft || continues || width <= 0 || box.Box.HasRoundedCorners || HoldsTallerAtom(topOrigin - top, height, boxLeft, boxRight))
+            if (omitLeft || continues || width <= 0 || box.Box.HasRoundedCorners
+                || box.Box.Outline.Pattern == BorderPattern.Auto || HoldsTallerAtom(topOrigin - top, height, boxLeft, boxRight))
                 throw new FactsPdfException("FPDF1201",
-                    "An outline on an inline element is supported around text on one line, without rounded corners or a taller image or inline-block inside.", box.SourceOffset);
+                    "An outline on an inline element is supported around text on one line, without outline-style:auto, rounded corners or a taller image or inline-block inside.", box.SourceOffset);
             Place(BoxStyle.Initial with { Outline = box.Box.Outline, OutlineOffset = box.Box.OutlineOffset }, int.MaxValue);
 
             void Place(BoxStyle style, int at)
@@ -171,7 +172,7 @@ internal static class TextLines
                 if (images is null)
                     throw new FactsPdfException("FPDF1201", "A background, border or outline on an inline element is not supported here (table captions and page headers and footers).", box.SourceOffset);
                 images.Insert(Math.Min(at, images.Count),
-                    new PlacedImage(null, boxLeft, topOrigin - top, width, height, SourceOffset: box.SourceOffset, Decoration: painted));
+                    new PlacedImage(null, boxLeft, topOrigin - top, width, height, SourceOffset: box.SourceOffset, Decoration: painted) { IsOutline = at == int.MaxValue });
             }
         }
         // Whether an image or inline-block between two places of the line reaches above or below a box.

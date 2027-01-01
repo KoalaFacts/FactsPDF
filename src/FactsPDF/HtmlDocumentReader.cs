@@ -1792,6 +1792,8 @@ internal static class HtmlDocumentReader
             }
             if (box.Interrupted)
             {
+                if (InlineBox.HasOutline(box.Box))
+                    throw new FactsPdfException("FPDF1201", "An outline on an inline element that holds a block is not supported.", box.SourceOffset);
                 // The element ends right after a block that split it: only an end edge that takes room
                 // makes a line box (Chrome 158, CSS 2.1 section 9.4.2); it carries the box on to show it.
                 if (!box.HasEndEdge)
@@ -1807,6 +1809,8 @@ internal static class HtmlDocumentReader
             if (runs > 0 && !box.HasHorizontalEdge && current.Runs[runs - 1] is InlineBoxRun { IsStart: true } last
                 && ReferenceEquals(last.Box, box))
             {
+                if (InlineBox.HasOutline(box.Box))
+                    throw new FactsPdfException("FPDF1201", "An outline on an empty inline element is not supported.", box.SourceOffset);
                 current.Runs.RemoveLast();
                 if (box.OpenedParagraph && runs == 1) { current = null; anonymous = false; currentPadding = null; }
                 return;
@@ -2879,7 +2883,7 @@ internal static class HtmlDocumentReader
             if (flexItem) Flush();
             if (flexItem && InlineBox.HasBoxFeatures(boxStyle))
                 throw new FactsPdfException("FPDF1201",
-                    "Padding, borders, margins, a background or vertical-align on an inline child of a flex or grid container are not supported; the child is a blockified item.", token.Offset);
+                    "Padding, borders, margins, a background, an outline or vertical-align on an inline child of a flex or grid container are not supported; the child is a blockified item.", token.Offset);
             if (InlineTag(name) && boxStyle.RelativePosition
                 && (boxStyle.InsetTop is { IsPercent: true } || boxStyle.InsetTop is null && Moves(boxStyle.InsetBottom)
                     || Moves(boxStyle.InsetLeft) || boxStyle.InsetLeft is null && Moves(boxStyle.InsetRight)))

@@ -485,6 +485,7 @@ internal static class UnicodePdfSerializer
                         if (content.Length > o.MaxOutputBytes) throw new FactsPdfException("FPDF1401", "PDF content exceeds MaxOutputBytes.");
                     }
                     runClipping?.Finish(content);
+                    images.AppendOutlines(content, pages[i], o, cancellation, ref alpha, marks);
                 }
                 else
                 {
@@ -635,6 +636,7 @@ internal static class UnicodePdfSerializer
             if (content.Length > o.MaxOutputBytes) throw new FactsPdfException("FPDF1401", "PDF content exceeds MaxOutputBytes.");
         }
         runClipping?.Finish(content);
+        images.AppendOutlines(content, view, o, cancellation, ref alpha);
         return previousTracking;
     }
 
