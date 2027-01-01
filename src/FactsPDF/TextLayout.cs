@@ -2676,16 +2676,20 @@ internal static class TextLayout
         }
         if (regions is not null) CheckPositioned(pages, regions, fragments!, o, cancellation);
         if (pulls is not null)
-            foreach (var pull in pulls)
+            for (var k = 0; k < pulls.Count; k++)
             {
+                cancellation.ThrowIfCancellationRequested();
+                var pull = pulls[k];
                 if (pull.Page >= pages.Count) continue;
                 var page = pages[pull.Page];
+                // What the next pull on this page placed is checked against that pull, which keeps the scan linear.
+                var next = k + 1 < pulls.Count && pulls[k + 1].Page == pull.Page ? pulls[k + 1] : (pull.Page, page.PaintBoxes.Count, page.Images.Count, 0d, 0d);
                 bool Pulled(double top) => top < pull.Y - 0.01 && top >= pull.Y + pull.Dip - 0.01;
-                for (var i = pull.Boxes; i < page.PaintBoxes.Count; i++)
+                for (var i = pull.Boxes; i < Math.Min(next.Item2, page.PaintBoxes.Count); i++)
                     if (Pulled(page.PaintBoxes[i].Top))
                         throw new FactsPdfException("FPDF1302",
                             "A negative margin that pulls a background, a border or an image over the content before it is not supported.");
-                for (var i = pull.Images; i < page.Images.Count; i++)
+                for (var i = pull.Images; i < Math.Min(next.Item3, page.Images.Count); i++)
                     if (Pulled(page.Images[i].Top))
                         throw new FactsPdfException("FPDF1302",
                             "A negative margin that pulls a background, a border or an image over the content before it is not supported.");
