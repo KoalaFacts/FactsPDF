@@ -330,8 +330,8 @@
     },
     "wpt/html/rendering/non-replaced-elements/tables/table-row-height.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'height' is not supported."
+      "code": "FPDF1201",
+      "message": "A td that is not display:block, flex, grid or none in a table made a block by its display (which a browser wraps in anonymous table boxes) is not supported."
     },
     "wpt/html/rendering/non-replaced-elements/tables/table-row-pagination-001-print.html": {
       "outcome": "refused",
