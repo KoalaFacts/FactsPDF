@@ -593,11 +593,6 @@
     "code": "FPDF1302",
     "reason": "A table cell with block content (a list, panel, heading, rule or nested table) is taller than the usable page height; such cells are not split across pages."
   },
-  "html.menu/menu-type": {
-    "outcome": "refused",
-    "code": "FPDF1103",
-    "reason": "Attribute 'type' is not supported."
-  },
   "html.nav/in-caption": {
     "outcome": "refused",
     "code": "FPDF1101",
