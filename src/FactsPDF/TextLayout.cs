@@ -498,7 +498,7 @@ internal static class TextLayout
         // between pages as a browser fragments its items (MeasuredFlex.Split), when it can be.
         // closingEdges, the padding and border of the boxes that end with the row, stay with it: a row that would
         // end on this page moves whole when they do not fit, unless even a fresh page could not hold both.
-        void PlaceItemRow(MeasuredFlex measured, int sourceOffset, double rowGap, double closingEdges = 0)
+        void PlaceItemRow(MeasuredFlex measured, int sourceOffset, double rowGap, double closingEdges = 0, bool grid = false)
         {
             // A container without items has no line; its box keeps any minimum height.
             if (measured.Height == 0 && measured.Runs.Count == 0 && measured.PaintBoxes.Count == 0 &&
@@ -541,12 +541,14 @@ internal static class TextLayout
                         sourceOffset);
                 var commands = budget.DisplayCommands;
                 var slices = split(Math.Max(0, bottom - y - rowLead), bottom - o.MarginTop);
-                if (closingEdges > 0 && slices[0].CutsMargins && CurrentPageOccupied())
+                // A flex row moves too when only its items' bottom margins cross the page end, and keeps the height it had
+                // with those margins cut off.
+                if (!grid && closingEdges > 0 && slices[0].CutsMargins && CurrentPageOccupied())
                 {
                     budget.DisplayCommands = commands;
                     NewPage(sourceOffset);
                     MoveUnconsumedBlocksToNewPage();
-                    PlaceItemSlice(measured, Gap());
+                    PlaceItemSlice(measured with { Height = slices[0].Height }, Gap());
                     return;
                 }
                 // A fixed-height box does not fragment here, so a row holding one may still not fit.
@@ -1648,7 +1650,7 @@ internal static class TextLayout
                 {
                     if (i > 0) lead += rowGap;
                     if (FlexLayout.IsEmpty(rows[i])) continue;
-                    PlaceItemRow(rows[i], grid.Container.SourceOffset, lead, i == rows.Count - 1 ? grid.ClosingEdges : 0);
+                    PlaceItemRow(rows[i], grid.Container.SourceOffset, lead, i == rows.Count - 1 ? grid.ClosingEdges : 0, grid: true);
                     lead = 0;
                 }
                 return;

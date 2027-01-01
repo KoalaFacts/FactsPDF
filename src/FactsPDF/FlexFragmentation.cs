@@ -281,7 +281,7 @@ internal static partial class FlexLayout
                 extents[index] = extent with { RunEnd = runs.Count, DiscEnd = discs.Count, ImageEnd = images.Count };
             }
             budget.Charge(commands, items[0].SourceOffset, options);
-            var slice = new MeasuredFlex(heights[s], runs, boxes, images, discs, KeepWhole: false, Clips: clips) 
+            var slice = new MeasuredFlex(heights[s], runs, boxes, images, discs, KeepWhole: false, Clips: clips)
             {
                 Holds = holds, LayoutRight = layoutRight, CutsMargins = cutsMargins,
             };

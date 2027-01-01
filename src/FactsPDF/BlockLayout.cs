@@ -193,7 +193,7 @@ internal static class BlockLayout
                     break;
                 }
                 case FlexLine line:
-                    yield return new LayoutFlexLine(line.Container, frame.X, frame.ContentWidth, line.VerticalEdges) 
+                    yield return new LayoutFlexLine(line.Container, frame.X, frame.ContentWidth, line.VerticalEdges)
                     {
                         Below = line.Container.FloatsBelow,
                         ClosingEdges = line.Container.BoxStyle.Floats == FloatRole.Row ? 0 : ClosingEdges(frames),
