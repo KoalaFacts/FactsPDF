@@ -107,8 +107,6 @@ public sealed class ListTypeAttributeTests
     [TestCase("<ul type=\"1\"><li>A</li></ul>")]
     [TestCase("<ol><li type=\"b\">A</li></ol>")]
     [TestCase("<ol><li type=\"decimal\">A</li></ol>")]
-    [TestCase("<menu type=\"a\"><li>A</li></menu>")]
-    [TestCase("<p type=\"a\">A</p>")]
     public void OtherValuesAndTargetsFail(string html)
     {
         using var output = new MemoryStream();

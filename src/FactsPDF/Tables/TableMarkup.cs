@@ -44,6 +44,8 @@ internal sealed class TableMarkup(TableNode node)
     internal string? CellPaddingHint { get; set; }
     // The table has a border attribute that is not zero: each of its cells has a 1px inset border.
     internal bool CellBorderHint { get; set; }
+    /// <summary>A bordercolor attribute makes the borders of the border attribute solid, on the cells too.</summary>
+    internal bool SolidCellBorders { get; set; }
     // The boxes a cell of the open row inherits a border colour from, nearest first.
     internal BoxStyle[] BorderColourSources => [rowBox ?? BoxStyle.Initial, groupBox, Node.BoxStyle];
     // Foster parenting for an unknown element outside a cell: it is inserted before the table in its

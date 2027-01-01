@@ -31,7 +31,7 @@ const reset = "<style>html,body{margin:0}p{margin:0}table{border-spacing:0}td{pa
 const empty = reset + "<table><colgroup><col style='width:100%'></colgroup><tbody><tr><td></td></tr></tbody></table>";
 export const tableBoundaryCases = [
   { name: 'tables-e2-100', html: readFileSync(new URL('../../tests/fixtures/tables-e2/rows-100.html', import.meta.url), 'utf8'),
-    text: [26,26,26,22].map((count,page) => 'ID DESCRIPTION ' + Array.from({length:count},(_,i) => `R${String(page*26+i+1).padStart(3,'0')} Record`).join(' ')).join(' '),
+    text: [27,27,27,19].map((count,page) => 'ID DESCRIPTION ' + Array.from({length:count},(_,i) => `R${String(page*27+i+1).padStart(3,'0')} Record`).join(' ')).join(' '),
     pages: 4, fonts: false, ignoreLayoutWhitespace: true },
   { name: 'tables-invisible-break', html: "<p style='break-after:page'>A</p>" + empty, text: 'A', pages: 1, fonts: false },
   { name: 'tables-width-boundary', html: "<table style='width:100pt'><colgroup><col style='width:100.001pt'></colgroup><tbody><tr><td>A</td></tr></tbody></table>", text: 'A', pages: 1, fonts: false },
@@ -41,6 +41,6 @@ export const tableErrors = manifest.cases.filter(item => item.expected.code).map
   name: `tables-${item.id}`, html: readFileSync(new URL(`../../tests/fixtures/tables-e1/${item.file}`, import.meta.url), 'utf8'), code: item.expected.code,
 }));
 tableErrors.push({ name: 'tables-invisible-leading', code: 'FPDF1302',
-  html: "<div style='padding-top:10pt;background-color:red'>" + empty + "<table style='font-size:10pt;line-height:2'><colgroup><col style='width:100%'></colgroup><tbody><tr><td>" + Array(38).fill('A').join('<br>') + '</td></tr></tbody></table></div>' });
+  html: "<div style='padding-top:11pt;background-color:red'>" + empty + "<table style='font-size:10pt;line-height:2'><colgroup><col style='width:100%'></colgroup><tbody><tr><td>" + Array(38).fill('A').join('<br>') + '</td></tr></tbody></table></div>' });
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href)
   console.log(JSON.stringify({ cases: tableCases, ascii: tableAscii, boundaries: tableBoundaryCases, errors: tableErrors }));

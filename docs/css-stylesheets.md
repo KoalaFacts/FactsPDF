@@ -639,8 +639,9 @@ whole CSS pixel and its span rounds up to the next whole CSS pixel, after each
 margin is rounded down to 1/64 pixel, as in Chromium. With margins near zero the area
 reaches past the PDF page by less than a pixel: A4 without margins is 794 by 1123 pixels. The body wraps
 and paginates in that area. Media queries and viewport-unit resolution use the
-authored dimensions. When the writer supplies all margins, the page area uses
-those point values.
+authored dimensions. When the writer supplies the top and bottom margins, the page
+area starts at their point values and only its height rounds up, so a line that ends in that last
+fraction of a pixel stays on the page; page furniture stays in the margins as given.
 
 Margin boxes fill the regions of the [structured page furniture](page-furniture-cli.md):
 `@top-left`/`center`/`right` are `HeaderLeft`/`Center`/`Right`
@@ -2972,7 +2973,8 @@ None is inherited.
 
 These fail explicitly: any of the four on inline text, list items, table parts,
 `::before`/`::after` or inside lists and tables (images take a shadow and an opacity,
-see [images](images.md#inline-images-in-line-boxes)), except the initial value (or `inherit` of an
+see [images](images.md#inline-images-in-line-boxes); an `hr` that paints only a background colour or only
+borders takes an opacity), when the declaration wins the cascade, except a shadow without a visible colour and the initial value (or `inherit` of an
 initial parent value, or any `transform-origin`), which is dropped (`FPDF1201`; inline boxes need
 the inline box model); `opacity` below 1 or a transform inside a flex or grid item (`FPDF1201`); an
 inset shadow blurred by more than 60pt (`FPDF1202`), a negative blur or a percentage length (`FPDF1202`); a blur

@@ -154,7 +154,6 @@ public sealed class HtmlTreeBuilderTests
     // xmlns is accepted only with the HTML namespace.
     [TestCase("<p dir=auto>A</p>")]
     [TestCase("<html xmlns='http://www.w3.org/2000/svg'><p>A</p></html>")]
-    [TestCase("<p xmlns='http://www.w3.org/1999/xhtml'>A</p>")]
     public void AttributesThatChangeThePageStillFail(string html)
         => Assert.That(Fails(html).Code, Is.EqualTo("FPDF1103"));
 

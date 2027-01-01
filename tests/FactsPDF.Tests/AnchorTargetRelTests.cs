@@ -34,8 +34,6 @@ public sealed class AnchorTargetRelTests
     [TestCase("<p><a href=\"https://example.com\" rel=\"\">x</a></p>")]
     [TestCase("<p><a href=\"https://example.com\" rel=\"noopener stylesheet\">x</a></p>")]
     [TestCase("<p><a href=\"https://example.com\" rel=icon>x</a></p>")]
-    [TestCase("<p><span target=_blank>x</span></p>")]
-    [TestCase("<p target=_blank>x</p>")]
     public void OtherTargetsAndRelationsFail(string html)
     {
         using var output = new MemoryStream();

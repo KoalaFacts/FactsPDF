@@ -2081,20 +2081,18 @@ internal sealed class CssStylesheets
                     "clip-path basic shapes are supported on report panels, paragraphs and headings outside lists and tables; elsewhere only none is accepted.",
                     declaration.Offset);
             // Paint effects (opacity, transform, box-shadow) are painted on report panels, paragraphs and
-            // headings outside lists and tables, which lay out as page-flow block boxes. An image has its shadow
-            // painted with its box and its opacity with the picture, wherever it stands. Elsewhere the
+            // headings outside lists and tables, which lay out as page-flow block boxes. Elsewhere the
             // initial value (and transform-origin, which moves nothing without a transform) changes
             // nothing and is dropped; inherit is dropped only when the parent's value is the initial one.
             if (declaration.Property is CssProperty.Opacity or CssProperty.Transform or CssProperty.TransformOrigin or CssProperty.BoxShadow
                 or CssProperty.Translate or CssProperty.Rotate or CssProperty.Scale
-                && (pseudo != CssPseudoElement.None || !ClipHost(subject, path) && !(StyledControl(element.Name) && ClipHost("div", path)))
-                && !(pseudo == CssPseudoElement.None && (declaration.Property == CssProperty.BoxShadow && subject is "img" or "svg"
-                    || declaration.Property == CssProperty.Opacity && subject == "img")))
+                && !EffectHost(declaration.Property))
             {
-                if (EffectNoOp(declaration, parentBox)) return;
-                throw new FactsPdfException("FPDF1201",
-                    $"{declaration.Name} is painted only on report panels, paragraphs and headings outside lists and tables (inline text needs the inline box model); elsewhere only its initial value is accepted.",
-                    declaration.Offset);
+                // Only the declaration that wins the cascade is refused (see RefuseUnpaintedEffects).
+                var effect = new Winner(declaration, isInline, specificity, layer); var known = winners[(int)declaration.Property];
+                if (budget.UsesRevertLayer) offered.Add(effect);
+                if (!known.HasValue || effect.Beats(known.Value)) winners[(int)declaration.Property] = effect;
+                return;
             }
             // content generates boxes only for ::before and ::after; on an element it changes
             // nothing (as in a browser), so the validated value is dropped there.
@@ -2617,6 +2615,25 @@ internal sealed class CssStylesheets
             if (beats) winners[(int)declaration.Property] = candidate;
             if (beats ? old is { Declaration.LeftToRightSide: true } : declaration.LeftToRightSide) (lostSides ??= []).Add(beats ? old!.Value : candidate);
         }
+        // An image has its shadow painted with its box and its opacity with the picture, wherever it stands; a rule
+        // is one flat colour, which takes the opacity itself.
+        bool EffectHost(CssProperty property) => pseudo == CssPseudoElement.None
+            && (ClipHost(subject, path) || StyledControl(element.Name) && ClipHost("div", path)
+                || property == CssProperty.BoxShadow && subject is "img" or "svg"
+                || property == CssProperty.Opacity && subject is "img" or "hr");
+        void RefuseUnpaintedEffects()
+        {
+            var hidden = winners[(int)CssProperty.Display] is { Declaration.Value: "none" };
+            foreach (var property in PaintEffectProperties)
+            {
+                if (winners[(int)property] is not { } effect || EffectHost(property)) continue;
+                if (!hidden && !EffectNoOp(effect.Declaration, parentBox))
+                    throw new FactsPdfException("FPDF1201",
+                        $"{effect.Declaration.Name} is painted only on report panels, paragraphs and headings outside lists and tables (inline text needs the inline box model); elsewhere only its initial value is accepted.",
+                        effect.Declaration.Offset);
+                winners[(int)property] = null;
+            }
+        }
         FactsPdfException? matchedRefusal = null;
         void Match(List<Rule> rules)
         {
@@ -2785,6 +2802,7 @@ internal sealed class CssStylesheets
                 && !(index == (int)CssProperty.ListStyleType && listTypeHint is not null))
                 winners[index] = userAgent;
         }
+        RefuseUnpaintedEffects();
         // defaults is the shared parent style, a tag-defaults copy shared with earlier siblings, or
         // (defaultsOwned) a private copy the reader made for this element. Text declarations are
         // applied to one private copy, made on the first one if the reader did not make it; shared
@@ -3395,6 +3413,10 @@ internal sealed class CssStylesheets
 
     // Whether an effect declaration on an element that cannot paint effects changes nothing: the initial
     // value, any transform-origin, or inherit from a parent whose value is the initial one.
+    private static readonly CssProperty[] PaintEffectProperties =
+        [CssProperty.Opacity, CssProperty.Transform, CssProperty.TransformOrigin, CssProperty.BoxShadow,
+            CssProperty.Translate, CssProperty.Rotate, CssProperty.Scale];
+
     private static bool EffectNoOp(CssDeclaration declaration, BoxStyle parentBox)
     {
         var value = declaration.Value;
@@ -3407,7 +3429,8 @@ internal sealed class CssStylesheets
             CssProperty.Translate => effects is not null ? effects.Translate is null : value == "none",
             CssProperty.Rotate => effects is not null ? effects.Rotate is null : value == "none",
             CssProperty.Scale => effects is not null ? effects.Scale is null : value == "none",
-            _ => effects is not null ? effects.Shadows is null : value == "none",
+            _ => effects is not null ? effects.Shadows is null
+                : CssEffects.VisibleShadows(CssEffects.ShadowLayers(value, declaration.Offset, 16, 16, new Rgb(0, 0, 0)), new Rgb(0, 0, 0)) is null,
         };
     }
 

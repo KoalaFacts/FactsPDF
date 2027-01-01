@@ -92,10 +92,6 @@ public sealed class HtmlSyntaxLeniencyTests
         Assert.That(Pdf(html), Is.EqualTo(Pdf("<p>A</p>")));
     }
 
-    [TestCase("<p border='1'>A</p>")]
-    public void DefinedAttributesThatChangeRenderingStillFail(string html)
-        => Assert.That(Assert.Throws<FactsPdfException>(() => Pdf(html))!.Code, Is.EqualTo("FPDF1103"));
-
     [Test]
     public void LegacyAlignAttributeMapsToTextAlign()
     {

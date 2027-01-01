@@ -643,5 +643,40 @@
     "from": "refused",
     "to": "differs",
     "reason": "The case sets outline:auto on a box whose inline content overflows it, and Chrome draws that outline around the overflowing content. The content is a div with display:inline, which is now laid out as an inline box; the same case with a span in its place was accepted before and differs in the same way."
+  },
+  "css.opacity/inline__generic": {
+    "from": "refused",
+    "to": "differs",
+    "reason": "The page is the same as Chrome's; only the control page of this case is still refused."
+  },
+  "css.opacity/list-item__generic": {
+    "from": "refused",
+    "to": "differs",
+    "reason": "The page is the same as Chrome's; only the control page of this case is still refused."
+  },
+  "css.opacity/table-cell__generic": {
+    "from": "refused",
+    "to": "differs",
+    "reason": "The page is the same as Chrome's; only the control page of this case is still refused."
+  },
+  "wpt/css/CSS2/selectors/lang-pseudoclass-002.xht": {
+    "from": "refused",
+    "to": "differs",
+    "reason": "Chrome reads the case as XML, where xml:lang sets the language; in HTML, which FactsPDF reads, it does not. Read as HTML by both, the page is the same as Chrome's; the case was refused only for the xml:lang attribute."
+  },
+  "wpt/css/CSS2/syntax/case-sensitive-004.xht": {
+    "from": "refused",
+    "to": "differs",
+    "reason": "Chrome reads the case as XML, where xml:lang sets the language; in HTML, which FactsPDF reads, it does not. Read as HTML by both, the page is the same as Chrome's; the case was refused only for the xml:lang attribute."
+  },
+  "wpt/html/semantics/grouping-content/the-li-element/grouping-li-reftest-001.html": {
+    "from": "refused",
+    "to": "differs",
+    "reason": "The lists, which were refused for the type attribute of a menu, are the same as Chrome's. A paragraph above them breaks one word earlier than Chrome's, where the word ends at the edge of the line (an open mismatch)."
+  },
+  "wpt/html/rendering/non-replaced-elements/phrasing-content-0/font-element-text-decoration-color/001-x.xhtml": {
+    "from": "refused",
+    "to": "differs",
+    "reason": "The color attribute of a font is now accepted. Read as HTML by both, the text, its colours and its lines are the same as Chrome's but for a few pixels of an underline where the text colour changes (an open mismatch)."
   }
 }

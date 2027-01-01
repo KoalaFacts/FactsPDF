@@ -1030,6 +1030,15 @@ script or a player would change fails explicitly instead of printing something e
   and `xmp` are blocks in monospace with `white-space:pre` and 1em block margins (`plaintext` consumes the rest of
   the input as literal text; `xmp` is RAWTEXT up to `</xmp>`); `strike` is `line-through` and `tt` is monospace.
 - **Presentational attributes and `popover`:** `border="N"` on `img` maps to a solid N-pixel border in the current text colour as a presentational hint below author CSS; `bgcolor` and `text` on `body` map to `background-color` and `color` hints (named colours, #rgb/#rrggbb, and Chromium's quirky six-character legacy hex parse, where `text="compat"` is #c000a0); `noshade` on `hr` replaces its two-tone border with a flat gray 1px solid rule and gray background; `popover` on any printable element hides it with its subtree until opened, like `hidden`. A bare `a` without `href` is plain inline text. `cellpadding="N"` on a table is a presentational hint giving every `td`/`th` N pixels of padding below author CSS; a table row shorter than the first row's columns is padded with anonymous empty cells (so `colspan` rows followed by fewer cells lay out as Chrome fills them), while a row with extra cells beyond the table's columns, RTL `dir` and `srcset` resource selection remain unsupported. A `marquee` element prints Chrome's blank inline-block line (22px including its baseline strut) with its animated text hidden as Chrome hides it when printing.
+- **Legacy attributes that change the page** are presentational hints below author CSS, as Chrome maps them:
+  `bgcolor` (tables, row groups, rows, cells, `body`), `valign` `top`/`middle`/`bottom` (row groups, rows, cells),
+  `nowrap` (cells), `bordercolor` (`table`, which also makes the borders of its `border` attribute solid), `color`,
+  `face` and `size` (`font`), `leftmargin`, `marginwidth`, `topmargin` and `marginheight` (`body`), and `align` as
+  `text-align` on any element without its own meaning for it. Colours follow HTML's legacy colour rules
+  (`bgcolor=ccc` is `#0c0c0c`). **Attributes without a meaning on their element** (`scope`, `abbr` and `headers` on a
+  cell, `summary` on a table, `width` on a `div`) print nothing and are accepted. `rules`, `frame` and `background` on
+  a table, `color` on `hr`, `wrap` on `pre` and floating tables (`align=left`) still fail.
+- **An `img` without a source** is accepted when it is hidden (`hidden`, `display:none`).
 - **`ruby`, `rt` and `rtc`** still fail `FPDF1102`: Chrome draws `rt` as a half-size annotation above the base
   text and grows the line box and the ruby's width to fit it, which needs inline layout with
   per-segment ascent and width that the line breaker does not have.
@@ -2715,6 +2724,8 @@ does. Before, both failed. The code is in `src/FactsPDF/Text/TextDirection.cs`, 
 - **Inline boxes** (padding, borders, margins, a background, `vertical-align` or a font size of their own) surround their
   text where the ordering puts it and keep their left and right sides. One that wraps is open at the left of its first
   line and at the right of the next. In left-to-right paragraphs they may hold right-to-left words the same way.
+- **Flex rows** place their first item at the right, and `row-reverse` at the left. `start` and `end` of
+  `justify-content` follow the direction; `left` and `right` are sides of the page.
 - **Floats** keep the side they name, and the text inside starts at the right. The limits of floats in
   left-to-right content apply.
 - **`::before` and `::after`** boxes with `display:block`, such as a clearfix, stand like any other block.
@@ -2724,7 +2735,7 @@ does. Before, both failed. The code is in `src/FactsPDF/Text/TextDirection.cs`, 
 - **Page area:** with a right-to-left `html`, Chrome rounds the right page margin to whole pixels and lets the area
   grow to the left, up to 1.3px from where a left-to-right page starts.
 - **`:dir()`** matches by the nearest `dir` attribute.
-- **Refusals (`FPDF1201`, `FPDF1305`) in right-to-left content:** flex, grid and multi-column containers, lists,
+- **Refusals (`FPDF1201`, `FPDF1305`) in right-to-left content:** column flex containers, grid and multi-column containers, lists,
   form controls, `details`, `fieldset`, inline SVG, inline-blocks, horizontal offsets of positioned boxes, inline-start
   and inline-end sides, `justify-self`, preserved white space, `text-overflow:ellipsis`, an inline box whose text the
   ordering takes apart (it holds one part of a phrase in the other direction), a direction on inline text (`bdi`, `bdo`), and an image or table wider than its block. A line wider than its block starts at the

@@ -104,7 +104,6 @@ public sealed class TableFooterElementTests
 
     [TestCase("<table style='width:180pt'>" + Columns + "<tbody><tr><td>A</td><td>B</td></tr></tbody><tfoot><tr><td>A</td><td>B</td><td>C</td></tr></tfoot></table>", "FPDF1101")]
     [TestCase("<p>A<tfoot></tfoot></p>", "FPDF1101")]
-    [TestCase("<table style='width:180pt'>" + Columns + "<tbody><tr><td>A</td><td>B</td></tr></tbody><tfoot href='x'><tr><td>A</td><td>B</td></tr></tfoot></table>", "FPDF1103")]
     public void UnsupportedUsesStillFail(string html, string code)
     {
         using var output = new MemoryStream();
