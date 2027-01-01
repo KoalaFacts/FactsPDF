@@ -161,7 +161,8 @@ internal static class BlockLayout
                         Checked(table.BoxStyle.MarginBottom.Resolve(frame.ContentWidth), table.SourceOffset))
                     {
                         AutoLeftShare = autoShare, RightToLeft = frame.RightToLeft, ContainingWidth = frame.ContentWidth,
-                        Room = !frame.RightToLeft ? double.PositiveInfinity : Math.Max(frame.ContentWidth - marginLeft - marginRight,
+                        // With page furniture, which a page scaled down cannot have, a wide table fails where it stands.
+                        Room = !frame.RightToLeft && !options.HasFurniture ? double.PositiveInfinity : Math.Max(frame.ContentWidth - marginLeft - marginRight,
                             options.MarginLeft + options.ContentWidth - inlineX - marginLeft)
                     };
                     break;

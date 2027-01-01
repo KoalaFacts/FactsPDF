@@ -20,6 +20,7 @@ internal sealed record PdfOptions
     /// out at a wider page and printed scaled down by this factor, as Chrome does (see PdfConverter).
     /// </summary>
     internal double PrintShrink { get; init; } = 1;
+    internal bool HasFurniture => PageFurniture is not null || PageNumbers || HeaderText is not null || FooterText is not null;
     /// <summary>Whether content still passes the right edge of the widest layout page, where Chrome cuts it.</summary>
     internal bool CutRight { get; init; }
     /// <summary>

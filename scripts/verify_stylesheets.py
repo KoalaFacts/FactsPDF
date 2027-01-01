@@ -726,8 +726,8 @@ def main():
         bad, destination = temp / 'bad-em.html', temp / 'previous.pdf'
         for document, code in (
             ("<p style='width:-1em'>Keep existing</p>", b'FPDF1202'),
-            ("<table><colgroup><col style='width:100pt'></colgroup><tbody>"
-             "<tr><td><p style='margin-left:1em'>A</p></td></tr></tbody></table>",
+            ("<table><colgroup><col style='width:1em;padding:1em'></colgroup><tbody>"
+             "<tr><td>A</td></tr></tbody></table>",
              b'FPDF1201')
         ):
             bad.write_text(document, encoding='utf-8')

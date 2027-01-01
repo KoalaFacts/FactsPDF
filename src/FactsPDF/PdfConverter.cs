@@ -148,7 +148,7 @@ internal static class PdfConverter
             if (document.UsesPageAreaMedia)
                 throw new FactsPdfException("FPDF1204",
                     "Content wider than the page prints scaled down, which media queries on width, height, aspect-ratio or orientation do not support.");
-            if (options.PageFurniture is not null || options.PageNumbers || options.HeaderText is not null || options.FooterText is not null)
+            if (options.HasFurniture)
                 throw new FactsPdfException("FPDF1302",
                     "Content wider than the page prints scaled down, which page headers, footers and numbers do not support.");
             options = options with
