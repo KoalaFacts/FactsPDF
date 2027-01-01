@@ -154,11 +154,11 @@ public sealed class TableRichTests
     }
 
     [Test]
-    public void SpannedPercentPaddingUsesCompleteTrackWidth()
+    public void SpannedPercentPaddingIsAShareOfTheTable()
     {
         var page = TableLayoutTests.NLayout(Rich("A", "padding:4%;border:1pt solid red")).Single();
-        Assert.That(page.Runs[0].X, Is.EqualTo(40.75));
-        Assert.That(page.PaintBoxes.Single().Height, Is.EqualTo(21.5));
+        Assert.That(page.Runs[0].X, Is.EqualTo(44.75));
+        Assert.That(page.PaintBoxes.Single().Height, Is.EqualTo(29.5));
     }
 
     [Test]

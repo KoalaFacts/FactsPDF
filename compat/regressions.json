@@ -643,5 +643,10 @@
     "from": "refused",
     "to": "differs",
     "reason": "The case sets outline:auto on a box whose inline content overflows it, and Chrome draws that outline around the overflowing content. The content is a div with display:inline, which is now laid out as an inline box; the same case with a span in its place was accepted before and differs in the same way."
+  },
+  "wpt/css/CSS2/tables/border-collapse-empty-row.html": {
+    "from": "refused",
+    "to": "differs",
+    "reason": "The rows without cells print as in Chrome. The four display:inline-table tables are stacked instead of standing side by side, as before this change on the test's own reference page, which has no such rows."
   }
 }

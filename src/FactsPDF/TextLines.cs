@@ -533,7 +533,8 @@ internal static class TextLines
 
     /// <summary>
     /// Where a line starts, from the left edge of its paragraph's content box: its text-indent and alignment. The
-    /// indent of a right-to-left paragraph lies on the right.
+    /// indent of a right-to-left paragraph lies on the right, where a line wider than its block also starts,
+    /// whatever its alignment: it overflows to the left, so the result is negative (measured in Chrome 158).
     /// </summary>
     internal static double LineStart(in Line line, Paragraph paragraph, double contentWidth)
     {
@@ -546,8 +547,7 @@ internal static class TextLines
                 TextAlignment.Right => Math.Max(0, room),
                 _ => 0
             };
-        if (room < -0.01) throw new FactsPdfException("FPDF1201",
-            "A line of right-to-left text wider than its block overflows to the left, which is not supported.", paragraph.SourceOffset);
+        if (room < -0.01) return room;
         return alignment switch { TextAlignment.Left => 0, TextAlignment.Center => Math.Max(0, room) / 2, _ => Math.Max(0, room) };
     }
 

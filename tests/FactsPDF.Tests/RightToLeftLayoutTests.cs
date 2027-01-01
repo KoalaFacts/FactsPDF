@@ -254,7 +254,6 @@ public sealed class RightToLeftLayoutTests
     [TestCase("<div dir=rtl><p style='margin-inline-start:5px;margin-left:3px'>a</p></div>", TestName = "a logical side that names the other side in right-to-left text")]
     [TestCase("<div dir=rtl><p style='justify-self:center;width:50px'>a</p></div>")]
     [TestCase("<pre dir=rtl>a  b</pre>")]
-    [TestCase("<p dir=rtl style='width:5pt'>aaaaaaaa</p>")]
     [TestCase("<div dir=rtl style='width:20pt'><table style='width:50pt'><tr><td>a</table></div>")]
     public void WhatIsNotImplementedFails(string body) =>
         Assert.That(Assert.Throws<FactsPdfException>(() => Page(body))!.Code, Is.AnyOf("FPDF1201", "FPDF1305"));

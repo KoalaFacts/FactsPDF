@@ -101,7 +101,7 @@ def create(directory):
         [text('FIRST', 71, 49.75), text('LAST', 74, 97.875 + STRUT_BELOW), text('Z', 140.75, 49.75)],
         images=[image(63.375, 63.5, background=[243, 234, 215])], height=77.625 + STRUT_BELOW)
     add('percent-bases', table('<img src="sample" style="padding:10%;border:none">',
-        cell_style='padding:5%;text-align:center'), [text('Z', 140.75, 49.75)],
+        cell_style='padding:2.5%;text-align:center'), [text('Z', 140.75, 49.75)],
         images=[image(63.875, 50.6, 44.25, 22.125, padding=8.85, border=0)], height=51.325 + STRUT_BELOW)
     add('empty-paragraphs', table('<p></p><p> </p>', sibling=''), [], height=17.5)
     add('bare-whitespace', table(' \n ', sibling=''), [], height=9.5)

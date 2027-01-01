@@ -21,6 +21,8 @@ internal sealed record ImpliedHtmlToken(HtmlTokenKind Kind, string Value) : Html
 /// group, caption or column group by the next table part or the table's end; a tbody is implied
 /// before a tr or cell directly in a table, a tr before a cell directly in a row group and a colgroup
 /// before a col directly in a table.</item>
+/// <item>A table start tag directly in a table, a row group, a row or a column group closes that table:
+/// the new table follows it, and the end tags the source still writes for the first one are ignored.</item>
 /// <item>An end tag with no open element of its name in scope is ignored, as the parser ignores it,
 /// except &lt;/p&gt;, where the parser inserts an empty paragraph (written out as &lt;p&gt;&lt;/p&gt;),
 /// and &lt;/br&gt;, which it reads as a br start tag without attributes. At the end of the input every
@@ -275,7 +277,10 @@ internal sealed class HtmlImpliedElements
                         case "caption" or "colgroup" or "tbody" or "thead" or "tfoot": return true;
                         case "col": Imply(tokens, "colgroup"); return true;
                         case "tr" or "td" or "th": Imply(tokens, "tbody"); continue;
-                        // A table start tag in table mode would close the open table; not reproduced.
+                        // A table start tag here closes the open table and is then read again in what held it.
+                        case "table" when open.Count == table + 1:
+                            Close(tokens, table, null, offset);
+                            continue;
                         default: return false;
                     }
                 case "caption":
@@ -295,7 +300,6 @@ internal sealed class HtmlImpliedElements
                         if (open.Count != table + 2) return false;
                         if (name == "tr") return true;
                         if (name is "td" or "th") { Imply(tokens, "tr"); return true; }
-                        if (name == "table") return false;
                         Close(tokens, table + 1, null, offset);
                         continue;
                     }
@@ -309,7 +313,6 @@ internal sealed class HtmlImpliedElements
                     }
                     if (open.Count != row + 1) return false;
                     if (name is "td" or "th") return true;
-                    if (name == "table") return false;
                     Close(tokens, row, null, offset);
                     continue;
                 default:

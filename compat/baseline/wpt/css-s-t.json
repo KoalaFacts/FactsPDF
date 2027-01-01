@@ -6084,8 +6084,8 @@
     },
     "wpt/css/css-text/hyphens/hyphens-shaping-001.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "A line of right-to-left text wider than its block overflows to the left, which is not supported."
+      "code": "FPDF1305",
+      "message": "Hyphenating right-to-left text is not supported."
     },
     "wpt/css/css-text/hyphens/hyphens-shaping-002.html": {
       "outcome": "refused",

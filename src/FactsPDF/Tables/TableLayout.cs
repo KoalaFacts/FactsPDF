@@ -534,7 +534,10 @@ internal static class TableLayout
                     cancellation.ThrowIfCancellationRequested();
                     cellWidth += tracks[track++];
                 }
-                var cellEdges = ResolveEdges(cell.BoxStyle, cellWidth, cell.SourceOffset);
+                // Percentage padding is a share of the whole grid, whatever the cell covers: at the left and right of
+                // the columns with the spacing between them, at the top and bottom also with the spacing around them
+                // (measured in Chrome 158).
+                var cellEdges = ResolveEdges(cell.BoxStyle, width - 2 * spacingX, cell.SourceOffset, width);
                 var contentWidth = cellWidth - cellEdges.Left - cellEdges.Right;
                 // An automatic column is never narrower than its cells' min-content, so only
                 // an empty column can leave a cell no content width; clear the roundoff.
@@ -1139,11 +1142,11 @@ internal static class TableLayout
         return false;
     }
 
-    private static Edges ResolveEdges(BoxStyle style, double containingWidth, int offset)
+    private static Edges ResolveEdges(BoxStyle style, double containingWidth, int offset, double? verticalBase = null)
         => new(Checked(style.PaddingLeft.Resolve(containingWidth), offset) + style.BorderLeft.EffectiveWidth,
             Checked(style.PaddingRight.Resolve(containingWidth), offset) + style.BorderRight.EffectiveWidth,
-            Checked(style.PaddingTop.Resolve(containingWidth), offset) + style.BorderTop.EffectiveWidth,
-            Checked(style.PaddingBottom.Resolve(containingWidth), offset) + style.BorderBottom.EffectiveWidth);
+            Checked(style.PaddingTop.Resolve(verticalBase ?? containingWidth), offset) + style.BorderTop.EffectiveWidth,
+            Checked(style.PaddingBottom.Resolve(verticalBase ?? containingWidth), offset) + style.BorderBottom.EffectiveWidth);
 
     private static double Checked(double value, int offset)
     {

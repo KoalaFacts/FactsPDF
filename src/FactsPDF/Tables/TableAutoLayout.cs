@@ -395,8 +395,6 @@ internal static class TableAutoLayout
                 if (cell.BoxStyle.Width is { } cellWidth && column + span <= count)
                 {
                     var box = cell.BoxStyle;
-                    if (!box.BorderBoxSizing && (box.PaddingLeft.IsPercent || box.PaddingRight.IsPercent))
-                        throw Geometry("Percentage cell padding is not supported in table-layout:fixed; give the column an explicit col width.", cell.SourceOffset);
                     var edges = box.BorderBoxSizing ? 0 : Edges(box);
                     // A spanning cell's columns share its width less the border-spacing between them.
                     var total = cellWidth.IsPercent ? cellWidth.Value : Math.Max(0, cellWidth.Value + edges - TableSpacing.Horizontal(table) * (span - 1));
@@ -444,17 +442,20 @@ internal static class TableAutoLayout
         return Math.Max(width, sum);
     }
 
+    // The horizontal padding and borders a cell asks of its column. A percentage padding counts as nothing: it is
+    // a share of the width the columns make up (measured in Chrome 158 on 196 tables), so it only takes room
+    // from the cell's content (TableLayout).
     private static double Edges(BoxStyle box)
-        => box.PaddingLeft.Value + box.BorderLeft.EffectiveWidth + box.PaddingRight.Value + box.BorderRight.EffectiveWidth;
+        => Fixed(box.PaddingLeft) + box.BorderLeft.EffectiveWidth + Fixed(box.PaddingRight) + box.BorderRight.EffectiveWidth;
+
+    private static double Fixed(CssLength padding) => padding.IsPercent ? 0 : padding.Value;
 
     /// <summary>A cell's min-content and max-content widths, including its horizontal padding and borders.</summary>
     internal static (double Min, double Max) CellWidths(TableCell cell, PdfOptions options,
         Dictionary<(FontRole Role, int Scalar), (PdfFont? Font, double Width)> resolved, CancellationToken cancellation)
     {
         var box = cell.BoxStyle;
-        if (box.PaddingLeft.IsPercent || box.PaddingRight.IsPercent || box.PaddingTop.IsPercent || box.PaddingBottom.IsPercent)
-            throw Geometry("Percentage cell padding is not supported in automatic table layout; give every column an explicit col width.", cell.SourceOffset);
-        var edges = box.PaddingLeft.Value + box.BorderLeft.EffectiveWidth + box.PaddingRight.Value + box.BorderRight.EffectiveWidth;
+        var edges = Edges(box);
         double min = 0, max = 0;
         BlockChild? before = null;
         var floats = 0d;
