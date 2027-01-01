@@ -41,6 +41,6 @@ export const tableErrors = manifest.cases.filter(item => item.expected.code).map
   name: `tables-${item.id}`, html: readFileSync(new URL(`../../tests/fixtures/tables-e1/${item.file}`, import.meta.url), 'utf8'), code: item.expected.code,
 }));
 tableErrors.push({ name: 'tables-invisible-leading', code: 'FPDF1302',
-  html: "<div style='padding-top:10pt;background-color:red'>" + empty + "<table style='font-size:10pt;line-height:2'><colgroup><col style='width:100%'></colgroup><tbody><tr><td>" + Array(38).fill('A').join('<br>') + '</td></tr></tbody></table></div>' });
+  html: "<div style='padding-top:11pt;background-color:red'>" + empty + "<table style='font-size:10pt;line-height:2'><colgroup><col style='width:100%'></colgroup><tbody><tr><td>" + Array(38).fill('A').join('<br>') + '</td></tr></tbody></table></div>' });
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href)
   console.log(JSON.stringify({ cases: tableCases, ascii: tableAscii, boundaries: tableBoundaryCases, errors: tableErrors }));
