@@ -3809,7 +3809,7 @@
       "outcome": "same"
     },
     "wpt/css/css-tables/collapsed-border-paint-phase-002.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-tables/collapsed-border-positioned-tr-td.html": {
       "outcome": "refused",
@@ -8210,7 +8210,7 @@
     "wpt/css/css-text/shaping/shaping-016.html": {
       "outcome": "refused",
       "code": "FPDF1305",
-      "message": "U+200D ZERO WIDTH JOINER beside an Arabic letter is not supported."
+      "message": "Chrome shapes \"ع\" together with the text next to it across an element boundary that paints differently (a ligature such as \"fi\" whose letters have different styles or links, or kerning that differs alone); FactsPDF cannot draw that glyph in two styles. Put U+200C ZERO WIDTH NON-JOINER (&zwnj;) between the letters, or give both sides the same style."
     },
     "wpt/css/css-text/shaping/shaping-017.html": {
       "outcome": "refused",

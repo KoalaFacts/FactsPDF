@@ -32,13 +32,13 @@ public sealed class TableImageTests
         Assert.That(Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(Pdf("<section style='width:100pt;padding:2pt;border:1pt solid red'><img src='logo' style='display:block;width:50%;padding:2%;border:1pt solid blue;background-color:white'></section>", Options()))), Is.EqualTo("3D79FB58764DB5A0667255C6EDE7BFFC04551499FC85A3B92D271B8986C37BAA"));
     }
 
-    [TestCase("left", 43.5)] [TestCase("center", 58.375)] [TestCase("right", 73.25)]
-    public void CellAlignmentUsesCompleteDecoratedImageBox(string alignment, double x)
+    [TestCase("left")] [TestCase("center")] [TestCase("right")]
+    public void TextAlignDoesNotMoveADecoratedBlockImage(string alignment)
     {
         var html = "<table style='width:160pt;font-size:10pt;line-height:1'><colgroup><col style='width:80pt'><col style='width:80pt'></colgroup><tbody><tr>"
             + $"<td style='padding:4pt;border:1pt solid red;background-color:blue;text-align:{alignment}'><img src='logo' style='display:block;width:50%;padding:2pt;border:1pt solid green;background-color:white;text-align:right'></td><td>Z</td></tr></tbody></table>";
         var page = Layout(html, Options()).Single(); var image = page.Images.Single();
-        Assert.That(image.X, Is.EqualTo(x)); Assert.That(image.Top, Is.EqualTo(43.5));
+        Assert.That(image.X, Is.EqualTo(43.5)); Assert.That(image.Top, Is.EqualTo(43.5));
         Assert.That(image.Width, Is.EqualTo(35.25)); Assert.That(image.Height, Is.EqualTo(17.625));
         Assert.That(page.PaintBoxes.Select(b => b.Height), Is.EqualTo(new[] { 32.625, 23.125 }));
         Assert.That(page.PaintBoxes.Select(b => b.Width), Is.EqualTo(new[] { 80d, 40.75 }));
@@ -65,7 +65,7 @@ public sealed class TableImageTests
         Assert.That(BlockTreeTraversal.Paragraphs(root, default).SelectMany(p => p.Runs).Select(r => r.Text), Is.EqualTo(new[] { "AFTER" }));
         var page = TextLayout.Layout(root, options, default).Single();
         Assert.That(page.Images.Single().Image, Is.SameAs(options.Images["logo"]));
-        Assert.That(page.Images.Single().X, Is.EqualTo(92));
+        Assert.That(page.Images.Single().X, Is.EqualTo(36));
         Assert.That(page.Runs.Single().Baseline, Is.LessThan(841.89 - 48));
     }
 
