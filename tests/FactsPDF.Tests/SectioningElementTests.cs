@@ -57,9 +57,7 @@ public sealed class SectioningElementTests
     }
 
     [TestCase("<footer><b>A</footer>B", "FPDF1101")]
-    [TestCase("<nav href='x'>A</nav>", "FPDF1103")]
     [TestCase("<search><s>A</search>B", "FPDF1101")]
-    [TestCase("<hgroup href='x'>A</hgroup>", "FPDF1103")]
     [TestCase("<ruby>A</ruby>", "FPDF1102")]
     public void UnsupportedUsesStillFail(string html, string code)
     {

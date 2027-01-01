@@ -85,7 +85,6 @@ public sealed class FigureElementTests
 
     [TestCase("<table><caption><figure>A</figure></caption><tbody><tr><td>A</td></tr></tbody></table>", "FPDF1101")]
     [TestCase("<figure><b>A</figure>B", "FPDF1101")]
-    [TestCase("<figure href='x'>A</figure>", "FPDF1103")]
     public void UnsupportedUsesStillFail(string html, string code)
     {
         using var output = new MemoryStream();

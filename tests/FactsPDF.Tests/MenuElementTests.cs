@@ -40,17 +40,4 @@ public sealed class MenuElementTests
     [Test]
     public void LooseTextRendersLikeUl()
         => Assert.That(Pdf("<menu>Loose text</menu>"), Is.EqualTo(Pdf("<ul>Loose text</ul>")));
-
-    [TestCase("<menu href='x'><li>A</li></menu>")]
-    public void FailsLikeUl(string html)
-    {
-        string Code(string source)
-        {
-            using var output = new MemoryStream();
-            var ex = Assert.Throws<FactsPdfException>(() => PdfConverter.Convert(source, output, Page))!;
-            Assert.That(output.Length, Is.Zero);
-            return ex.Code;
-        }
-        Assert.That(Code(html), Is.EqualTo(Code(AsUl(html))));
-    }
 }

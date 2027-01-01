@@ -4443,8 +4443,8 @@
     },
     "wpt/css/css-grid/grid-item-percentage-quirk-002.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'width' is not supported."
+      "code": "FPDF1201",
+      "message": "Percentage heights on flex and grid items are not supported; use a length."
     },
     "wpt/css/css-grid/grid-items/anonymous-grid-item-001.html": {
       "outcome": "refused",
