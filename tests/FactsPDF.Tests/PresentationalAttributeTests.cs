@@ -77,6 +77,11 @@ public sealed class PresentationalAttributeTests
     public void TheCornersOfBodyShowOnlyOnItsOwnPaint(string square, string round, bool same) =>
         Assert.That(Draw($"<body style='{round}'><p>A</p>").AsSpan().SequenceEqual(Draw($"<body style='{square}'><p>A</p>")), Is.EqualTo(same));
 
+    // The parser moves a br that is directly in a table, a row group or a row to just before the table.
+    [TestCase("X<table><br><tr><td>A</td></tr><br><tr><br><td>B</td></tr></table>Y", "X<br><br><br><table><tr><td>A</td></tr><tr><td>B</td></tr></table>Y")]
+    [TestCase("<table><tr><td>Q<table><br><tr><td>A<br>B</td></tr></table></td></tr></table>", "<table><tr><td>Q<br><table><tr><td>A<br>B</td></tr></table></td></tr></table>")]
+    public void ALineBreakDirectlyInATableMovesBeforeIt(string html, string moved) => Assert.That(Draw(html), Is.EqualTo(Draw(moved)));
+
     [Test]
     public void AHiddenImageNeedsNoSource()
     {
