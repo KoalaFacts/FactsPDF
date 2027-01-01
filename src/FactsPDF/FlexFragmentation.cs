@@ -10,9 +10,8 @@ namespace FactsPDF;
 /// is extended to the end of every slice of its row, as Chrome extends it.
 /// </summary>
 /// <remarks>
-/// Only rows of block and text items placed at the start of the row (start, flex-start, a
-/// baseline group at offset zero) or stretched are split; a row with an image or table item, or
-/// with an item that is centred or moved down, fails (FPDF1302, FPDF1201) where Chrome would split it.
+/// Only rows of block and text items are split; a row with an image or table item fails (FPDF1302)
+/// where Chrome would split it.
 /// </remarks>
 internal static partial class FlexLayout
 {
@@ -79,9 +78,9 @@ internal static partial class FlexLayout
                 throw new FactsPdfException("FPDF1302",
                     "A flex or grid row with an image or table item does not fit the rest of the page; Chrome would split the row between pages, which is supported only for rows of block and text items.",
                     item.SourceOffset);
-            if (Math.Abs(item.LineTop + item.CrossOffset) > Epsilon)
+            if (item.LineTop + item.CrossOffset is var moved && (moved < -Epsilon || floats is not null && moved > Epsilon))
                 throw new FactsPdfException("FPDF1201",
-                    "A flex or grid row split between pages supports only items placed at the start of the row or stretched; this item is centred or moved down in its row.",
+                    "A flex or grid row split between pages does not support an item that overflows its row at the top.",
                     item.SourceOffset);
         }
         // The unit is placed as these slices instead, which are charged below.
@@ -89,14 +88,17 @@ internal static partial class FlexLayout
         var offset = Math.Max(0, fresh - first);
         var laid = new (List<LayoutPage> Pages, double End)[items.Count];
         var count = 1;
+        // The slice of the row an item's first page stands on: a float never starts above an earlier one.
+        var skip = new int[items.Count];
         for (var i = 0; i < items.Count; i++)
         {
             cancellation.ThrowIfCancellationRequested();
-            laid[i] = LayoutItemPages(items[i], options, resolved, fresh, offset, cancellation);
-            count = Math.Max(count, laid[i].Pages.Count);
+            // An item moved down in the unbroken row keeps that distance from the row's top, across the page end.
+            var start = offset + Math.Max(0, items[i].LineTop + items[i].CrossOffset);
+            for (; start >= fresh - Epsilon && start > offset; start = Math.Max(0, start - fresh)) skip[i]++;
+            laid[i] = LayoutItemPages(items[i], options, resolved, fresh, start, cancellation);
+            count = Math.Max(count, laid[i].Pages.Count + skip[i]);
         }
-        // The slice of the row an item's first page stands on: a float never starts above an earlier one.
-        var skip = new int[items.Count];
         if (floats is not null)
         {
             var start = 0;

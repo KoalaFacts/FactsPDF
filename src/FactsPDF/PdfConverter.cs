@@ -146,10 +146,6 @@ internal static class PdfConverter
         if (Overflows())
         {
             var shrink = Math.Min((overflow - options.MarginLeft) / options.ContentWidth, MaxPrintShrink);
-            // Whether Chrome's media queries see the wider layout page is not modelled.
-            if (document.UsesPageAreaMedia)
-                throw new FactsPdfException("FPDF1204",
-                    "Content wider than the page prints scaled down, which media queries on width, height, aspect-ratio or orientation do not support.");
             if (options.PageFurniture is not null || options.PageNumbers || options.HeaderText is not null || options.FooterText is not null)
                 throw new FactsPdfException("FPDF1302",
                     "Content wider than the page prints scaled down, which page headers, footers and numbers do not support.");
