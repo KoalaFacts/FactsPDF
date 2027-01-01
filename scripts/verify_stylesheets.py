@@ -365,7 +365,7 @@ def main():
         run('qpdf', '--check', short_pdf)
 
         bad = temp / 'invalid.html'
-        bad.write_text("<p style='margin:-1mm'>Invalid negative margin</p>", encoding='utf-8')
+        bad.write_text("<p style='margin-top:-1%'>Invalid negative margin</p>", encoding='utf-8')
         sample_pdf.write_bytes(b'keep-existing')
         proc = subprocess.run([str(exe), str(bad), str(sample_pdf), '--overwrite'],
                               capture_output=True, timeout=120)
