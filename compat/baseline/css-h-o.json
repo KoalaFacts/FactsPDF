@@ -25402,9 +25402,7 @@
       "outcome": "same"
     },
     "css.opacity/inline__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "opacity is painted only on report panels, paragraphs and headings outside lists and tables (inline text needs the inline box model); elsewhere only its initial value is accepted.",
+      "outcome": "differs",
       "blocked": "FPDF1201"
     },
     "css.opacity/inline__opacity-value": {
@@ -25413,9 +25411,7 @@
       "message": "opacity is painted only on report panels, paragraphs and headings outside lists and tables (inline text needs the inline box model); elsewhere only its initial value is accepted."
     },
     "css.opacity/list-item__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "opacity is painted only on report panels, paragraphs and headings outside lists and tables (inline text needs the inline box model); elsewhere only its initial value is accepted.",
+      "outcome": "differs",
       "blocked": "FPDF1201"
     },
     "css.opacity/list-item__opacity-value": {
@@ -25461,9 +25457,7 @@
       "message": "opacity is supported on a JPEG or PNG image without a background, border, outline or shadow of its own; put it on a div around the image."
     },
     "css.opacity/table-cell__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "opacity is painted only on report panels, paragraphs and headings outside lists and tables (inline text needs the inline box model); elsewhere only its initial value is accepted.",
+      "outcome": "differs",
       "blocked": "FPDF1201"
     },
     "css.opacity/table-cell__opacity-value": {

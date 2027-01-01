@@ -2965,7 +2965,8 @@ None is inherited.
 
 These fail explicitly: any of the four on inline text, list items, table parts,
 `::before`/`::after` or inside lists and tables (images take a shadow and an opacity,
-see [images](images.md#inline-images-in-line-boxes)), except the initial value (or `inherit` of an
+see [images](images.md#inline-images-in-line-boxes); an `hr` that paints only a background colour or only
+borders takes an opacity), when the declaration wins the cascade, except a shadow without a visible colour and the initial value (or `inherit` of an
 initial parent value, or any `transform-origin`), which is dropped (`FPDF1201`; inline boxes need
 the inline box model); `opacity` below 1 or a transform inside a flex or grid item (`FPDF1201`); an
 inset shadow blurred by more than 60pt (`FPDF1202`), a negative blur or a percentage length (`FPDF1202`); a blur

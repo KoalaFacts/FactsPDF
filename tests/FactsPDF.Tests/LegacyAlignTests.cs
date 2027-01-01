@@ -64,5 +64,5 @@ public sealed class LegacyAlignTests
     [TestCase("left")]
     [TestCase("right")]
     public void AFloatingTableIsRefused(string align) =>
-        Assert.That(Assert.Throws<FactsPdfException>(() => Boxes($"<table align={align}><tr><td></table>"))!.Code, Is.EqualTo("FPDF1103"));
+        Assert.That(Assert.Throws<FactsPdfException>(() => Boxes($"<table align={align}><tr><td></table>"))!.Code, Is.EqualTo("FPDF1201"));
 }

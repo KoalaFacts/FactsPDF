@@ -7,9 +7,7 @@
   },
   "outcomes": {
     "attr.abbr/td": {
-      "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'abbr' is not supported.",
+      "outcome": "same",
       "inert": true
     },
     "attr.accept-charset/form": {
@@ -38,9 +36,7 @@
       "blocked": "FPDF1102"
     },
     "attr.alink/body": {
-      "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'alink' is not supported.",
+      "outcome": "same",
       "inert": true
     },
     "attr.allow/iframe": {
@@ -109,9 +105,7 @@
       "inert": true
     },
     "attr.axis/td": {
-      "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'axis' is not supported.",
+      "outcome": "same",
       "inert": true
     },
     "attr.background/body": {
@@ -140,30 +134,22 @@
       "outcome": "same"
     },
     "attr.char/col": {
-      "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'char' is not supported.",
+      "outcome": "same",
       "inert": true
     },
     "attr.charoff/col": {
-      "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'charoff' is not supported.",
+      "outcome": "same",
       "inert": true
     },
     "attr.charset/a": {
-      "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'charset' is not supported.",
+      "outcome": "same",
       "inert": true
     },
     "attr.checked/input": {
       "outcome": "same"
     },
     "attr.cite/blockquote": {
-      "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'cite' is not supported.",
+      "outcome": "same",
       "inert": true
     },
     "attr.class/global": {
@@ -234,9 +220,7 @@
       "inert": true
     },
     "attr.compact/dir": {
-      "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'compact' is not supported.",
+      "outcome": "same",
       "inert": true
     },
     "attr.content/meta": {
@@ -253,9 +237,7 @@
       "message": "audio controls draw a player, which is not supported; an audio without controls is not rendered."
     },
     "attr.coords/a": {
-      "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'coords' is not supported.",
+      "outcome": "same",
       "inert": true
     },
     "attr.crossorigin/audio": {
@@ -269,9 +251,7 @@
       "inert": true
     },
     "attr.datetime/del": {
-      "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'datetime' is not supported.",
+      "outcome": "same",
       "inert": true
     },
     "attr.declare/object": {
@@ -307,9 +287,7 @@
       "outcome": "same"
     },
     "attr.download/a": {
-      "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'download' is not supported.",
+      "outcome": "same",
       "inert": true
     },
     "attr.draggable/global": {
@@ -383,9 +361,7 @@
       "blocked": "FPDF1102"
     },
     "attr.headers/td": {
-      "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'headers' is not supported.",
+      "outcome": "same",
       "inert": true
     },
     "attr.height/applet": {
@@ -406,9 +382,7 @@
       "outcome": "same"
     },
     "attr.hreflang/a": {
-      "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'hreflang' is not supported.",
+      "outcome": "same",
       "inert": true
     },
     "attr.hspace/applet": {
@@ -592,9 +566,7 @@
       "inert": true
     },
     "attr.name/a": {
-      "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'name' is not supported.",
+      "outcome": "same",
       "inert": true
     },
     "attr.nohref/area": {
@@ -626,9 +598,7 @@
       "inert": true
     },
     "attr.nowrap/td": {
-      "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'nowrap' is not supported.",
+      "outcome": "same",
       "inert": true
     },
     "attr.object/applet": {
@@ -654,9 +624,7 @@
       "inert": true
     },
     "attr.ping/a": {
-      "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'ping' is not supported.",
+      "outcome": "same",
       "inert": true
     },
     "attr.placeholder/input": {
@@ -703,9 +671,7 @@
       "inert": true
     },
     "attr.referrerpolicy/a": {
-      "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'referrerpolicy' is not supported.",
+      "outcome": "same",
       "inert": true
     },
     "attr.rel/a": {
@@ -719,9 +685,7 @@
       "inert": true
     },
     "attr.rev/a": {
-      "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'rev' is not supported.",
+      "outcome": "same",
       "inert": true
     },
     "attr.reversed/ol": {
@@ -756,9 +720,7 @@
       "inert": true
     },
     "attr.scope/td": {
-      "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'scope' is not supported.",
+      "outcome": "same",
       "inert": true
     },
     "attr.scrolling/frame": {
@@ -794,9 +756,7 @@
       "inert": true
     },
     "attr.shape/a": {
-      "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'shape' is not supported.",
+      "outcome": "same",
       "inert": true
     },
     "attr.size/basefont": {
@@ -857,9 +817,7 @@
       "outcome": "same"
     },
     "attr.summary/table": {
-      "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'summary' is not supported.",
+      "outcome": "same",
       "inert": true
     },
     "attr.tabindex/global": {
@@ -882,9 +840,7 @@
       "inert": true
     },
     "attr.type/a": {
-      "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'type' is not supported.",
+      "outcome": "same",
       "inert": true
     },
     "attr.typemustmatch/object": {
@@ -898,9 +854,7 @@
       "inert": true
     },
     "attr.valign/col": {
-      "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'valign' is not supported.",
+      "outcome": "same",
       "inert": true
     },
     "attr.value/button": {
@@ -921,9 +875,7 @@
       "inert": true
     },
     "attr.vlink/body": {
-      "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'vlink' is not supported.",
+      "outcome": "same",
       "inert": true
     },
     "attr.vspace/applet": {

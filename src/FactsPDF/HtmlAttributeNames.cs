@@ -19,6 +19,43 @@ internal static class HtmlAttributeNames
         => name.StartsWith("aria-", StringComparison.Ordinal) || name.StartsWith("data-", StringComparison.Ordinal)
             || name.Length > 2 && name.StartsWith("on", StringComparison.Ordinal) || Inert.Contains(name);
 
+    /// <summary>
+    /// Whether an attribute HTML defines changes nothing on this element: it is a name without a meaning there
+    /// (nowrap on a paragraph, scope on a cell). Read from the computed styles and sizes Chrome 159 gives each element
+    /// with and without each attribute. Elements left out (embedded content, form controls, head) fail on an
+    /// attribute the reader does not model.
+    /// </summary>
+    internal static bool WithoutEffect(string element, string attribute) => attribute switch
+    {
+        "align" => element is "col" or "colgroup",
+        "background" => Flow.Contains(element) && !(element is "table" or "col" or "colgroup" or "thead" or "tbody" or "tfoot" or "tr" or "td" or "th"),
+        "bgcolor" => Flow.Contains(element) && element is not ("col" or "colgroup"),
+        "height" => Flow.Contains(element) && element is not ("thead" or "tbody" or "tfoot"),
+        "rules" or "frame" => Flow.Contains(element) && element != "table",
+        "span" => Flow.Contains(element) && element is not ("col" or "colgroup"),
+        "color" => Flow.Contains(element) && element != "hr",
+        "wrap" => Flow.Contains(element) && element != "pre",
+        "href" => Flow.Contains(element) && element != "a",
+        "open" => Flow.Contains(element) && element != "details",
+        "link" => Flow.Contains(element),
+        "vlink" or "alink" or "rightmargin" or "bottommargin" => element == "body" || Flow.Contains(element),
+        "dir" or "hidden" or "popover" or "style" => false,
+        _ => Flow.Contains(element),
+    };
+
+    /// <summary>Whether align on the element stands for text-align, as on every element without a meaning of its own for it.</summary>
+    internal static bool AlignsText(string element)
+        => Flow.Contains(element) && element is not ("table" or "caption" or "col" or "colgroup" or "hr" or "legend" or "br" or "wbr");
+
+    private static readonly FrozenSet<string> Flow = new[]
+    {
+        "div", "p", "span", "h1", "h2", "h3", "h4", "h5", "h6", "ul", "ol", "li", "dl", "dt", "dd", "table", "caption", "col",
+        "colgroup", "thead", "tbody", "tfoot", "tr", "td", "th", "a", "b", "i", "em", "strong", "dfn", "kbd", "samp", "var", "strike", "u", "s", "small", "big", "sub",
+        "sup", "code", "br", "hr", "pre", "blockquote", "section", "article", "address", "center", "font", "details", "summary",
+        "fieldset", "legend", "figure", "figcaption", "label", "q", "cite", "menu", "main", "header", "footer", "nav", "aside",
+        "nobr", "tt", "wbr", "abbr", "time", "data", "mark", "ins", "del", "dir", "hgroup", "search", "output",
+    }.ToFrozenSet(StringComparer.Ordinal);
+
     private static readonly FrozenSet<string> Inert = new[]
     {
         "role", "tabindex", "accesskey", "autofocus", "contenteditable", "draggable", "spellcheck", "translate", "inert",
