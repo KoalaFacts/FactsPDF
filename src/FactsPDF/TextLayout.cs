@@ -581,6 +581,7 @@ internal static class TextLayout
             ResolveOpenTops(y + rowLead);
             y += rowLead;
             breakTop = quirkStart = false;
+            RecordLayoutRight(measured.LayoutRight);
             var page = pages[^1];
             var runBase = page.Runs.Count;
             var discBase = page.Discs.Count;

@@ -151,7 +151,6 @@ public sealed class GridLayoutTests
     [TestCase("<div style='display:grid'><div style='grid-row:span -2'>A</div></div>", "FPDF1202")]
     [TestCase("<div style='display:grid;justify-items:baseline'><div>A</div></div>", "FPDF1202")]
     [TestCase("<html style='display:grid'><body><p>A</p></body></html>", "FPDF1201")]
-    [TestCase("<p style='display:grid'>A</p>", "FPDF1201")]
     [TestCase("<div style='display:grid'><div style='height:470pt'>A</div></div>", "FPDF1302")]
     public void UnsupportedGridInputFailsWithoutOutput(string html, string code) => Fails(html, code);
 

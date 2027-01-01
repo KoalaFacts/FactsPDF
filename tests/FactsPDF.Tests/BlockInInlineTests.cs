@@ -227,14 +227,10 @@ public sealed class BlockInInlineTests
         Assert.That(Runs(page).Select(r => r.X - left), Is.EqualTo(starts).Within(1e-9));
     }
 
-    [TestCase("<p style='position:relative'>A{0}</p>")]
     [TestCase("<style>p::first-line{color:red}</style><p>A{0}</p>")]
-    [TestCase("<h2>{0}</h2>")]
     public void ABlockImageInOtherParagraphsStillFails(string html) => Reject(html.Replace("{0}", Picture), "FPDF1101");
 
-    [TestCase("<h2>A<div>B</div>A</h2>", "FPDF1101")]
     [TestCase("<pre style='font-size:10pt'>A<div>B</div>A</pre>", "FPDF1101")]
-    [TestCase("<h3><span>A<div>B</div></span></h3>", "FPDF1101")]
     [TestCase("<div style='display:flex'><b>A<div>B</div></b></div>", "FPDF1101")]
     [TestCase("<div><span style='position:relative;left:2pt'>A<div>B</div></span></div>", "FPDF1201")]
     public void SplitsThatAreNotImplementedFailExplicitly(string html, string code) => Reject(html, code);

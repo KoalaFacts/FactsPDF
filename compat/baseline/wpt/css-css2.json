@@ -9819,7 +9819,7 @@
     "wpt/css/CSS2/generated-content/content-attr-002.xht": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "display:block is supported only on paragraphs, headings, pre, report panels and rules."
+      "message": "display:block is supported only on paragraphs, headings, pre, report panels, list items and rules."
     },
     "wpt/css/CSS2/generated-content/content-attr-case-001.html": {
       "outcome": "same"
@@ -10024,7 +10024,7 @@
     "wpt/css/CSS2/generated-content/counters-order-001.xht": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "display:block is supported only on paragraphs, headings, pre, report panels and rules."
+      "message": "display:block is supported only on paragraphs, headings, pre, report panels, list items and rules."
     },
     "wpt/css/CSS2/generated-content/counters-root-000.xht": {
       "outcome": "refused",
@@ -13124,7 +13124,7 @@
     "wpt/css/CSS2/margin-padding-clear/margin-collapse-160.xht": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "display:block is supported only on paragraphs, headings, pre, report panels and rules."
+      "message": "display:block is supported only on paragraphs, headings, pre, report panels, list items and rules."
     },
     "wpt/css/CSS2/margin-padding-clear/margin-collapse-162.xht": {
       "outcome": "refused",
@@ -15479,7 +15479,7 @@
     "wpt/css/CSS2/normal-flow/blocks-017.xht": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "display:block is supported only on paragraphs, headings, pre, report panels and rules."
+      "message": "A tbody that is not display:block, flex, grid or none in a table made a block by its display (which a browser wraps in anonymous table boxes) is not supported."
     },
     "wpt/css/CSS2/normal-flow/blocks-018.xht": {
       "outcome": "same"
@@ -19196,7 +19196,7 @@
     "wpt/css/CSS2/positioning/abspos-001.xht": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "display:block is supported only on paragraphs, headings, pre, report panels and rules."
+      "message": "display:block is supported only on paragraphs, headings, pre, report panels, list items and rules."
     },
     "wpt/css/CSS2/positioning/abspos-002.xht": {
       "outcome": "refused",
@@ -19324,7 +19324,7 @@
     "wpt/css/CSS2/positioning/abspos-029.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "display:block is supported only on paragraphs, headings, pre, report panels and rules."
+      "message": "display:block is supported only on paragraphs, headings, pre, report panels, list items and rules."
     },
     "wpt/css/CSS2/positioning/abspos-block-level-001.html": {
       "outcome": "refused",

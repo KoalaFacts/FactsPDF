@@ -897,6 +897,9 @@ internal sealed record BoxStyle
     public bool IsGridContainer => Flex.Display == BoxDisplay.Grid;
     // A flex or grid container: its children (inline ones and text runs too) are items.
     public bool HasItems => Flex.Display != BoxDisplay.Block;
+
+    /// <summary>Whether an li with this box is a list item, with a marker and a place in the count.</summary>
+    public bool IsListItem => !HasItems && !Flex.PlainItem;
     public bool HasLayoutPaint => BackgroundColor.HasValue || HasBackgroundImage || HasBorder;
     public bool HasBorder =>
         BorderTop.EffectiveWidth > 0 || BorderRight.EffectiveWidth > 0 ||
@@ -954,6 +957,8 @@ internal sealed record FlexStyle
     /// <summary>The column the reader makes of a fieldset with a legend: its legend, then its body (FieldsetLegend).</summary>
     public bool LegendFirst { get; set; }
     public TablePart TablePart { get; set; }
+    /// <summary>An li with an author display:block: a plain block without a marker, which does not count.</summary>
+    public bool PlainItem { get; set; }
     public FlexWrapMode Wrap { get; set; }
     public FlexLineAlign AlignContent { get; set; }
     public FlexJustify JustifyContent { get; set; }
@@ -1034,6 +1039,14 @@ internal sealed record ContainingBlock(string Name, TextStyle Style, BoxStyle Bo
 
 internal record BlockNode(string Name, TextStyle Style, BoxStyle BoxStyle, int SourceOffset) : BlockChildList
 {
+    public string Name { get; internal set; } = Name;
+    public TextStyle Style { get; internal set; } = Style;
+    public BoxStyle BoxStyle { get; internal set; } = BoxStyle;
+
+    /// <summary>Makes the block of a paragraph element a panel around the blocks it turned out to hold. The node stays
+    /// the same object: positioned boxes and paint layers may refer to it already.</summary>
+    internal void BecomePanel(TextStyle style, BoxStyle boxStyle) => (Name, Style, BoxStyle) = ("div", style, boxStyle);
+
     /// <summary>The node's children: the node is its own child list, so no separate list object.</summary>
     public BlockChildList Children => this;
 

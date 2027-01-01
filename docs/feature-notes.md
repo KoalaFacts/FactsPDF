@@ -1,5 +1,13 @@
 ### Fixed-column cell text-flow declarations (source candidate)
 
+### Flex, grid and block display on paragraphs, headings, list items and tables
+
+`display:flex` and `display:grid` lay out the children of a paragraph or heading, a block inside a paragraph or heading
+splits its text onto lines of its own, `li{display:block}` drops the marker, and a responsive `table` whose parts are
+`display:block`, `flex` or `none` in a media query is laid out as blocks. An unpainted flex or grid item wider than the page now
+shrinks the printed page as a painted one does. The limits are in
+[Blocks inside inline elements](css-stylesheets.md#blocks-inside-inline-elements).
+
 ### CSS Values 4 math functions and angle arithmetic
 
 `CssMath` evaluates `abs()`, `sign()`, `round()` (`nearest`/`up`/`down`/`to-zero`), `mod()`, `rem()`, `sin()`, `cos()`, `tan()`, `asin()`, `acos()`, `atan()`, `atan2()`, `pow()`, `sqrt()`, `hypot()`, `log()` and `exp()` alongside `calc()`, `min()`, `max()` and `clamp()`, including angle arithmetic (`deg`/`grad`/`rad`/`turn`), math expressions inside `transform` functions (`rotate(acos(0.5))`, `scale(cos(60deg))`), `font-style: oblique <angle-math>`, and CSS colour channel angles. NUnit: `CssMathTests`, `CssColorChannelTests`.

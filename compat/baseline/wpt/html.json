@@ -336,8 +336,8 @@
     },
     "wpt/html/rendering/non-replaced-elements/tables/table-row-height.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "display:block is supported only on paragraphs, headings, pre, report panels and rules."
+      "code": "FPDF1103",
+      "message": "Attribute 'height' is not supported."
     },
     "wpt/html/rendering/non-replaced-elements/tables/table-row-pagination-001-print.html": {
       "outcome": "refused",
