@@ -392,7 +392,8 @@ internal static class HtmlDocumentReader
     {
         var refused = InlineTag(name) && !atomic && (directed || name is "bdi" or "bdo" || style.RightToLeft != parent.RightToLeft)
                 ? "direction on inline text"
-            : box.HasItems || box.Flex.IsMultiColumn ? "a flex, grid or multi-column container"
+            : box.HasItems && !(box.Flex.Display == BoxDisplay.Flex && box.Flex.Direction is FlexFlowDirection.Row or FlexFlowDirection.RowReverse)
+                || box.Flex.IsMultiColumn ? "a column flex, grid or multi-column container"
             : atomic || box.Flex.InlineTable ? "an inline-block or inline-table"
             : box.AbsolutePosition || box.RelativePosition && (box.InsetLeft is not null || box.InsetRight is not null)
                 ? "a positioned box with a horizontal offset"
@@ -2467,7 +2468,12 @@ internal static class HtmlDocumentReader
                 // A custom attribute (one neither HTML nor SVG defines) and the global attributes that only affect
                 // interaction, editing or accessibility print nothing; they are kept for attribute selectors.
                 else if (HtmlAttributeNames.Ignored(attribute) || HtmlAttributeNames.WithoutEffect(source, attribute)) { }
-                else throw new FactsPdfException("FPDF1103", $"Attribute '{attribute}' is not supported.", token.Offset);
+                else
+                {
+                    var unsupported = new FactsPdfException("FPDF1103", $"Attribute '{attribute}' is not supported.", token.Offset);
+                    if (!options.SkipUnsupported) throw unsupported;
+                    options.CssWarnings!.Add(unsupported, skipped: true);
+                }
             }
             if (source == "a")
             {

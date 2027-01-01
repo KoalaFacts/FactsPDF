@@ -10,12 +10,12 @@ from verify_font_styles import run, tool, sha, compact, ROLES
 
 
 def cases():
-    # 769.89pt usable height; 28pt rows: 27 rows per page including header.
+    # 770.25pt (1027 whole CSS pixels) usable height; 27.5pt rows: 28 rows per page including header, as Chrome prints.
     return [dict(name=f'rows-{n}', count=n, header=True, groups=g, lead=0, bilingual=False)
-            for n, g in [(10, [10]), (30, [26, 4]), (100, [26, 26, 26, 22])]] + [
-        dict(name='tail-30', count=30, header=True, groups=[1, 26, 3], lead=35, bilingual=False),
-        dict(name='no-header-100', count=100, header=False, groups=[27, 27, 27, 19], lead=0, bilingual=False),
-        dict(name='bilingual-30', count=30, header=True, groups=[26, 4], lead=0, bilingual=True)]
+            for n, g in [(10, [10]), (30, [27, 3]), (100, [27, 27, 27, 19])]] + [
+        dict(name='tail-30', count=30, header=True, groups=[1, 27, 2], lead=35, bilingual=False),
+        dict(name='no-header-100', count=100, header=False, groups=[28, 28, 28, 16], lead=0, bilingual=False),
+        dict(name='bilingual-30', count=30, header=True, groups=[27, 3], lead=0, bilingual=True)]
 
 
 def html(case):

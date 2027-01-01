@@ -32,6 +32,7 @@ internal static class PdfConverter
         options = FontRoles.Snapshot(options);
         options = ImageResources.Snapshot(options, cancellationToken);
         options = StylesheetResources.Snapshot(options, cancellationToken);
+        if (options.SkipUnsupported) options = options with { Strict = false };
         if (!options.Strict) options = options with { CssWarnings = new CssWarnings(options.MaxCssWarnings) };
         options = options with { QuirksMode = !options.Strict && MissingDocType(html) };
         if ((options.HeaderText?.Length ?? 0) > 1024 || (options.FooterText?.Length ?? 0) > 1024)
@@ -110,6 +111,8 @@ internal static class PdfConverter
                 "Media queries read a page area other than the one the page prints on (@page margins in em or rem on a non-initial root font size); not supported.");
         if (document.PageRules is { } printPage)
             options = printPage.SnapContentArea(options);
+        var authored = options;
+        var grown = options = CssPageRules.GrowRemainingHeight(document.PageRules, options);
         // Page furniture is drawn in fixed black text, which Chrome would draw in the dark scheme's CanvasText.
         if (document.Dark && (options.PageFurniture is not null || options.PageNumbers || options.HeaderText is not null
             || options.FooterText is not null || document.PageRules?.HasMarginBoxes == true))
@@ -133,7 +136,7 @@ internal static class PdfConverter
         {
             // Chrome shrinks against its print area, which is in whole CSS pixels: 698px instead of 697.71px on A4
             // with half-inch margins. The wider area changes both the overflow and the ratio, so measure again.
-            var snapped = CssPageRules.SnapRemainingArea(document.PageRules, options);
+            var snapped = CssPageRules.SnapRemainingArea(document.PageRules, authored);
             if (snapped != options)
             {
                 options = snapped;
@@ -220,10 +223,13 @@ internal static class PdfConverter
             if (displayCommands > options.MaxDisplayCommands)
                 throw new FactsPdfException("FPDF1401", "PDF display command limit exceeded.");
         }
+        // Headers, footers and page numbers stand in the margins the caller asked for, whole pixels or not.
+        var furniture = options.SideMargins == grown.SideMargins
+            ? options with { SideMargins = authored.SideMargins, AreaRounding = authored.AreaRounding } : options;
         if (options.PageFurniture is not null)
-            PageFurnitureLayout.Append(pages, options, displayCommands, cancellationToken);
+            PageFurnitureLayout.Append(pages, furniture, displayCommands, cancellationToken);
         else if (options.PageNumbers || options.HeaderText is not null || options.FooterText is not null)
-            PageMarginLayout.Append(pages, options, displayCommands, cancellationToken);
+            PageMarginLayout.Append(pages, furniture, displayCommands, cancellationToken);
         var pdf = pages.Any(p => p.Runs.Any(r => r.Font is not null))
             ? UnicodePdfSerializer.Build(pages, options, cancellationToken)
             : PdfSerializer.Build(pages, options, cancellationToken);

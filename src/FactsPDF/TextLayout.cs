@@ -2237,10 +2237,10 @@ internal static class TextLayout
             heights[^1] += closingEdges;
             var firstNeeds = lines.Current.Height + (heights.Count == 1 ? closingEdges : 0);
             var breaksOrphans = !followsKeptHeading
-                && y + gap + firstNeeds <= bottom
+                && y + gap + firstNeeds <= bottom + 0.000001
                 && LineBreakControl.Fitting(heights, 0, y + gap, bottom) is var fitting
                 && fitting < heights.Count && fitting < control.Orphans;
-            if ((y + gap + firstNeeds > bottom || breaksOrphans) && CurrentPageOccupied())
+            if ((y + gap + firstNeeds > bottom + 0.000001 || breaksOrphans) && CurrentPageOccupied())
             {
                 // Existing padded/painted scopes sometimes have deferred paint
                 // even when no runs or boxes have been emitted yet. Preserve
@@ -2262,7 +2262,7 @@ internal static class TextLayout
             if (lines.Current.Atoms is not null && lines.Current.Height > bottom - o.MarginTop)
                 throw new FactsPdfException("FPDF1302", "Line height exceeds the usable page height.",
                     TallestGlyphOffset(lines.Current, paragraphOffset));
-            if (gap + lines.Current.Height > bottom - o.MarginTop)
+            if (gap + lines.Current.Height > bottom - o.MarginTop + 0.000001)
                 throw new FactsPdfException("FPDF1302", "Paragraph margin, box padding and first line cannot fit on a page.",
                     paragraphOffset);
             if (ownBox && opened.Count > 0 && opened[^1].IsParagraph && opened[^1].ContentEpoch == contentEpoch)

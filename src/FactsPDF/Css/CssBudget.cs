@@ -10,6 +10,7 @@ internal sealed class CssBudget(PdfOptions options, CancellationToken token)
     internal CancellationToken Token => token;
     /// <summary>The non-strict conversion's warnings; null in strict mode, where every rejected construct fails.</summary>
     internal CssWarnings? Warnings => options.CssWarnings;
+    internal bool SkipUnsupported => options.SkipUnsupported && options.CssWarnings is not null;
     /// <summary>Whether any compiled declaration is a custom property or holds var().</summary>
     internal bool UsesVariables { get; set; }
     /// <summary>The colour scheme the root element's last <c>color-scheme</c> declaration resolves to in print

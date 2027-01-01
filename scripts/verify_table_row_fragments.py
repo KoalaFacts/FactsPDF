@@ -122,7 +122,7 @@ def create(directory):
     # S1 and A1: exact source order is checked independently inside each logical cell.
     for name, count, a4, per_page, starts, ends in [
         ('S1', 12, False, [5, 5, 2], [33.25, 32.5, 32.5], [84.25, 83.5, 48.25]),
-        ('A1', 130, True, [62, 63, 5], [59.25, 58.5, 58.5], [794.25, 805.5, 110.25])]:
+        ('A1', 130, True, [63, 63, 4], [59.25, 58.5, 58.5], [806.25, 805.5, 98.25])]:
         margin = 36 if a4 else 10
         html = table('<td>ID</td><td>' + lines('L', count, 3 if a4 else 2) + '</td><td>9</td>',
                      (40, 120, 40), edges=True)
@@ -136,13 +136,15 @@ def create(directory):
                               starts[page] + 12 * i, page, 'description')
                          for i, k in enumerate(range(number, number + n))]
             number += n
-            table_end=805.89 if a4 else 90
+            # 1027 whole CSS pixels below the top margin.
+            table_end=806.25 if a4 else 90
             rectangles += [rect(page,margin,margin,200,(table_end if page<2 else ends[page])-margin,TABLE)]
             rectangles += box(page,margin,margin,200,13.5)
             for x,width in [(margin,40),(margin+40,120),(margin+160,40)]:
                 rectangles += box(page,x,margin+13.5,width,ends[page]-margin-13.5,first=page==0,last=page==2)
-            if page < 2:
-                below = min(ends[page] + 1, table_end - .25)
+            # Cells that fill the page leave no table background below them to look at.
+            if page < 2 and ends[page] < table_end:
+                below = min(ends[page] + 1, table_end - .6)
                 witnesses += [mark(margin + 50, ends[page] - 1, CELL, page),
                               mark(margin + 50, below, TABLE, page),
                               mark(margin + 40.375, below, TABLE, page,
