@@ -1687,6 +1687,8 @@ internal static class HtmlDocumentReader
                     throw new FactsPdfException("FPDF1101", name == "svg"
                         ? "An svg with display:block must be a standalone block outside lists."
                         : "An img with display:block must be a standalone block outside lists.", offset);
+                if (node.BoxStyle.MarginTop.Value < 0 || node.BoxStyle.MarginBottom.Value < 0)
+                    throw new FactsPdfException("FPDF1201", $"A negative vertical margin is supported on an inline {name}, not on a block one.", offset);
                 // Inside inline elements the block splits them (CSS 2.1 section 9.2.1.1).
                 if (name == "img") HoldBlocks();
                 SplitInlines(offset);

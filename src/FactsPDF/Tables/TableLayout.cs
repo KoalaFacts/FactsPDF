@@ -869,12 +869,30 @@ internal static class TableLayout
                 boxes.Add(segment);
             }
         }
+        // The shadow of the thead lies around all its rows, which stay on one page, and below every cell.
+        PaintedBox? HeaderShadow()
+        {
+            var header = table.Rows[0];
+            if (header.GroupBox.Effects.Shadows is null) return null;
+            double left = double.PositiveInfinity, right = double.NegativeInfinity;
+            for (var i = 0; i < headerRows; i++)
+                foreach (var cell in rows[i].Cells) (left, right) = (Math.Min(left, cell.X), Math.Max(right, cell.X + cell.Width));
+            var from = rows[0].Top + rows[0].Lead;
+            return right <= left ? null : new PaintedBox(left, from, right - left, rows[headerRows - 1].Top + rows[headerRows - 1].Height - from,
+                BoxStyle.Initial with { Effects = header.GroupBox.Effects }, header.GroupColor, 0, SourceOffset: header.SourceOffset);
+        }
         // Assign stable paint ranges once in source order, without insertion or
         // shifting suffixes. Image decorations always follow all row cells.
         for (var i = 0; i < rows.Count; i++)
         {
             cancellation.ThrowIfCancellationRequested();
             var start = boxes.Count;
+            if (i == 0 && headerRows > 0 && HeaderShadow() is { } shadow)
+            {
+                charge(shadow.CommandCount, shadow.SourceOffset);
+                boxes.Add(shadow);
+            }
+            var cellStart = boxes.Count;
             if (rowBoxes[i] is { } retained) boxes.AddRange(retained);
             if (collapsedLines is not null)
             {
@@ -902,7 +920,7 @@ internal static class TableLayout
             for (; rowSpans is not null && nextRowSpan < rowSpans.Count && rowSpans[nextRowSpan].Row == i; nextRowSpan++)
             {
                 var span = rowSpans[nextRowSpan];
-                if (span.BoxIndex >= 0) span.BoxIndex += start;
+                if (span.BoxIndex >= 0) span.BoxIndex += cellStart;
                 span.ImageBoxes = (span.ImageBoxes.Start + imageStart, span.ImageBoxes.End + imageStart);
             }
         }

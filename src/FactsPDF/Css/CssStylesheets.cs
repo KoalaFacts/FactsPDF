@@ -2363,22 +2363,14 @@ internal sealed class CssStylesheets
                 !CssDeclarations.IsBoxProperty(declaration.Property))
                 throw new FactsPdfException("FPDF1201",
                     $"CSS property '{declaration.Name}' does not apply to horizontal rules.", declaration.Offset);
-            // Flat table cell paragraphs do not have independent horizontal box
-            // geometry. Preserve existing explicit zero sides, but auto can
-            // consume real space and is not a zero-valued cell margin.
-            if (cellParagraph && declaration.Property is (CssProperty.MarginTop or CssProperty.MarginBottom
-                    or CssProperty.MarginLeft or CssProperty.MarginRight)
-                && declaration.Value.EndsWith("em", StringComparison.Ordinal))
-                throw new FactsPdfException("FPDF1201",
-                    "Relative em/rem margins are not supported inside table cells.", declaration.Offset);
-            // Only flat table-cell paragraphs need zero-inset recognition.
-            // Do not parse the general block's margin through this legacy
-            // absolute-only helper before its relative-value winner can resolve.
-            var zeroCellInset = cellParagraph
+            // A paragraph directly in a table cell paints no border or background of its own, so a horizontal
+            // margin is the same as padding (see Compute). auto and percentages need its containing width.
+            var cellInset = cellParagraph
                 && declaration.Property is (CssProperty.MarginLeft or CssProperty.MarginRight)
                 && (declaration.Value is "inherit" or "initial" or "unset"
                     || declaration.Value != "auto"
-                        && CssBoxValues.Length(declaration.Value, declaration.Offset).Value == 0);
+                        && CssBoxValues.Length(declaration.Value, declaration.Offset, allowRem: true, allowEm: true) is var inset
+                        && (!inset.IsPercent || inset.Value == 0));
             // Images and tables use separate width contracts and cannot honour
             // block border-box sizing. Never silently discard a declaration.
             // Fixed-column td/th cells resolve font-relative padding to a computed
@@ -2429,7 +2421,7 @@ internal sealed class CssStylesheets
                 || declaration.Property == CssProperty.BackgroundColor && declaration.Value is "transparent" or "initial" or "unset"))
                 return;
             var cellBorder = cellParagraph && declaration.Property is >= CssProperty.BorderTopWidth and <= CssProperty.BorderLeftColor;
-            if (cellParagraph && ((CssDeclarations.IsBoxProperty(declaration.Property) && !zeroCellInset && !cellPadding && !cellBorder
+            if (cellParagraph && ((CssDeclarations.IsBoxProperty(declaration.Property) && !cellInset && !cellPadding && !cellBorder
                     && declaration.Property != CssProperty.BoxSizing)
                 || declaration.Property is CssProperty.BreakBefore or CssProperty.BreakAfter))
                 throw new FactsPdfException("FPDF1201", $"CSS property '{declaration.Name}' is not supported on table cell paragraphs.", declaration.Offset);
@@ -2481,7 +2473,7 @@ internal sealed class CssStylesheets
                 && !(declaration.Value == "auto" && !options.Strict))
             {
                 _ = CssBoxValues.Length(declaration.Value, declaration.Offset,
-                    allowRem: true, allowEm: true);
+                    allowRem: true, allowEm: true, allowNegative: subject == "img");
             }
             // Auto vertical margins compute to zero in block flow only: on a flex or grid item they absorb free space.
             if (declaration.Property is (CssProperty.MarginTop or CssProperty.MarginBottom)
@@ -2564,6 +2556,7 @@ internal sealed class CssStylesheets
                 // html; Compute refuses the others once the whole border is known.
                 && !(declaration.Property is >= CssProperty.BorderTopWidth and <= CssProperty.BorderLeftColor && subject is "html" or "col" or "colgroup")
                 && !(declaration.Property == CssProperty.BackgroundColor && subject is "tr" or "thead" or "tbody" or "tfoot")
+                && !(declaration.Property == CssProperty.BoxShadow && subject == "thead")
                 && !(declaration.Property is >= CssProperty.BorderTopColor and <= CssProperty.BorderLeftColor && subject is "tr" or "thead" or "tbody" or "tfoot")
                 // In the collapsing border model row and row group borders take part in the
                 // border conflict resolution (TableBorderCollapse); the table's computed
@@ -2587,11 +2580,11 @@ internal sealed class CssStylesheets
             if (beats) winners[(int)declaration.Property] = candidate;
             if (beats ? old is { Declaration.LeftToRightSide: true } : declaration.LeftToRightSide) (lostSides ??= []).Add(beats ? old!.Value : candidate);
         }
-        // An image has its shadow painted with its box and its opacity with the picture, wherever it stands; a rule
+        // A table header has a shadow around its rows. An image has its shadow painted with its box and its opacity with the picture, wherever it stands; a rule
         // is one flat colour, which takes the opacity itself.
         bool EffectHost(CssProperty property) => pseudo == CssPseudoElement.None
             && (ClipHost(subject, path) || StyledControl(element.Name) && ClipHost("div", path)
-                || property == CssProperty.BoxShadow && subject is "img" or "svg"
+                || property == CssProperty.BoxShadow && subject is "img" or "svg" or "thead"
                 || property == CssProperty.Opacity && subject is "img" or "hr");
         void RefuseUnpaintedEffects()
         {
@@ -2828,7 +2821,10 @@ internal sealed class CssStylesheets
         // An inline-table carries its parent's first-line indent and alignment, which the box cache
         // key does not hold; compute it per element so sibling inline tables cannot share those fields.
         var inlineTableBox = winners[(int)CssProperty.Display] is { Declaration.Value: "inline-table" };
-        var boxChecked = metricUnits || inlineTableBox; var boxShared = false; var boxKey = 0;
+        // The margin of a paragraph directly in a cell becomes padding, which the same paragraph elsewhere keeps as a margin.
+        var insetParagraph = cellParagraph && (winners[(int)CssProperty.MarginLeft] is { Declaration.Value: not "0" }
+            || winners[(int)CssProperty.MarginRight] is { Declaration.Value: not "0" });
+        var boxChecked = metricUnits || inlineTableBox || insetParagraph; var boxShared = false; var boxKey = 0;
         // An element whose text declarations all come from the user-agent sheet, on a shared parent
         // style, computes the same text style as an earlier sibling of its name: it shares that style
         // (the user-agent sheet gives every paragraph the same margins, every b the same weight).
@@ -3011,7 +3007,7 @@ internal sealed class CssStylesheets
                     || StyledControl(element.Name) || subject is "img" or "svg")
                 && declaration.Property is (CssProperty.MarginTop or CssProperty.MarginBottom))
                 CssDeclarations.ApplyPanelVerticalMargin(Own(), parentBox, declaration,
-                    rootFontSize, style.FontSize);
+                    rootFontSize, style.FontSize, allowNegative: subject == "img");
             else
             {
                 // html font-size:rem refers to the initial size; other rem
@@ -3081,8 +3077,14 @@ internal sealed class CssStylesheets
             throw new FactsPdfException("FPDF1201",
                 $"A border is not supported on {(cellParagraph ? "table cell paragraphs" : subject == "html" ? "html" : "the columns of a table with collapsed borders")}.",
                 BorderOffset(elementOffset));
+        if (cellParagraph && (box.MarginLeft.Value != 0 || box.MarginRight.Value != 0))
+        {
+            Own().PaddingLeft = new(box.PaddingLeft.Value + box.MarginLeft.Value);
+            box.PaddingRight = new(box.PaddingRight.Value + box.MarginRight.Value);
+            box.MarginLeft = box.MarginRight = default;
+        }
         CssBoxValues.Metrics = null;
-        if (boxChecked && !boxShared && !metricUnits && !inlineTableBox && owned && computedBoxes.Count < MaxComputedBoxes)
+        if (boxChecked && !boxShared && !metricUnits && !inlineTableBox && !insetParagraph && owned && computedBoxes.Count < MaxComputedBoxes)
             computedBoxes[boxKey] = new ComputedBox(subject, parentBox, rootFontSize, style.FontSize, style.Color,
                 listTypeHint, BoxWrites(subject), winners[(int)CssProperty.VerticalAlign] is { UserAgent: true }, box);
         // break-before/break-after:avoid, kept apart from the box cache (which keys box declarations
