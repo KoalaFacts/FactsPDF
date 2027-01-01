@@ -185,8 +185,9 @@ internal static class TextLines
                 if (glyph.IsAtom)
                 {
                     var held = line.Atoms[next++];
-                    var heldTop = topOrigin - baseline - held.Top;
-                    if (at >= left - 0.01 && at < right && (heldTop < top - 0.01 || heldTop + held.Height > top + height + 0.01)) return true;
+                    var heldTop = topOrigin - baseline - held.Top + (held.Block is null ? held.Geometry.Margin.Top : 0);
+                    var heldHeight = held.Block?.OuterHeight ?? held.Geometry.OuterHeight;
+                    if (at >= left - 0.01 && at < right && (heldTop < top - 0.01 || heldTop + heldHeight > top + height + 0.01)) return true;
                 }
                 at += glyph.Width;
             }
