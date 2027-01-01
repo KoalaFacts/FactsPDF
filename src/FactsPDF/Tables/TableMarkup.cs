@@ -59,6 +59,8 @@ internal sealed class TableMarkup(TableNode node)
     // hidden and visible cells would shift later columns and is rejected rather than approximated.
     private int hiddenCells;
     private bool removedHiddenRows;
+    // The first row without cells, or -1.
+    private int emptyRow = -1;
     internal void MarkFoster() => rowFostered = true;
     private TextStyle? rowStyle;
     private BoxStyle? rowBox;
@@ -236,6 +238,12 @@ internal sealed class TableMarkup(TableNode node)
                     if (countingColumns && phase != Phase.BetweenGroups) { /* following visible rows set columns */ }
                     break;
                 }
+                if (row!.Cells.Count == 0 && !rowFostered)
+                {
+                    EndEmptyRow(row, offset);
+                    row = null;
+                    break;
+                }
                 if (hiddenCells > 0 && row!.Cells.Count > 0)
                     throw new FactsPdfException("FPDF1201",
                         "A table row mixing display:none and visible cells is not supported: hiding a cell would shift the columns after it.", offset);
@@ -258,7 +266,6 @@ internal sealed class TableMarkup(TableNode node)
                 }
                 if (coveredColumns > Node.Columns.Count)
                     throw Invalid("Every table row must cover the table's column count.", offset);
-                var hadCells = row!.Cells.Count > 0 || rowCovered;
                 // A short row is padded with anonymous empty cells, as Chrome's table model fills the
                 // missing cells through the table's column count (colspan already counted).
                 while (coveredColumns < Node.Columns.Count)
@@ -269,8 +276,6 @@ internal sealed class TableMarkup(TableNode node)
                     coveredColumns++;
                     SkipSpannedColumns();
                 }
-                if (!hadCells && !rowFostered)
-                    throw Invalid("Every table row must cover the table's column count.", offset);
                 row = null; rowFostered = false; break;
             case "td": case "th":
                 if (!Node.Style.CollapseBorders && TableSpacing.HideEmptyCells(Cell!.Style) && IsEmpty(Cell))
@@ -283,8 +288,13 @@ internal sealed class TableMarkup(TableNode node)
             case "table":
                 if (phase != Phase.BetweenGroups || headerRows + bodyRows + footerRows == 0 && !removedHiddenRows)
                     throw Invalid("table requires an optional caption, an optional colgroup, then thead, tbody and tfoot row groups holding at least one row.", offset);
+                if (emptyRow >= 0 && Node.Columns.Count > 0 && Node.Rows.TrueForAll(static candidate => candidate.Cells.Count == 0))
+                    throw Invalid("A table with columns must have a cell.", emptyRow);
                 if (headerRows + bodyRows + footerRows == 0 || Node.Columns.Count == 0)
                 {
+                    if (emptyRow >= 0 && (Node.BoxStyle.Height is not null || Node.BoxStyle.MinHeight is not null
+                        || Bordered(Node.BoxStyle) || Node.BoxStyle.PaddingTop.Value > 0 || Node.BoxStyle.PaddingBottom.Value > 0))
+                        throw Invalid("A table without cells is not supported with a height, padding or borders.", emptyRow);
                     EmptyTable = true;
                     break;
                 }
@@ -297,6 +307,22 @@ internal sealed class TableMarkup(TableNode node)
                 break;
         }
     }
+
+    // A row without cells keeps its place: it is as high as its height, else nothing, with the border-spacing
+    // after it, or in a table of collapsed borders with its grid lines, which then take only the borders of the
+    // rows beside it (measured in Chrome 158 on 144 tables). It paints nothing, not even its background, and
+    // sets no column count.
+    private void EndEmptyRow(TableRow empty, int offset)
+    {
+        if (emptyRow < 0) emptyRow = empty.SourceOffset;
+        if ((empty.IsHeader || empty.IsFooter) && (empty.Box.Height is not null || !Node.Style.CollapseBorders && TableSpacing.Vertical(Node) > 0))
+            throw Invalid("A table row without cells is not supported in a thead or tfoot with border-spacing or a height.", offset);
+        if (Node.Style.CollapseBorders && Bordered(empty.Box))
+            throw Invalid("Borders on a table row without cells are not supported in a border-collapse:collapse table.", offset);
+    }
+
+    private static bool Bordered(BoxStyle box) => box.BorderTop.EffectiveWidth > 0 || box.BorderRight.EffectiveWidth > 0
+        || box.BorderBottom.EffectiveWidth > 0 || box.BorderLeft.EffectiveWidth > 0;
 
     // The columns of a right-to-left table run from the right: from here on the grid is the mirrored one, and
     // everything after it (column widths, spacing, borders, spans) works from the left as in any table. The cells
