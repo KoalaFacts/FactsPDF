@@ -641,7 +641,7 @@ reaches past the PDF page by less than a pixel: A4 without margins is 794 by 112
 and paginates in that area. Media queries and viewport-unit resolution use the
 authored dimensions. When the writer supplies the top and bottom margins, the page
 area starts at their point values and only its height rounds up, so a line that ends in that last
-fraction of a pixel stays on the page; with page furniture the height is exact.
+fraction of a pixel stays on the page; page furniture stays in the margins as given.
 
 Margin boxes fill the regions of the [structured page furniture](page-furniture-cli.md):
 `@top-left`/`center`/`right` are `HeaderLeft`/`Center`/`Right`

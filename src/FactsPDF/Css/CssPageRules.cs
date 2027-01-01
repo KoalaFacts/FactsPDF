@@ -531,8 +531,7 @@ internal sealed class CssPageRules
     /// </summary>
     internal static PdfOptions GrowRemainingHeight(CssPageRules? rules, PdfOptions page)
     {
-        if (page.PageFurniture is not null || page.PageNumbers || page.HeaderText is not null || page.FooterText is not null
-            || rules is not null && (rules.SetsMargin(0) || rules.SetsMargin(2))) return page;
+        if (rules is not null && (rules.SetsMargin(0) || rules.SetsMargin(2))) return page;
         var snapped = SnapContentArea(page, horizontal: false, vertical: true);
         var height = snapped.ContentHeight - page.ContentHeight;
         return height <= Tolerance ? page : page with

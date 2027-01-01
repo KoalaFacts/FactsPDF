@@ -18090,7 +18090,7 @@
       "message": "@page margins need a nonnegative length in pt, px, mm, cm, in, pc, q, em or rem."
     },
     "wpt/css/CSS2/page-box/page-container-010.xht": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/CSS2/page-box/page-container-011.xht": {
       "outcome": "same"
