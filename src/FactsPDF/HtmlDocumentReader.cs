@@ -2511,7 +2511,12 @@ internal static class HtmlDocumentReader
                 // A custom attribute (one neither HTML nor SVG defines) and the global attributes that only affect
                 // interaction, editing or accessibility print nothing; they are kept for attribute selectors.
                 else if (HtmlAttributeNames.Ignored(attribute) || HtmlAttributeNames.WithoutEffect(source, attribute)) { }
-                else throw new FactsPdfException("FPDF1103", $"Attribute '{attribute}' is not supported.", token.Offset);
+                else
+                {
+                    var unsupported = new FactsPdfException("FPDF1103", $"Attribute '{attribute}' is not supported.", token.Offset);
+                    if (!options.SkipUnsupported) throw unsupported;
+                    options.CssWarnings!.Add(unsupported, skipped: true);
+                }
             }
             if (source == "a")
             {

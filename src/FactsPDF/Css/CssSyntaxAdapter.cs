@@ -109,6 +109,13 @@ internal static class CssSyntaxAdapter
                 output.RemoveRange(mark, output.Count - mark);
                 refused.Add(error);
             }
+            // Outside a style rule (a style attribute) there is no element to wait for: with
+            // PdfOptions.SkipUnsupported the declaration is left out and reported at once.
+            catch (FactsPdfException error) when (warnings is not null && budget.SkipUnsupported && error.Code is "FPDF1201" or "FPDF1202")
+            {
+                output.RemoveRange(mark, output.Count - mark);
+                warnings.Add(error, skipped: true);
+            }
         }
         var compiled = output.ToArray();
         output.Clear(); // drop the references before the list waits in its slot
