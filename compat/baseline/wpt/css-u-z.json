@@ -1490,7 +1490,7 @@
     "wpt/css/css-ui/widget-percentage-height-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Percentage heights are not supported on images.",
+      "message": "Percentage heights are not supported on an svg.",
       "inert": true
     },
     "wpt/css/css-values/angle-units-001.html": {
@@ -2172,7 +2172,7 @@
       "message": "Malformed attribute."
     },
     "wpt/css/css-values/viewport-page-print.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-values/viewport-unit-011.html": {
       "outcome": "same"
@@ -8085,7 +8085,7 @@
     "wpt/css/css-writing-modes/sizing-percentages-replaced-orthogonal-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Percentage heights are not supported on images."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/slr-alongside-vlr-floats.html": {
       "outcome": "refused",

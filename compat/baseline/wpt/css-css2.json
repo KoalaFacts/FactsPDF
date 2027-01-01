@@ -6731,8 +6731,8 @@
     },
     "wpt/css/CSS2/css1/c5501-imrgn-t-000.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1103",
+      "message": "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported."
     },
     "wpt/css/CSS2/css1/c5501-mrgn-t-000.xht": {
       "outcome": "refused",
@@ -6785,8 +6785,8 @@
     },
     "wpt/css/CSS2/css1/c5503-imrgn-b-000.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1103",
+      "message": "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported."
     },
     "wpt/css/CSS2/css1/c5503-mrgn-b-000.xht": {
       "outcome": "refused",
@@ -6859,8 +6859,8 @@
     },
     "wpt/css/CSS2/css1/c5505-mrgn-003.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1201",
+      "message": "A negative margin-right is supported only on a block box in block flow, not on text, a table, an inline box or a flex or grid item."
     },
     "wpt/css/CSS2/css1/c5506-ipadn-t-000.xht": {
       "outcome": "differs"
@@ -11247,8 +11247,8 @@
     },
     "wpt/css/CSS2/linebox/vertical-align-boxes-001.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1103",
+      "message": "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported."
     },
     "wpt/css/CSS2/linebox/vertical-align-negative-leading-001.html": {
       "outcome": "differs"
@@ -18011,7 +18011,7 @@
     "wpt/css/CSS2/page-box/page-box-000.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "@page margins need a nonnegative length in pt, px, mm, cm, in, pc, q, em or rem."
     },
     "wpt/css/CSS2/page-box/page-container-000.xht": {
       "outcome": "same"
@@ -23059,8 +23059,8 @@
     },
     "wpt/css/CSS2/stacking-context/root-element-creates-stacking-context.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1201",
+      "message": "A border is not supported on html."
     },
     "wpt/css/CSS2/stacking-context/zindex-affects-block-in-inline.html": {
       "outcome": "refused",
@@ -25934,14 +25934,12 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/tables/collapsing-border-model-005.xht": {
-      "outcome": "refused",
-      "code": "FPDF1302",
-      "message": "Automatic table columns need at least 13.5pt, but only 12pt is available."
+      "outcome": "same"
     },
     "wpt/css/CSS2/tables/collapsing-border-model-006.xht": {
       "outcome": "refused",
-      "code": "FPDF1302",
-      "message": "Automatic table columns need at least 13.5pt, but only 12pt is available."
+      "code": "FPDF1201",
+      "message": "A table wider than the right-to-left block around it overflows to the left, which is not supported."
     },
     "wpt/css/CSS2/tables/collapsing-border-model-007.xht": {
       "outcome": "same"
@@ -26273,9 +26271,7 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/tables/fixed-table-layout-001.xht": {
-      "outcome": "refused",
-      "code": "FPDF1302",
-      "message": "Automatic table columns need at least 75.363pt, but only 75pt is available."
+      "outcome": "same"
     },
     "wpt/css/CSS2/tables/fixed-table-layout-002.xht": {
       "outcome": "same"
@@ -27778,9 +27774,7 @@
       "message": "Table horizontal margins leave the table no width."
     },
     "wpt/css/CSS2/tables/table-margin-002.xht": {
-      "outcome": "refused",
-      "code": "FPDF1302",
-      "message": "Automatic table columns need at least 46.969pt, but only 0pt is available."
+      "outcome": "same"
     },
     "wpt/css/CSS2/tables/table-margin-003.xht": {
       "outcome": "refused",

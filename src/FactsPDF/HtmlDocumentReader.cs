@@ -3164,7 +3164,7 @@ internal static class HtmlDocumentReader
             // The width that fills the containing block leaves room for the svg's own margins.
             var margins = (box.MarginLeftAuto || box.MarginLeft.IsPercent ? 0 : box.MarginLeft.Value)
                 + (box.MarginRightAuto || box.MarginRight.IsPercent ? 0 : box.MarginRight.Value);
-            width = new CssLength(100, IsPercent: true, Fixed: -margins);
+            return box with { Width = new CssLength(100, IsPercent: true, Fixed: -margins), FillsWidth = true };
         }
         return width == box.Width && height == box.Height ? box : box with { Width = width, Height = height };
     }

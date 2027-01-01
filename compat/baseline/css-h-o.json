@@ -11921,20 +11921,20 @@
     "css.list-style-position/table-cell__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "List marker properties are supported on lists, list items and block containers, not on table parts.",
+      "message": "list-style-position:inside is not supported on tables and their parts.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.list-style-position/table-cell__inside": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "List marker properties are supported on lists, list items and block containers, not on table parts.",
+      "message": "list-style-position:inside is not supported on tables and their parts.",
       "inert": true
     },
     "css.list-style-position/table-cell__outside": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "List marker properties are supported on lists, list items and block containers, not on table parts.",
+      "message": "list-style-position:inside is not supported on tables and their parts.",
       "inert": true,
       "blocked": "FPDF1201"
     },
@@ -12097,29 +12097,19 @@
       "inert": true
     },
     "css.list-style-type/table-cell__counter-style": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "List marker properties are supported on lists, list items and block containers, not on table parts.",
+      "outcome": "same",
       "inert": true
     },
     "css.list-style-type/table-cell__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "List marker properties are supported on lists, list items and block containers, not on table parts.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.list-style-type/table-cell__none": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "List marker properties are supported on lists, list items and block containers, not on table parts.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.list-style-type/table-cell__string": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "List marker properties are supported on lists, list items and block containers, not on table parts.",
+      "outcome": "same",
       "inert": true
     },
     "css.list-style/flex-item__generic": {
@@ -12256,14 +12246,14 @@
     "css.list-style/table-cell__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "List marker properties are supported on lists, list items and block containers, not on table parts.",
+      "message": "list-style-position:inside is not supported on tables and their parts.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.list-style/table-cell__list-style-position-list-style-image-list-style-type": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "List marker properties are supported on lists, list items and block containers, not on table parts.",
+      "message": "list-style-position:inside is not supported on tables and their parts.",
       "inert": true
     },
     "css.margin-block-end/block__generic__calc-8px-4px": {

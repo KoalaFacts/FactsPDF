@@ -115,6 +115,9 @@ public sealed class ImageHeightConstraintsTests
         => Reject(html, code);
 
     // Against an automatic height a percentage is auto, and a limit none; against a length it is a length.
+    // An svg with only a viewBox fills its container, which is still an automatic width.
+    [TestCase("<div style='width:50pt'><svg viewBox='0 0 1 1' style='background:green;min-height:100pt'></svg></div>", "<div style='width:50pt'><svg viewBox='0 0 1 1' style='background:green;width:100pt'></svg></div>")]
+    [TestCase("<div style='display:flex;align-items:flex-start'><svg viewBox='0 0 1 1' style='background:green;max-height:100pt'></svg></div>", "<div style='display:flex;align-items:flex-start'><svg viewBox='0 0 1 1' style='background:green;width:100pt'></svg></div>")]
     [TestCase("<div><img src=chart style='width:60pt;height:50%'></div>", "<div><img src=chart style='width:60pt'></div>")]
     [TestCase("<p><a><img src=chart style='width:60pt;max-height:10%;min-height:90%'></a></p>", "<p><a><img src=chart style='width:60pt'></a></p>")]
     [TestCase("<div style='height:80pt'><img src=chart style='max-height:50%'></div>", "<div style='height:80pt'><img src=chart style='max-height:40pt'></div>")]

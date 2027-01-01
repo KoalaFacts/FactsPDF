@@ -71,7 +71,7 @@
       "message": "circle() radius keyword 'closest-side' is not supported yet."
     },
     "wpt/css/css-masking/clip-path/clip-path-circle-009.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-masking/clip-path/clip-path-circle-010.html": {
       "outcome": "same"
@@ -2115,12 +2115,12 @@
     "wpt/css/css-multicol/multicol-fill-balance-038.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "contain supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-multicol/multicol-fill-balance-039.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "contain supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-multicol/multicol-fill-balance-040.html": {
       "outcome": "refused",
@@ -3149,8 +3149,8 @@
     },
     "wpt/css/css-multicol/table/table-cell-multicol-nested-003.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1201",
+      "message": "A display:table-row or display:table-cell box outside a display:table box (which a browser wraps in anonymous table boxes) is not supported."
     },
     "wpt/css/css-multicol/zero-column-width-layout.html": {
       "outcome": "refused",
@@ -4804,12 +4804,12 @@
     "wpt/css/css-overflow/overflow-clip-margin-016.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "overflow-clip-margin takes content-box, padding-box or border-box and a non-negative length."
     },
     "wpt/css/css-overflow/overflow-clip-margin-017.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "overflow-clip-margin takes content-box, padding-box or border-box and a non-negative length."
     },
     "wpt/css/css-overflow/overflow-clip-margin-018.html": {
       "outcome": "refused",
@@ -4819,12 +4819,12 @@
     "wpt/css/css-overflow/overflow-clip-margin-019.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "overflow-clip-margin takes content-box, padding-box or border-box and a non-negative length."
     },
     "wpt/css/css-overflow/overflow-clip-margin-020.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "overflow-clip-margin takes content-box, padding-box or border-box and a non-negative length."
     },
     "wpt/css/css-overflow/overflow-clip-margin-021.html": {
       "outcome": "refused",
@@ -4834,7 +4834,7 @@
     "wpt/css/css-overflow/overflow-clip-margin-022.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "overflow-clip-margin takes content-box, padding-box or border-box and a non-negative length."
     },
     "wpt/css/css-overflow/overflow-clip-margin-border-radius-002.html": {
       "outcome": "refused",
@@ -4981,13 +4981,13 @@
       "message": "A box that scrolls (overflow:auto, or hidden beside a visible axis) prints a scrollbar when its content overflows; not supported."
     },
     "wpt/css/css-overflow/text-overflow-001.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-overflow/text-overflow-002.html": {
       "outcome": "differs"
     },
     "wpt/css/css-overflow/text-overflow-003.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-overflow/text-overflow-004.html": {
       "outcome": "differs"
@@ -5938,7 +5938,7 @@
     "wpt/css/css-page/page-margin-negative-print.tentative.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "@page margins need a nonnegative length in pt, px, mm, cm, in, pc, q, em or rem."
     },
     "wpt/css/css-page/page-name-000-print.html": {
       "outcome": "refused",
@@ -6599,7 +6599,7 @@
     "wpt/css/css-position/position-absolute-replaced-no-intrinsic-size.tentative.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "Box lengths require pt, px, mm, cm, in, pc, q, %, scoped rem/em/ex/ch/lh/rlh, or unitless zero."
     },
     "wpt/css/css-position/position-absolute-root-element-flex.html": {
       "outcome": "refused",
