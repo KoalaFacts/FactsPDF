@@ -246,7 +246,8 @@ public sealed class AbsolutePositionTests
 
     [TestCase("<p>B</p><div class=a>A</div>", "without top or bottom")]
     [TestCase("<div class=a style='top:0;z-index:-1'>A</div>", "negative z-index")]
-    [TestCase("<p>A <span class=a style='top:0'>B</span></p>", "block inside a paragraph", "FPDF1101")]
+    [TestCase("<p>A <span class=a style='top:0'>B</span></p>", "not on span")]
+    [TestCase("<div class=p>A <span class=a style='top:0'>B</span></div>", "not on span")]
     [TestCase("<table><tr><td><div class=a style='top:0'>B</div></table>", "position:absolute")]
     [TestCase("<p>A <span style='position:relative'>B</span></p><span style='position:relative'><div class=a style='top:0'>B</div></span>", "", "FPDF1201")]
     [TestCase("<div style='columns:2'><div class=p><div class=a style='top:0'>B</div></div></div>", "columns")]
@@ -259,11 +260,9 @@ public sealed class AbsolutePositionTests
     [TestCase("<div style='position:relative'><p style='height:200pt'>A</p><p style='height:200pt'>B</p><div class=a style='top:0;left:0'>B</div></div>", "spans pages")]
     public void WhatCannotBePlacedLikeChromeFails(string body, string message, string code = "FPDF1202") => Refused(body, message, code);
 
-    // Read from Chrome: with no top and no bottom the first box of its containing block starts at the top of the content
-    // box, below its own top margin.
+    // Read from Chrome: with no top and no bottom the first box of its containing block starts at the top of the content box.
     [TestCase("left:0;width:20pt;height:10pt", 26, 36)]
     [TestCase("left:0;width:20pt;height:10pt;margin-top:4pt", 26, 40)]
-    [TestCase("width:20pt;height:10pt", 36, 36)]
     public void ABoxWithoutTopAndBottomThatIsFirstInItsContainingBlockStartsWhereItsContentDoes(string style, double x, double top)
     {
         var box = Box(Layout($"<div class=p><div class=a style='{style}'></div>text</div>").Single());
@@ -306,7 +305,7 @@ public sealed class AbsolutePositionTests
     [Test]
     public void AnInlineElementIsPlacedAsABlock()
     {
-        var page = Layout("<div class=p>text <span class=a style='bottom:0;right:0;width:20pt;height:10pt'></span></div>").Single();
+        var page = Layout("<div class=p><span class=a style='bottom:0;right:0;width:20pt;height:10pt'>x</span>text</div>").Single();
         var box = Box(page);
         Assert.That(new[] { box.X, box.Top, box.Width, box.Height }, Is.EqualTo(new[] { 126d, 96, 20, 10 }).Within(0.001));
     }

@@ -280,6 +280,9 @@ internal static class TextLayout
         var dip = 0d;
         // How many negative margins have been joined.
         var dipped = 0;
+        // Where a negative margin was joined: the page, how many boxes and images it held, the cursor and the margin.
+        // Content pulled above that cursor must paint nothing but text, which is on top in any paint order.
+        List<(int Page, int Boxes, int Images, double Y, double Dip)>? pulls = null;
         // The cursor is at the top of a page an unforced break started and nothing, not even padding,
         // has been placed yet: the margins that would collapse there adjoin the break and are truncated.
         var breakTop = false;
@@ -353,6 +356,9 @@ internal static class TextLayout
         // The page limit names the element whose content needed the extra page.
         void NewPage(int sourceOffset, bool forced = false)
         {
+            // Where a negative margin meets a page break Chrome's placement is not modelled.
+            if (dip < 0 || dipped > 0 && forced)
+                throw new FactsPdfException("FPDF1302", "A negative vertical margin next to a page break is not supported.", sourceOffset);
             if (armed is { Count: > 0 })
             {
                 // Only the innermost boundary can still be untouched: any outer one has the units after
@@ -398,6 +404,9 @@ internal static class TextLayout
             if (margin < 0)
             {
                 dipped++;
+                if (pages.Count > 1 && end is null)
+                    throw new FactsPdfException("FPDF1302", "A negative vertical margin after a page break is not supported.");
+                (pulls ??= []).Add((pages.Count - 1, pages[^1].PaintBoxes.Count, pages[^1].Images.Count, y, margin));
                 var deeper = Math.Min(dip, margin);
                 strut += deeper - dip; plainStrut += deeper - dip; dip = deeper;
             }
@@ -2662,6 +2671,21 @@ internal static class TextLayout
             CheckAbsolutes(pages, absolutes, layers, o, cancellation);
         }
         if (regions is not null) CheckPositioned(pages, regions, fragments!, o, cancellation);
+        if (pulls is not null)
+            foreach (var pull in pulls)
+            {
+                if (pull.Page >= pages.Count) continue;
+                var page = pages[pull.Page];
+                bool Pulled(double top) => top < pull.Y - 0.01 && top >= pull.Y + pull.Dip - 0.01;
+                for (var i = pull.Boxes; i < page.PaintBoxes.Count; i++)
+                    if (Pulled(page.PaintBoxes[i].Top))
+                        throw new FactsPdfException("FPDF1302",
+                            "A negative margin that pulls a background, a border or an image over the content before it is not supported.");
+                for (var i = pull.Images; i < page.Images.Count; i++)
+                    if (Pulled(page.Images[i].Top))
+                        throw new FactsPdfException("FPDF1302",
+                            "A negative margin that pulls a background, a border or an image over the content before it is not supported.");
+            }
         return pages;
     }
 

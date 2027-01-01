@@ -2003,7 +2003,8 @@ the box's ink out of the page area; and the paint-order overlaps above (all `FPD
 ## Absolute and fixed positioning
 
 `position:absolute` and `position:fixed` take a block, a paragraph or heading, a list, a table, an image, an inline
-element (`span`, `a`, `b`, which becomes a block box) or the `::before` or `::after` box of a report panel out of the
+element (`span`, `a`, `b`, which becomes a block box; only one with content, written in a block before or after its
+text lines, not within one) or the `::before` or `::after` box of a report panel out of the
 flow and place it as Chrome does:
 
 - The containing block is the padding box of the nearest ancestor with `position:relative` or `absolute`, or a
@@ -3658,9 +3659,9 @@ commercial distribution rights are **separate**.
 
 ## Negative vertical margins on blocks
 
-`margin-top` and `margin-bottom` take a negative length on a rule (`hr`) and on a report panel (`div`, `section`, `article`, `header`, `footer`, `blockquote` and the like) in block flow outside lists and tables: a label pulled up over a rule, a block moved up under the one before it. Adjoining margins collapse to the largest positive one plus the most negative one (CSS 2.1 section 8.3.1), through the edges of boxes without padding or borders as positive margins do. Inside a flex or grid item, a float or an absolutely positioned box, a box may be pulled above the top edge of that part.
+`margin-top` and `margin-bottom` take a negative length on a rule (`hr`) and on a report panel (`div`, `section`, `article`, `header`, `footer`, `blockquote` and the like) in block flow outside lists and tables: a label pulled up over a rule, a block moved up under the one before it. Adjoining margins collapse to the largest positive one plus the most negative one (CSS 2.1 section 8.3.1), through the edges of boxes without padding or borders as positive margins do. Inside a flex or grid item, a float or an absolutely positioned box, a box may be pulled above the top edge of that part. What is pulled over the content before it must paint only text: a background, a border or an image pulled there fails `FPDF1302`, because its place in the paint order is not modelled.
 
-Still refused: a negative percentage (`FPDF1202`); a negative vertical margin on a paragraph or heading, a list, a list item, a table, an image, `body`, a flex or grid item, a float or an absolutely positioned box (`FPDF1202`, `FPDF1201` or `FPDF1302`); and a box pulled above the top of the page area (`FPDF1302`). Pinned by `NegativeMarginTests`.
+Still refused: a negative percentage (`FPDF1202`); a negative vertical margin on a paragraph or heading, a list, a list item, a table, an image, `body`, a flex or grid container or item, a float or an absolutely positioned box (`FPDF1202`, `FPDF1201` or `FPDF1302`); a negative margin next to or after a page break (`FPDF1302`); and a box pulled above the top of the page area (`FPDF1302`). Pinned by `NegativeMarginTests`.
 
 ## Negative horizontal margins on blocks
 

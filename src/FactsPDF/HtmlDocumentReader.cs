@@ -2044,8 +2044,11 @@ internal static class HtmlDocumentReader
                 path.Add(preRead.Value);
                 var authorDisplay = sheets.AuthorDisplay(path, (token as StyledHtmlToken)?.InlineDeclarations ?? default);
                 // An absolutely positioned inline element is a block box: read as a div, like a flex item.
+                // Only as the child of a block with no line open, and not when empty (an empty one paints nothing).
                 var lifted = InlineDisplayHost(name) && !IsCustomElement(name) && suppressed == 0 && table is null
-                    && authorDisplay is null or "inline" or "block" or "inline-block"
+                    && current is null && stack[^1].Box is not null
+                    && !(t + 1 < tokens.Count && tokens[t + 1].Kind == HtmlTokenKind.End)
+                    && authorDisplay is null or "inline" or "block"
                     && (sheets.HasOutOfFlowRules || CssStylesheets.PlacesOutOfFlow((token as StyledHtmlToken)?.InlineDeclarations ?? default))
                     && sheets.AuthorOutOfFlow(path, (token as StyledHtmlToken)?.InlineDeclarations ?? default);
                 path.RemoveAt(path.Count - 1);
