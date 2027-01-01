@@ -91,90 +91,94 @@ internal sealed class CssPageRules
         foreach (var content in rule.Contents)
         {
             budget.Token.ThrowIfCancellationRequested();
-            switch (content)
+            try
             {
-                case CssDeclarationNode declaration:
-                    var name = declaration.Name.ToLowerInvariant();
-                    var geometry = name is "size" or "margin" or "margin-top" or "margin-right" or "margin-bottom" or "margin-left"
-                or "margin-block" or "margin-inline" or "margin-block-start" or "margin-block-end"
-                or "margin-inline-start" or "margin-inline-end"
-                or "padding" or "padding-top" or "padding-right" or "padding-bottom" or "padding-left"
-                or "padding-block" or "padding-inline" or "padding-block-start" or "padding-block-end"
-                or "padding-inline-start" or "padding-inline-end";
-                    if (selector < 0 && geometry) break;
-                    if (selector != Base && geometry)
+                switch (content)
+                {
+                    case CssDeclarationNode declaration:
+                        var name = declaration.Name.ToLowerInvariant();
+                        var geometry = name is "size" or "margin" or "margin-top" or "margin-right" or "margin-bottom" or "margin-left"
+                    or "margin-block" or "margin-inline" or "margin-block-start" or "margin-block-end"
+                    or "margin-inline-start" or "margin-inline-end"
+                    or "padding" or "padding-top" or "padding-right" or "padding-bottom" or "padding-left"
+                    or "padding-block" or "padding-inline" or "padding-block-start" or "padding-block-end"
+                    or "padding-inline-start" or "padding-inline-end";
+                        if (selector < 0 && geometry) break;
+                        if (selector != Base && geometry)
+                            throw new FactsPdfException("FPDF1204",
+                                $"'{declaration.Name}' in a page selector rule (:first, :left, :right, :blank) would give pages different geometries, which is not supported; set the page size and margins in @page without a selector.",
+                                declaration.Span.Start);
+                        if (name == "size")
+                        {
+                            if (CssVariables.ContainsVar(declaration.Values))
+                                throw new FactsPdfException("FPDF1202", "CSS var() is not supported in @page declarations.", declaration.Span.Start);
+                            var order = budget.Declaration(declaration.Span.Start);
+                            var value = ParseSize(declaration);
+                            if (size is not { } current || Wins(declaration.Important, order, current.Important, current.Order))
+                                size = new(value, declaration.Important, order, declaration.Span.Start);
+                        }
+                        else if (name is "margin" or "margin-top" or "margin-right" or "margin-bottom" or "margin-left"
+                            or "margin-block" or "margin-inline" or "margin-block-start" or "margin-block-end"
+                            or "margin-inline-start" or "margin-inline-end")
+                        {
+                            if (CssVariables.ContainsVar(declaration.Values))
+                                throw new FactsPdfException("FPDF1202", "CSS var() is not supported in @page declarations.", declaration.Span.Start);
+                            // Chrome ignores inherit on page margin descriptors: an earlier rule keeps winning.
+                            if (!SingleInherit(declaration)) marginNodes.Add(declaration);
+                        }
+                        else if (name is "padding" or "padding-top" or "padding-right" or "padding-bottom" or "padding-left"
+                            or "padding-block" or "padding-inline" or "padding-block-start" or "padding-block-end"
+                            or "padding-inline-start" or "padding-inline-end")
+                        {
+                            if (CssVariables.ContainsVar(declaration.Values))
+                                throw new FactsPdfException("FPDF1202", "CSS var() is not supported in @page declarations.", declaration.Span.Start);
+                            if (!SingleInherit(declaration)) paddingNodes.Add(declaration);
+                        }
+                        else if (name == "outline-style")
+                        {
+                            if (selector != Base)
+                                throw new FactsPdfException("FPDF1204",
+                                    "'outline-style' in a page selector rule would give pages different outlines, which is not supported; set it in @page without a selector.",
+                                    declaration.Span.Start);
+                            var order = budget.Declaration(declaration.Span.Start);
+                            var compiled = CssSyntaxAdapter.CompileKnownDeclarations([declaration], budget);
+                            var style = compiled.FirstOrDefault(d => d.Property == CssProperty.OutlineStyle)
+                                ?? throw new FactsPdfException("FPDF1202", "@page outline-style needs a line style.", declaration.Span.Start);
+                            if (outlineStyle is not { } current || Wins(style.Important, order, current.Important, current.Order))
+                                outlineStyle = style;
+                        }
+                        else if (name == "background-color")
+                        {
+                            if (selector != Base)
+                                throw new FactsPdfException("FPDF1204",
+                                    "'background-color' in a page selector rule would give pages different backgrounds, which is not supported; set it in @page without a selector.",
+                                    declaration.Span.Start);
+                            var order = budget.Declaration(declaration.Span.Start);
+                            var compiled = CssSyntaxAdapter.CompileKnownDeclarations([declaration], budget);
+                            var colour = compiled.FirstOrDefault(d => d.Property == CssProperty.BackgroundColor)
+                                ?? throw new FactsPdfException("FPDF1202", "@page background-color needs a colour.", declaration.Span.Start);
+                            if (background is not { } current || Wins(colour.Important, order, current.Important, current.Order))
+                                background = colour;
+                        }
+                        else if (TextProperty(name))
+                        {
+                            var compiled = CssSyntaxAdapter.CompileKnownDeclarations([declaration], budget);
+                            if (selector >= 0) (contexts[selector] ??= []).AddRange(compiled);
+                        }
+                        else
+                            throw new FactsPdfException("FPDF1201",
+                                $"CSS property '{declaration.Name}' is not supported in @page; only size, margins, paddings, background-color, color, line-height and the font properties are.",
+                                declaration.Span.Start);
+                        break;
+                    case CssAtRuleNode box:
+                        AddBox(box, budget, selector);
+                        break;
+                    default:
                         throw new FactsPdfException("FPDF1204",
-                            $"'{declaration.Name}' in a page selector rule (:first, :left, :right, :blank) would give pages different geometries, which is not supported; set the page size and margins in @page without a selector.",
-                            declaration.Span.Start);
-                    if (name == "size")
-                    {
-                        if (CssVariables.ContainsVar(declaration.Values))
-                            throw new FactsPdfException("FPDF1202", "CSS var() is not supported in @page declarations.", declaration.Span.Start);
-                        var order = budget.Declaration(declaration.Span.Start);
-                        var value = ParseSize(declaration);
-                        if (size is not { } current || Wins(declaration.Important, order, current.Important, current.Order))
-                            size = new(value, declaration.Important, order, declaration.Span.Start);
-                    }
-                    else if (name is "margin" or "margin-top" or "margin-right" or "margin-bottom" or "margin-left"
-                        or "margin-block" or "margin-inline" or "margin-block-start" or "margin-block-end"
-                        or "margin-inline-start" or "margin-inline-end")
-                    {
-                        if (CssVariables.ContainsVar(declaration.Values))
-                            throw new FactsPdfException("FPDF1202", "CSS var() is not supported in @page declarations.", declaration.Span.Start);
-                        // Chrome ignores inherit on page margin descriptors: an earlier rule keeps winning.
-                        if (!SingleInherit(declaration)) marginNodes.Add(declaration);
-                    }
-                    else if (name is "padding" or "padding-top" or "padding-right" or "padding-bottom" or "padding-left"
-                        or "padding-block" or "padding-inline" or "padding-block-start" or "padding-block-end"
-                        or "padding-inline-start" or "padding-inline-end")
-                    {
-                        if (CssVariables.ContainsVar(declaration.Values))
-                            throw new FactsPdfException("FPDF1202", "CSS var() is not supported in @page declarations.", declaration.Span.Start);
-                        if (!SingleInherit(declaration)) paddingNodes.Add(declaration);
-                    }
-                    else if (name == "outline-style")
-                    {
-                        if (selector != Base)
-                            throw new FactsPdfException("FPDF1204",
-                                "'outline-style' in a page selector rule would give pages different outlines, which is not supported; set it in @page without a selector.",
-                                declaration.Span.Start);
-                        var order = budget.Declaration(declaration.Span.Start);
-                        var compiled = CssSyntaxAdapter.CompileKnownDeclarations([declaration], budget);
-                        var style = compiled.FirstOrDefault(d => d.Property == CssProperty.OutlineStyle)
-                            ?? throw new FactsPdfException("FPDF1202", "@page outline-style needs a line style.", declaration.Span.Start);
-                        if (outlineStyle is not { } current || Wins(style.Important, order, current.Important, current.Order))
-                            outlineStyle = style;
-                    }
-                    else if (name == "background-color")
-                    {
-                        if (selector != Base)
-                            throw new FactsPdfException("FPDF1204",
-                                "'background-color' in a page selector rule would give pages different backgrounds, which is not supported; set it in @page without a selector.",
-                                declaration.Span.Start);
-                        var order = budget.Declaration(declaration.Span.Start);
-                        var compiled = CssSyntaxAdapter.CompileKnownDeclarations([declaration], budget);
-                        var colour = compiled.FirstOrDefault(d => d.Property == CssProperty.BackgroundColor)
-                            ?? throw new FactsPdfException("FPDF1202", "@page background-color needs a colour.", declaration.Span.Start);
-                        if (background is not { } current || Wins(colour.Important, order, current.Important, current.Order))
-                            background = colour;
-                    }
-                    else if (TextProperty(name))
-                    {
-                        var compiled = CssSyntaxAdapter.CompileKnownDeclarations([declaration], budget);
-                        if (selector >= 0) (contexts[selector] ??= []).AddRange(compiled);
-                    }
-                    else
-                        throw new FactsPdfException("FPDF1201",
-                            $"CSS property '{declaration.Name}' is not supported in @page; only size, margins, paddings, background-color, color, line-height and the font properties are.",
-                            declaration.Span.Start);
-                    break;
-                case CssAtRuleNode box:
-                    AddBox(box, budget, selector);
-                    break;
-                default:
-                    throw new FactsPdfException("FPDF1204",
-                        "@page contains only declarations and page-margin boxes.", content.Span.Start);
+                            "@page contains only declarations and page-margin boxes.", content.Span.Start);
+                }
             }
+            catch (FactsPdfException error) when (Skips(error, content, budget)) { budget.Warnings!.Add(error, skipped: true); }
         }
         foreach (var declaration in CssSyntaxAdapter.CompileKnownDeclarations(marginNodes, budget))
         {
@@ -240,33 +244,41 @@ internal sealed class CssPageRules
         foreach (var content in box.Contents)
         {
             budget.Token.ThrowIfCancellationRequested();
-            if (content is not CssDeclarationNode declaration)
-                throw new FactsPdfException("FPDF1204", "A page-margin box contains only declarations.", content.Span.Start);
-            var property = declaration.Name.ToLowerInvariant();
-            if (property == "content")
+            try
             {
-                if (CssVariables.ContainsVar(declaration.Values))
-                    throw new FactsPdfException("FPDF1202", "CSS var() is not supported in @page margin-box declarations.", declaration.Span.Start);
-                var order = budget.Declaration(declaration.Span.Start);
-                // element() names a running element of CSS Generated Content for Paged Media, which Chrome
-                // does not implement: the declaration is invalid there and the box keeps its other content.
-                if (budget.Warnings is { } warnings && RunningElement(declaration))
+                if (content is not CssDeclarationNode declaration)
+                    throw new FactsPdfException("FPDF1204", "A page-margin box contains only declarations.", content.Span.Start);
+                var property = declaration.Name.ToLowerInvariant();
+                if (property == "content")
                 {
-                    warnings.Add(InvalidContent(declaration.Span.Start));
-                    continue;
+                    if (CssVariables.ContainsVar(declaration.Values))
+                        throw new FactsPdfException("FPDF1202", "CSS var() is not supported in @page margin-box declarations.", declaration.Span.Start);
+                    var order = budget.Declaration(declaration.Span.Start);
+                    // element() names a running element of CSS Generated Content for Paged Media, which Chrome
+                    // does not implement: the declaration is invalid there and the box keeps its other content.
+                    if (budget.Warnings is { } warnings && RunningElement(declaration))
+                    {
+                        warnings.Add(InvalidContent(declaration.Span.Start));
+                        continue;
+                    }
+                    var template = ParseContent(declaration);
+                    if (target.Content is not { } current || Wins(declaration.Important, order, current.Important, current.Order))
+                        target.Content = new(template, declaration.Important, order, declaration.Span.Start);
                 }
-                var template = ParseContent(declaration);
-                if (target.Content is not { } current || Wins(declaration.Important, order, current.Important, current.Order))
-                    target.Content = new(template, declaration.Important, order, declaration.Span.Start);
+                else if (TextProperty(property)) styles.Add(declaration);
+                else
+                    throw new FactsPdfException("FPDF1201",
+                        $"CSS property '{declaration.Name}' is not supported in a page-margin box; only content, color, line-height and the font properties are.",
+                        declaration.Span.Start);
             }
-            else if (TextProperty(property)) styles.Add(declaration);
-            else
-                throw new FactsPdfException("FPDF1201",
-                    $"CSS property '{declaration.Name}' is not supported in a page-margin box; only content, color, line-height and the font properties are.",
-                    declaration.Span.Start);
+            catch (FactsPdfException error) when (Skips(error, content, budget)) { budget.Warnings!.Add(error, skipped: true); }
         }
         target.Styles.AddRange(CssSyntaxAdapter.CompileKnownDeclarations(styles, budget));
     }
+
+    // With PdfOptions.SkipUnsupported a declaration that is not implemented is left out of its @page rule or margin box.
+    private static bool Skips(FactsPdfException error, object content, CssBudget budget)
+        => budget.SkipUnsupported && content is CssDeclarationNode && error.Code is "FPDF1201" or "FPDF1202" or "FPDF1204";
 
     private static bool HasPrelude(IReadOnlyList<CssSyntaxComponent> prelude)
     {

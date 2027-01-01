@@ -10,6 +10,11 @@ namespace FactsPDF;
 /// <param name="SourceOffset">Zero-based UTF-16 offset into the HTML near the dropped CSS, or -1 when not available.</param>
 public sealed record PdfWarning(string Code, string Message, int SourceOffset)
 {
+    /// <summary>True when the warning is for CSS that is valid and that a browser applies, which
+    /// <see cref="PdfWriter.WithUnsupportedSkipped(bool)"/> left out: the PDF may differ from the browser's page
+    /// at this point. False for CSS a browser drops too, which changes nothing.</summary>
+    public bool Skipped { get; init; }
+
     /// <summary>The warning as <c>FPDF####: message</c>, the form a <see cref="FactsPdfException"/> message takes.</summary>
     public override string ToString() => $"{Code}: {Message}";
 }
@@ -45,19 +50,19 @@ internal sealed class CssWarnings(int capacity)
     /// <summary>Every warning found so far, recorded or not.</summary>
     internal int Total { get; private set; }
 
-    internal void Add(FactsPdfException error)
+    internal void Add(FactsPdfException error, bool skipped = false)
     {
         var prefix = error.Code + ": ";
         var message = error.Message.StartsWith(prefix, StringComparison.Ordinal) ? error.Message[prefix.Length..] : error.Message;
-        Add(error.Code, message, error.SourceOffset);
+        Add(error.Code, message, error.SourceOffset, skipped);
     }
 
-    internal void Add(string code, string message, int offset)
+    internal void Add(string code, string message, int offset, bool skipped = false)
     {
         if (recorded.Contains((code, offset))) return;
         Total++;
         if (items.Count >= capacity) return;
-        items.Add(new PdfWarning(code, message, offset));
+        items.Add(new PdfWarning(code, message, offset) { Skipped = skipped });
         recorded.Add((code, offset));
     }
 
