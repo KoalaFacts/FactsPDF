@@ -240,11 +240,6 @@
     "code": "FPDF1202",
     "reason": "grid-template-columns: subgrid and masonry are not supported."
   },
-  "css.grid/grid-p": {
-    "outcome": "refused",
-    "code": "FPDF1201",
-    "reason": "display:flex and display:grid are supported only on report panels, list items and body (flex also on html) outside tables, except on items of a list in a table cell."
-  },
   "css.height/flex-item-pct-height": {
     "outcome": "refused",
     "code": "FPDF1201",
@@ -547,11 +542,6 @@
     "outcome": "refused",
     "code": "FPDF1101",
     "reason": "A caption holds only text and inline elements; block content in a caption is not supported."
-  },
-  "html.hr/hr-in-h1": {
-    "outcome": "refused",
-    "code": "FPDF1101",
-    "reason": "A block inside a paragraph, heading or pre (p, h1-h6, pre) would split that element into anonymous blocks, which is not supported yet; close the element before the block."
   },
   "html.hr/hr-in-pre": {
     "outcome": "refused",

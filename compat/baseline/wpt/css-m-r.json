@@ -2805,8 +2805,8 @@
     },
     "wpt/css/css-multicol/multicol-span-all-margin-nested-firstchild-001.xht": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "A block inside a paragraph, heading or pre (p, h1-h6, pre) would split that element into anonymous blocks, which is not supported yet; close the element before the block."
+      "code": "FPDF1202",
+      "message": "Box length is outside the bounded nonnegative range."
     },
     "wpt/css/css-multicol/multicol-span-all-rule-001.html": {
       "outcome": "refused",
@@ -7392,7 +7392,7 @@
     "wpt/css/css-pseudo/outside-marker-paint-order.html": {
       "outcome": "refused",
       "code": "FPDF1101",
-      "message": "A block inside a paragraph, heading or pre (p, h1-h6, pre) would split that element into anonymous blocks, which is not supported yet; close the element before the block."
+      "message": "A block inside a pre, a paragraph directly in a table cell, or a paragraph or heading with a ::first-line or ::first-letter would split that element into anonymous blocks, which is not supported yet; close the element before the block."
     },
     "wpt/css/css-pseudo/placeholder-excluded-properties.html": {
       "outcome": "refused",

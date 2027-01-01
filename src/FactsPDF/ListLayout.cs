@@ -179,10 +179,10 @@ internal sealed class ListLayout
             // Both forward and reverse sequence positions advance for every
             // direct li, including marker-free items. Nested lists compute
             // their own counters. The parsed tree remains immutable.
-            // A display:flex or grid li is no longer a list item: it has no marker and does not count.
+            // A display:flex, grid or block li is no longer a list item: it has no marker and does not count.
             var listItems = 0;
             for (var index = 0; index < list.Children.Count; index++)
-                if (list.Children[index] is BlockNode li && li.Name == "li" && !li.BoxStyle.HasItems) listItems++;
+                if (list.Children[index] is BlockNode li && li.Name == "li" && li.BoxStyle.IsListItem) listItems++;
             // The list-item counter before the first item: the ol start (or for reversed, one past the item
             // count) less one step. Each item steps it by one (minus one when reversed), or by its own
             // counter-increment of list-item, then counter-set of list-item and the value attribute set it.
@@ -192,7 +192,7 @@ internal sealed class ListLayout
             {
                 cancellation.ThrowIfCancellationRequested();
                 if (list.Children[index] is not BlockNode item || item.Name != "li") continue;
-                if (item.BoxStyle.HasItems) continue;
+                if (!item.BoxStyle.IsListItem) continue;
                 var ops = item.BoxStyle.Counters;
                 var increment = ListItemValue(ops.Increment);
                 var set = ListItemValue(ops.Set);

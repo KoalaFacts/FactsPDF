@@ -2133,7 +2133,7 @@
     "wpt/css/css-values/tree-counting/sibling-count-rule-cache.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "display:block is supported only on paragraphs, headings, pre, report panels and rules."
+      "message": "display:block is supported only on paragraphs, headings, pre, report panels, list items and rules."
     },
     "wpt/css/css-values/urls/integrity/url-font-integrity-same-origin-negative.html": {
       "outcome": "same"

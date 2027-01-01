@@ -495,7 +495,7 @@ internal sealed class HtmlImpliedElements
 
     // The start tags that close an open p in button scope first. table does so in no-quirks mode,
     // the mode of every document FactsPDF reads.
-    private static bool ClosesParagraph(string name) => name is "address" or "article" or "aside" or "blockquote" or "center"
+    internal static bool ClosesParagraph(string name) => name is "address" or "article" or "aside" or "blockquote" or "center"
         or "details" or "dialog" or "dir" or "div" or "dl" or "fieldset" or "figcaption" or "figure" or "footer" or "header"
         or "hgroup" or "main" or "menu" or "nav" or "ol" or "p" or "search" or "section" or "summary" or "ul" or "pre"
         or "listing" or "form" or "li" or "dd" or "dt" or "plaintext" or "table" or "hr" or "xmp" || Heading(name);

@@ -209,13 +209,13 @@
     },
     {
       "id": "D1-inline-refusal",
-      "html": "<style>body{margin:0}</style><h2>Before<img src=\"chart\" style=\"display:block\"></h2>",
+      "html": "<style>body{margin:0}</style><pre>Before<img src=\"chart\" style=\"display:block\"></pre>",
       "resources": {
         "chart": "rgb-420.jpg"
       },
       "expect": {
         "code": "FPDF1101",
-        "source_offset": 39,
+        "source_offset": 40,
         "output_unchanged": true
       },
       "applies_to": [
