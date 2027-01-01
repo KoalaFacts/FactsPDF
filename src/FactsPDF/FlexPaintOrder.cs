@@ -289,7 +289,7 @@ internal static partial class FlexLayout
     }
 
     // Whether a box inside the item is positioned or has a z-index: Chrome paints it above every item.
-    private static bool HasPositioned(BlockChild child)
+    internal static bool HasPositioned(BlockChild child)
     {
         switch (child)
         {

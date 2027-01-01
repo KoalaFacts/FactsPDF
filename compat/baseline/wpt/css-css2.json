@@ -30014,19 +30014,21 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/ui/outline-layout-002.xht": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/CSS2/ui/outline-layout-003.xht": {
       "outcome": "same"
     },
     "wpt/css/CSS2/ui/outline-layout-004.xht": {
-      "outcome": "differs"
+      "outcome": "refused",
+      "code": "FPDF1201",
+      "message": "An outline on an inline element is supported around text on one line, without rounded corners or a taller image or inline-block inside."
     },
     "wpt/css/CSS2/ui/outline-layout-005.xht": {
       "outcome": "same"
     },
     "wpt/css/CSS2/ui/outline-overlap-001.xht": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/CSS2/ui/outline-style-001.xht": {
       "outcome": "same",

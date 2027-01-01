@@ -45,7 +45,10 @@ internal sealed class InlineBox(BoxStyle box, TextStyle style, TextStyle parentS
         box.InlineAlign.Kind != InlineAlignKind.Baseline || box.InlineAlign.Shift != 0
         || HasHorizontalEdgeOf(box) || box.BackgroundColor is { IsInvisible: false } || box.HasBackgroundImage
         || box.PaddingTop.Value != 0 || box.PaddingBottom.Value != 0
-        || box.BorderTop.EffectiveWidth > 0 || box.BorderBottom.EffectiveWidth > 0;
+        || box.BorderTop.EffectiveWidth > 0 || box.BorderBottom.EffectiveWidth > 0 || HasOutline(box);
+
+    /// <summary>Whether the box paints an outline, which takes no room in the line.</summary>
+    internal static bool HasOutline(BoxStyle box) => box.Outline is { EffectiveWidth: > 0, Transparent: false };
 
     /// <summary>
     /// Whether the box has any horizontal margin, border or padding, which gives the line it sits in
@@ -66,7 +69,7 @@ internal sealed class InlineBox(BoxStyle box, TextStyle style, TextStyle parentS
         box.InlineAlign.Kind != InlineAlignKind.Baseline || box.InlineAlign.Shift != 0
         || HasHorizontalEdgeOf(box) || box.BackgroundColor is { IsInvisible: false } || box.HasBackgroundImage
         || box.PaddingTop.Value != 0 || box.PaddingBottom.Value != 0
-        || box.BorderTop.EffectiveWidth > 0 || box.BorderBottom.EffectiveWidth > 0
+        || box.BorderTop.EffectiveWidth > 0 || box.BorderBottom.EffectiveWidth > 0 || HasOutline(box)
         || style.FontSize != parentStyle.FontSize || style.LineHeight != parentStyle.LineHeight
         || style.AbsoluteLineHeight != parentStyle.AbsoluteLineHeight
         || box.RelativePosition && box.InsetTop is not null;

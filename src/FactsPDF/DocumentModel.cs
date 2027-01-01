@@ -465,6 +465,9 @@ internal sealed record PlacedImage(PdfImage? Image, double X, double Top, double
     /// <summary>The opacity of the picture, which is the whole element's: one with paint of its own takes none.</summary>
     internal double Opacity { get; init; } = 1;
 
+    /// <summary>An inline box's outline, which paints above the page's text as Chrome paints outlines.</summary>
+    internal bool IsOutline { get; init; }
+
     /// <summary>This picture with the corners and opacity its box gives it; the lengths are of the content in the border box.</summary>
     internal PlacedImage In(BoxStyle style, double left, double top, double outerWidth, double outerHeight) => this with
     {
@@ -569,6 +572,21 @@ internal sealed record PaintedBox(double X, double Top, double Width, double Hei
     bool IsFirstFragment = true, bool IsLastFragment = true, int SourceOffset = -1, int Clip = 0,
     bool OmitLeftEdge = false, bool OmitRightEdge = false)
 {
+    // One byte for the flags below, so that a box stays as small as its numbers.
+    private readonly byte marks = (byte)((OmitLeftEdge ? 1 : 0) | (OmitRightEdge ? 2 : 0));
+    private byte With(byte mark, bool set) => (byte)(set ? marks | mark : marks & ~mark);
+    public bool OmitLeftEdge { get => (marks & 1) != 0; init => marks = With(1, value); }
+    public bool OmitRightEdge { get => (marks & 2) != 0; init => marks = With(2, value); }
+
+    /// <summary>A line of a border-collapse grid that <see cref="CollapsedPaintOrder"/> has yet to order.</summary>
+    internal bool IsGridLine { get => (marks & 4) != 0; init => marks = With(4, value); }
+
+    /// <summary>Part of a flex or grid item, which paints above the grid lines of the table around it.</summary>
+    internal bool InItem { get => (marks & 8) != 0; init => marks = With(8, value); }
+
+    /// <summary>Part of the content of a table cell, not the cell's own box.</summary>
+    internal bool InCell { get => (marks & 16) != 0; init => marks = With(16, value); }
+
     internal double LeftBorderWidth => OmitLeftEdge ? 0 : Style.BorderLeft.EffectiveWidth;
     internal double RightBorderWidth => OmitRightEdge ? 0 : Style.BorderRight.EffectiveWidth;
 

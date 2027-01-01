@@ -594,7 +594,7 @@ internal static class TextLayout
             {
                 cancellation.ThrowIfCancellationRequested();
                 page.PaintBoxes.Add(box with { Top = y + box.Top, Order = paintOrder++,
-                    Clip = box.Clip > 0 ? box.Clip + clipBase : 0 });
+                    Clip = box.Clip > 0 ? box.Clip + clipBase : 0, InItem = true });
             }
             foreach (var rowImage in measured.Images)
             {
@@ -688,7 +688,7 @@ internal static class TextLayout
                 (page.Runs.Count, page.Discs.Count, page.Images.Count, page.PaintBoxes.Count, page.Clips.Count);
             foreach (var run in unit.Runs) page.Runs.Add(run with { X = run.X + x, Baseline = o.PageHeight - top + run.Baseline });
             foreach (var part in unit.PaintBoxes)
-                page.PaintBoxes.Add(part with { X = part.X + x, Top = part.Top + top, Order = paintOrder++, Clip = part.Clip > 0 ? part.Clip + clipBase : 0 });
+                page.PaintBoxes.Add(part with { X = part.X + x, Top = part.Top + top, Order = paintOrder++, Clip = part.Clip > 0 ? part.Clip + clipBase : 0, InItem = true });
             foreach (var image in unit.Images) page.Images.Add(image with { X = image.X + x, Top = image.Top + top });
             foreach (var disc in unit.Discs) page.Discs.Add(disc with { X = disc.X + x, Y = o.PageHeight - top + disc.Y });
             if (unit.Clips is { Count: > 0 } unitClips)
@@ -1721,6 +1721,7 @@ internal static class TextLayout
                         // caption with the last, below it.
                         var captionHeight = first ? measured.CaptionHeight : 0;
                         var captionBelow = last ? measured.CaptionBelowHeight : 0;
+                        var tableBoxBase = pages[^1].PaintBoxes.Count;
                         var tableBox = new PaintedBox(table.X, y + captionHeight, measured.Width,
                             (last ? fragment.Height - captionBelow : bottom - y) - captionHeight, table.Node.LayoutBox, table.Node.Style.Color,
                             paintOrder++, IsFirstFragment: first, IsLastFragment: last,
@@ -2003,6 +2004,7 @@ internal static class TextLayout
                                 ChargeDisplayCommands(half.CommandCount, table.Node.SourceOffset);
                                 if (half.CommandCount > 0) pages[^1].PaintBoxes.Add(half);
                             }
+                        CollapsedPaintOrder.Apply(pages[^1].PaintBoxes, tableBoxBase, table.Node);
                         y += fragment.Height;
                         pendingTopPadding = pendingClosedPadding = strut = 0;
                         contentEpoch++;
@@ -2068,12 +2070,14 @@ internal static class TextLayout
                     pages[^1].Runs.Add(run with { X = table.X + run.X, Baseline = o.PageHeight - y + run.Baseline });
                 }
                 if (end is not null) RecordPageRuns(tableRunBase);
+                var tableBoxStart = pages[^1].PaintBoxes.Count;
                 foreach (var box in measured.PaintBoxes)
                 {
                     cancellation.ThrowIfCancellationRequested();
                     pages[^1].PaintBoxes.Add(box with { X = table.X + box.X, Top = y + box.Top, Order = paintOrder++,
                         Clip = box.Clip > 0 ? box.Clip + tableClipBase : 0 });
                 }
+                CollapsedPaintOrder.Apply(pages[^1].PaintBoxes, tableBoxStart, table.Node);
                 foreach (var cellImage in measured.Images)
                 {
                     cancellation.ThrowIfCancellationRequested();

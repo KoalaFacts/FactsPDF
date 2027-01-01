@@ -180,6 +180,8 @@ internal static class PdfSerializer
                     }
                     marks?.Close(contents);
                     runClipping?.Finish(contents);
+                    images.AppendOutlines(contents, pages[i], o, cancellation, ref alpha, marks);
+                    marks?.Close(contents);
                 }
                 else
                 {
@@ -336,6 +338,7 @@ internal static class PdfSerializer
             if (contents.Length > o.MaxOutputBytes) throw new FactsPdfException("FPDF1401", "PDF content exceeds MaxOutputBytes.");
         }
         runClipping?.Finish(contents);
+        images.AppendOutlines(contents, view, o, cancellation, ref alpha);
         return previousTracking;
     }
 

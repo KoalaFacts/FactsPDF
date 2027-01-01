@@ -73,13 +73,13 @@ public sealed class TableRichTests
         Assert.That(page.PaintBoxes.Single().Height, Is.EqualTo(44.5));
         Assert.That(page.Runs.Take(2).Select(r => 841.89 - r.Baseline), Is.EqualTo(new[] { 51.75d, 69.75 }).Within(0.000001));
     }
-    [TestCase("left", 43.5)][TestCase("center", 63.375)][TestCase("right", 83.25)]
-    public void ParagraphImageParagraphUsesSpanPercentagesAndLiteralGeometry(string align, double pixelX)
+    [TestCase("left")][TestCase("center")][TestCase("right")]
+    public void ParagraphImageParagraphUsesSpanPercentagesAndLiteralGeometry(string align)
     {
         var page = TableLayoutTests.NLayout(Rich("<p>A</p><img src='logo' style='display:block;width:50%;padding:2pt;border:1pt solid blue;text-align:left'><p>B</p>", Edges + ";text-align:" + align), TableImageTests.Options()).Single();
         Assert.That(page.PaintBoxes.Select(b => b.Height), Is.EqualTo(new[] { 77.625, 28.125 }));
         Assert.That(page.PaintBoxes.Select(b => b.Width), Is.EqualTo(new[] { 100d, 50.75 }));
-        var image = page.Images.Single(); Assert.That(image.X, Is.EqualTo(pixelX)); Assert.That(image.Top, Is.EqualTo(63.5));
+        var image = page.Images.Single(); Assert.That(image.X, Is.EqualTo(43.5)); Assert.That(image.Top, Is.EqualTo(63.5));
         Assert.That(image.Width, Is.EqualTo(45.25)); Assert.That(image.Height, Is.EqualTo(22.625));
         Assert.That(page.Runs.Take(2).Select(r => 841.89 - r.Baseline), Is.EqualTo(new[] { 49.75d, 97.875 }).Within(0.000001));
         Assert.That(page.PaintBoxes[0].Order, Is.LessThan(page.PaintBoxes[1].Order));
